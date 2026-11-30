@@ -44,7 +44,7 @@ describe('catalogue builder (RULE-105/044/112)', () => {
     expect(real.categories[0]).toMatchObject({ id: 'fauna', title: 'Fauna' });
     expect(real.collections.find((c: { id: string }) => c.id === 'aves')).toMatchObject({ title: 'Aves', category: 'fauna' });
     const bg = real.assets.find((a: { id: string }) => a.id === 'escenarios/Auditorio_fondo.png');
-    expect(bg).toMatchObject({ title: 'Auditorio', background: true, license: 'CC-BY-NC-SA-4.0', creator: 'Gobierno de Canarias' });
+    expect(bg).toMatchObject({ title: 'Auditorio', background: true, license: 'CC-BY-SA-4.0', creator: 'Gobierno de Canarias' });
     expect(new Set(real.assets.map((a: { id: string }) => a.id)).size).toBe(real.assets.length);
   });
 
@@ -62,7 +62,7 @@ describe('catalogue builder (RULE-105/044/112)', () => {
     expect(real.collections.find((c: { id: string }) => c.id === 'aulamultisensorial')).toMatchObject({ category: 'aulas-multisensoriales' });
     const pictos = real.assets.filter((a: { collection: string }) => a.collection === 'aulamultisensorial');
     expect(pictos).toHaveLength(16);
-    for (const a of pictos) expect(a).toMatchObject({ background: false, license: 'CC-BY-NC-SA-4.0', creator: 'Gobierno de Canarias' });
+    for (const a of pictos) expect(a).toMatchObject({ background: false, license: 'CC-BY-SA-4.0', creator: 'Gobierno de Canarias' });
     expect(pictos.find((a: { id: string }) => a.id === 'aulamultisensorial/fibra_optica.png')).toMatchObject({ title: 'Fibra óptica' });
     expect(pictos.find((a: { id: string }) => a.id === 'aulamultisensorial/fibra_optica_sin_fondo.png')).toMatchObject({ title: 'Fibra óptica (sin fondo)' });
   });

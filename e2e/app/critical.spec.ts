@@ -357,7 +357,7 @@ test('Info shows the source link, legal notices and a licences panel; nothing is
   await about.getByRole('button', { name: 'Licencias' }).click();
   const licences = page.getByRole('dialog', { name: 'Licencias' });
   await expect(licences.getByText(/AGPL-3.0-or-later/)).toBeVisible();
-  await expect(licences.getByRole('link', { name: 'CC BY-NC-SA 4.0' })).toBeVisible();
+  await expect(licences.getByRole('link', { name: 'CC BY-SA 4.0' })).toBeVisible();
   await licences.getByRole('button', { name: 'Volver' }).click();
   await expect(licences).toBeHidden();
   await expect(about).toBeVisible();

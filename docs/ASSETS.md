@@ -31,7 +31,7 @@ Se toleran BOM UTF-8, finales de línea CRLF y líneas vacías.
 
 ### Colecciones de otros autores (`rights.json`)
 
-Sin más, una colección es del Gobierno de Canarias con CC BY-NC-SA 4.0. Una colección de otro autor lleva en su carpeta un `rights.json` con su licencia, su autor y su fuente; la biblioteca los muestra en cada imagen:
+Por defecto, el catálogo atribuye las imágenes al Gobierno de Canarias bajo CC BY-SA 4.0. Una colección de otro autor lleva en su carpeta un `rights.json` con su licencia, su autor y su fuente; la biblioteca los muestra en cada imagen:
 
 ```json
 { "license": "ISC", "creator": "Lucide Icons and Contributors", "source": "https://lucide.dev (lucide-static 1.50.0)" }
@@ -54,7 +54,7 @@ Además, la carpeta necesita su anotación en `REUSE.toml` y su entrada en `THIR
   "thumbnail": "repositorios/aves/thumbnails/Abubilla.png",
   "thumbnailRevision": "a24e4a5ac33f",
   "background": false,
-  "license": "CC-BY-NC-SA-4.0",
+  "license": "CC-BY-SA-4.0",
   "creator": "Gobierno de Canarias",
   "source": "https://github.com/ateeducacion/tonga/blob/upstream/creditos.html"
 }
@@ -71,7 +71,7 @@ Además, la carpeta necesita su anotación en `REUSE.toml` y su entrada en `THIR
 
 `lista.txt` sigue siendo la fuente durante la transición. La aplicación solo lee `catalog.json`.
 
-La licencia y el autor se aplican igual a todas las imágenes, porque la única evidencia del repositorio es la página de créditos original: contenido del Gobierno de Canarias bajo CC BY-NC-SA 4.0 (rama `upstream`, `creditos.html`). Si una colección tiene otra procedencia, se documenta aquí y en `REUSE.toml`.
+La licencia y el autor por defecto se documentan en [docs/LICENSING.md](LICENSING.md). Si una colección tiene otra procedencia, se documenta aquí y en `REUSE.toml`.
 
 ## Carga en la aplicación
 

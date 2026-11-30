@@ -11,14 +11,12 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2019-2026 Gobierno de Canarias"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
-# Image collections. Evidence: the original credits (upstream branch, creditos.html) state that
-# the content belongs to the Gobierno de Canarias under CC BY-NC-SA 4.0. No per-image
-# attribution exists in the repository.
+# Image collections: see docs/LICENSING.md for the licence and attribution.
 [[annotations]]
 path = ["repositorios/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "2019 Gobierno de Canarias"
-SPDX-License-Identifier = "CC-BY-NC-SA-4.0"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 # «Iconos y símbolos» collections: Lucide icons (ISC), copied by scripts/import-lucide-icons.mjs
 # with their licence comment, at 256 px and in Tonga's ink colour. Credited per collection in
@@ -34,7 +32,7 @@ SPDX-License-Identifier = "ISC"
 path = ["test/fixtures/legacy/**", "docs/screenshots/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "2019-2026 Gobierno de Canarias"
-SPDX-License-Identifier = "AGPL-3.0-or-later AND CC-BY-NC-SA-4.0"
+SPDX-License-Identifier = "AGPL-3.0-or-later AND CC-BY-SA-4.0"
 
 # Lucide icon paths (ISC; some derived from Feather, MIT) and the Octicons GitHub mark (MIT)
 # inside Tonga's own module.
@@ -104,7 +102,7 @@ SPDX-License-Identifier = "MIT OR Apache-2.0"
 path = ["public/og-image.jpg"]
 precedence = "override"
 SPDX-FileCopyrightText = "2019-2026 Gobierno de Canarias"
-SPDX-License-Identifier = "AGPL-3.0-or-later AND CC-BY-NC-SA-4.0"
+SPDX-License-Identifier = "AGPL-3.0-or-later AND CC-BY-SA-4.0"
 
 # Logo of the Área de Tecnología Educativa, shown in the Info dialog and the link-preview card
 # (taken from ateeducacion/elpx-optimizer, src/web/assets/ate-logo.png).

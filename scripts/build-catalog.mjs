@@ -11,10 +11,9 @@ const ROOT = 'repositorios';
 const HEADER = 'tongaappcabecera';
 const BACKGROUND = 'tongaappfondo';
 const IMAGE = /\.(png|jpe?g|webp|svg)$/i;
-// Evidence: creditos.html in the upstream branch states all content belongs to the Gobierno de Canarias
-// under CC BY-NC-SA 4.0. No per-image attribution exists in the repository.
+// See docs/LICENSING.md for the library licence and the original attribution.
 const DEFAULT_RIGHTS = {
-  license: 'CC-BY-NC-SA-4.0',
+  license: 'CC-BY-SA-4.0',
   creator: 'Gobierno de Canarias',
   source: 'https://github.com/ateeducacion/tonga/blob/upstream/creditos.html',
 };

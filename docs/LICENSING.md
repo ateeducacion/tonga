@@ -7,7 +7,7 @@ Este documento separa **software**, **contenidos gráficos**, **iconos**, **fuen
 | Elemento | Licencia aplicada | Evidencia | Estado |
 |---|---|---|---|
 | Código de Tonga (`src/`, `scripts/`, `index.html`, configuración) | **AGPL-3.0-or-later** | Decisión del mantenedor (ATE), 2026-10-02 (ver más abajo); `LICENSE` | Decidido |
-| Imágenes de `repositorios/` (incluida `FondosMar/`, salvo `iconos*/`) | CC BY-NC-SA 4.0, © Gobierno de Canarias | `creditos.html` original (rama `upstream`): «Los contenidos y programas… son propiedad del Gobierno de Canarias… Licencia Creative Commons Atribución-NoComercial-CompartirIgual 4.0 Internacional». Para `FondosMar/`, decisión del mantenedor (2026-10-02): la misma licencia que el resto | Aplicada a todas las imágenes, sin atribución individual |
+| Imágenes de `repositorios/` (incluida `FondosMar/`, salvo `iconos*/`) | CC BY-SA 4.0, © Gobierno de Canarias | Cambio de licencia documentado en esta página. Atribución en los créditos originales (`upstream`, `creditos.html`) | Aplicada por colección |
 | Iconos de la interfaz (`src/ui/icons.ts`) | ISC (Lucide); algunos MIT (Feather) | Licencia de `lucide-static` 1.50.0 | Atribuido en `THIRD_PARTY_NOTICES.md` |
 | Biblioteca «Iconos y símbolos» (`repositorios/iconos*/`) | ISC, © Lucide Icons and Contributors | Licencia de `lucide-static` 1.50.0; cada SVG conserva su aviso `@license` | Atribuido por colección en `rights.json` (la biblioteca lo muestra), en `REUSE.toml` y en `THIRD_PARTY_NOTICES.md` |
 | Logo e iconos PWA (`public/favicon.svg`, `public/icons/`) | Igual que el código | Dibujados para Tonga 2.0 | — |
@@ -28,22 +28,13 @@ Este documento separa **software**, **contenidos gráficos**, **iconos**, **fuen
 - Antecedentes: la rama histórica `upstream` (código del proveedor) no tenía licencia; `main` añadió la AGPL v3 en 2025 con el identificador obsoleto `AGPL-3.0`.
 - **Alcance:** Tonga 2.x es una reescritura que no contiene código de la versión original; su código lo ha escrito el ATE para el Gobierno de Canarias. La decisión cubre, por tanto, todo el código de `main`. El código original de la rama `upstream` (desarrollado por Altia por encargo) sigue sin licencia declarada en el repositorio, y no se reutiliza.
 
-## Los contenidos: CC BY-NC-SA 4.0
+## Los contenidos: CC BY-SA 4.0
 
-- La cláusula **NC (NoComercial)** impide el uso comercial de las imágenes. Un centro educativo puede usarlas en clase; una editorial no puede venderlas.
-- La cláusula **SA** obliga a compartir las obras derivadas con la misma licencia. Un dibujo hecho con imágenes de la biblioteca es, en principio, una obra derivada.
-- No hay atribución por imagen. Si alguna imagen es de terceros (por ejemplo, adaptada de un banco), su licencia real podría ser otra. **Duda abierta**: revisar las colecciones con el equipo que las creó.
+La biblioteca de imágenes del Gobierno de Canarias, incluida la colección `FondosMar/`, se distribuye bajo [Creative Commons Reconocimiento-CompartirIgual 4.0 Internacional](../LICENSES/CC-BY-SA-4.0.txt). La licencia permite compartir y adaptar las imágenes, también con fines comerciales, con atribución. Si se comparten adaptaciones, se aplica la cláusula CompartirIgual.
 
-### Si se quiere permitir la reutilización sin restricción comercial
+Los créditos originales (`creditos.html` en la rama `upstream`) atribuían los contenidos al Gobierno de Canarias bajo CC BY-NC-SA 4.0. El cambio a CC BY-SA 4.0 se aplica a las imágenes que Tonga distribuye como propias del Gobierno de Canarias y a su uso en las capturas y los ejemplos del repositorio. Las colecciones de Lucide conservan su atribución y licencia ISC.
 
-Propuesta (no aplicada):
-
-1. Confirmar que el Gobierno de Canarias tiene derechos suficientes para relicenciar sus contenidos propios.
-2. Relicenciarlos solo con esa autorización por escrito.
-3. Sustituir los contenidos de terceros que no puedan relicenciarse.
-4. Para recursos nuevos, preferir CC0, CC BY o CC BY-SA.
-
-No se ha eliminado ningún contenido por este motivo.
+El repositorio conserva la atribución por colección. Sigue pendiente revisar con el equipo que creó las colecciones si alguna imagen individual tiene otra procedencia.
 
 ## Terceros
 
