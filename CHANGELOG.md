@@ -4,6 +4,13 @@ Todos los cambios relevantes se documentan aquí, con el formato de [Keep a Chan
 
 ## [Unreleased]
 
+## [2.3.14] - 2026-11-30
+
+### Cambiado
+
+- Las imágenes de la biblioteca atribuidas al Gobierno de Canarias pasan a CC BY-SA 4.0, que permite su reutilización comercial con atribución y CompartirIgual (#95).
+- Actualización de las dependencias de desarrollo (#94).
+
 ## [2.3.13] - 2026-11-26
 
 ### Cambiado
