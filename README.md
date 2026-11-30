@@ -75,7 +75,7 @@ Tonga fue desarrollada por Altia para el Gobierno de Canarias sobre TOAST UI Ima
 ## Licencias
 
 - **Software:** GNU Affero General Public License, versión 3 o posterior (`AGPL-3.0-or-later`, [LICENSE](LICENSE)).
-- **Imágenes de la biblioteca** (`repositorios/`): © Gobierno de Canarias, [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt). Permite reutilizarlas con atribución y la misma licencia, **pero no con fines comerciales**.
+- **Imágenes de la biblioteca** (`repositorios/`): © Gobierno de Canarias, [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt). Permite reutilizarlas con atribución y la misma licencia, también con fines comerciales.
 - **Componentes de terceros:** [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 El detalle y las dudas abiertas están en [docs/LICENSING.md](docs/LICENSING.md).

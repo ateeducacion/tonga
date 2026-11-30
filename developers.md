@@ -52,7 +52,7 @@ El `Makefile` repite lo mismo con atajos: `make up`, `make build`, `make test`, 
 2. Añade una línea al `lista.txt` de la colección: `fichero.png|Título visible`, o `fichero.png|Título|tongaappfondo` si es un fondo.
 3. Para una colección nueva, añádela al `repositorios/lista.txt` raíz dentro de su sección (`tongaappcabecera|Sección`).
 4. `npm run catalog` valida el catálogo e informa de tamaños y duplicados.
-5. Comprueba la licencia: si la imagen no es del Gobierno de Canarias bajo CC BY-NC-SA 4.0, añade su anotación en `REUSE.toml` y documéntala en [docs/ASSETS.md](docs/ASSETS.md).
+5. Comprueba la licencia: si la imagen no es del Gobierno de Canarias bajo CC BY-SA 4.0, añade su anotación en `REUSE.toml` y documéntala en [docs/ASSETS.md](docs/ASSETS.md).
 
 ## Publicar una versión
 
