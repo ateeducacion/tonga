@@ -10,7 +10,7 @@ Cuando una persona docente utiliza un agente o asistente de IA vía web (Gemini,
 
 - Generar un fichero `.tonga` completo a mano exige sintetizar el `toObject()` literal de Fabric.js 7 para cada objeto (coordenadas de origen `center`, offsets de trazado, grupos de QR, vínculos `connectFrom`/`connectTo` o `attachedTo`), lo cual resulta verboso y frágil para un modelo de lenguaje.
 - La aplicación no expone una fachada programática estable ni un catálogo de capacidades consultable desde el navegador sin simular clics sobre el DOM o el lienzo.
-- No existe un manifiesto ni un mecanismo estático de descubrimiento para agentes web como el patrón **OKF (Open Knowledge Framework v1.3.0)** aplicado en [LayerStudio 3D](https://nmarafo.github.io/layerstudio3D/).
+- No existe un manifiesto ni un mecanismo estático de descubrimiento para agentes web siguiendo el estándar **OKF (Open Knowledge Framework v1.3.0)**.
 
 Cualquier solución debe respetar los invariantes de Tonga ([SECURITY](../SECURITY.md), [ARCHITECTURE](../ARCHITECTURE.md)): cero peticiones externas, cero dependencias nuevas innecesarias, compatibilidad con una CSP estricta, validación estricta de entradas y confirmación humana antes de descartar cambios o exportar.
 
