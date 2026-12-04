@@ -4,6 +4,10 @@ Todos los cambios relevantes se documentan aquí, con el formato de [Keep a Chan
 
 ## [Unreleased]
 
+### Añadido
+
+- **Sello de licencia**: un botón junto al del código QR abre un diálogo con los sellos oficiales de Creative Commons (CC BY, BY-SA, BY-NC, BY-NC-SA, BY-ND y BY-NC-ND 4.0, y dominio público con CC0 1.0). El sello elegido se coloca abajo a la derecha de la obra como una imagen más; elegir otra licencia lo sustituye en su sitio. La licencia se guarda en el `.tonga` y pasa a las propiedades del proyecto al exportar a eXeLearning (#103).
+
 ## [2.3.14] - 2026-11-30
 
 ### Cambiado
