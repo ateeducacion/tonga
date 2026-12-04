@@ -13,7 +13,7 @@ test('a licence badge is added in the corner, swapped for another, and travels t
 
   await dialog.getByRole('radio', { name: /CC BY-NC-SA 4\.0/ }).check();
   await expect(dialog.getByRole('link', { name: 'Qué permite esta licencia' })).toHaveAttribute('href', /by-nc-sa\/4\.0/);
-  await dialog.getByRole('button', { name: 'Añadir al dibujo' }).click();
+  await dialog.getByRole('button', { name: 'Añadir a la obra' }).click();
   await expect(dialog).toBeHidden();
   await expect(layers(page)).toHaveText(['Sello de licencia']);
 
@@ -21,7 +21,7 @@ test('a licence badge is added in the corner, swapped for another, and travels t
   await page.getByRole('button', { name: 'Añadir sello de licencia' }).click();
   await expect(dialog.getByRole('radio', { name: /CC BY-NC-SA 4\.0/ })).toBeChecked();
   await dialog.getByRole('radio', { name: /Dominio público \(CC0\)/ }).check();
-  await dialog.getByRole('button', { name: 'Añadir al dibujo' }).click();
+  await dialog.getByRole('button', { name: 'Añadir a la obra' }).click();
   await expect(layers(page)).toHaveText(['Sello de licencia']);
 
   await page.getByRole('button', { name: 'Exportar' }).click();
