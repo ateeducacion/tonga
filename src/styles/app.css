@@ -889,6 +889,45 @@ h3 {
   padding: var(--space-2) var(--space-3);
 }
 
+.license-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--space-2);
+}
+
+.license-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  cursor: pointer;
+}
+
+.license-option:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-selected);
+}
+
+.license-option img {
+  grid-column: 2;
+  grid-row: 1;
+  width: 120px;
+  height: auto;
+}
+
+.license-option .license-name {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+
+.license-option .license-summary {
+  grid-column: 1 / -1;
+  font-size: var(--font-size-sm, 0.875rem);
+}
+
 .dialog .row {
   display: flex;
   flex-wrap: wrap;

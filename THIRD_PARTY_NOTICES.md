@@ -169,3 +169,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Sellos de licencia de Creative Commons — marcas registradas
+
+- **Origen:** <https://github.com/creativecommons/cc-assets>, carpeta `license_badges/big`, commit `8dafbd0c80296697974465799443a7a57c55fbb5`.
+- **Ficheros:** `repositorios/licencias/` (`by`, `by-sa`, `by-nc`, `by-nc-sa`, `by-nd`, `by-nc-nd`, `cc-zero` y `publicdomain`, en SVG). Se han renombrado (guion en vez de guion bajo) y no se ha cambiado su contenido.
+- **Licencia:** ninguna licencia libre. Son marcas registradas de Creative Commons, que permite usarlas, según su [política de marcas](https://creativecommons.org/policies#trademark), solo para indicar la herramienta legal de CC que se aplica a una obra concreta. Tonga las ofrece únicamente para eso: quien dibuja elige la licencia de su propio dibujo y Tonga coloca el sello correspondiente. Ver `LICENSES/LicenseRef-CC-Trademark-Policy.txt`.

@@ -5,6 +5,7 @@
 import { FabricImage, Group, type FabricObject, type StaticCanvas } from 'fabric';
 import { renderOffscreen, type SourceResolver } from '../canvas/document';
 import { embedFonts, usedFonts } from '../canvas/fonts';
+import { licenseById } from '../project/licenses';
 import type { Project } from '../project/schema';
 import { zip } from './zip';
 
@@ -182,9 +183,17 @@ async function toSlide(project: Project, resolve: SourceResolver): Promise<Slide
 }
 
 /** content.xml (ODE 2.0) with one page, one block and one Slide iDevice. */
-export function contentXml(slide: Pick<Slide, 'width' | 'height' | 'background' | 'scene' | 'svg'>, title: string, now = new Date()): string {
+export function contentXml(
+  slide: Pick<Slide, 'width' | 'height' | 'background' | 'scene' | 'svg'>,
+  title: string,
+  now = new Date(),
+  license?: Project['license'],
+): string {
   const [project, version, page, block, idevice] = Array.from({ length: 5 }, () => odeId(now));
   const name = xml(title || 'Dibujo');
+  // eXeLearning shows it in Propiedades → Licencia (and in the footer of the exported pages).
+  const exeLicense = licenseById(license)?.exe;
+  const licenseProperty = exeLicense ? `<odeProperty><key>pp_license</key><value>${xml(exeLicense)}</value></odeProperty>\n` : '';
   const payload = {
     version: 3, engine: 'fabric', ideviceId: idevice, width: slide.width, height: slide.height,
     background: slide.background, fabric: slide.scene, svg: slide.svg,
@@ -204,7 +213,7 @@ export function contentXml(slide: Pick<Slide, 'width' | 'height' | 'background' 
 <odeProperties>
 <odeProperty><key>pp_title</key><value>${name}</value></odeProperty>
 <odeProperty><key>pp_lang</key><value>es</value></odeProperty>
-</odeProperties>
+${licenseProperty}</odeProperties>
 <odeNavStructures>
 <odeNavStructure>
 <odePageId>${page}</odePageId>
@@ -250,7 +259,7 @@ export async function exportElpx(project: Project, resolve: SourceResolver, load
   const dtd = files['content.dtd'];
   if (!dtd || !theme['theme/config.xml']) throw new Error('Faltan ficheros de eXeLearning en esta instalación.');
   const archive = zip({
-    'content.xml': contentXml(slide, project.title),
+    'content.xml': contentXml(slide, project.title, new Date(), project.license),
     'content.dtd': dtd,
     'screenshot.png': slide.screenshot,
     ...slide.resources,
