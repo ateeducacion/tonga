@@ -33,3 +33,32 @@ test('a licence badge is added in the corner, swapped for another, and travels t
   expect(elpx).toContain('<key>pp_license</key><value>creative commons: cc0 1.0</value>');
   expect(elpx).toContain('content/resources/imagen-1.svg'); // the badge itself, as a package file
 });
+
+test('the licence dialog works with the keyboard alone, and focus goes back to the tool', async ({ page }) => {
+  await newDrawing(page);
+  const tool = page.getByRole('button', { name: 'Añadir sello de licencia' });
+  await tool.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Sello de licencia' });
+  await expect(dialog).toBeVisible();
+  // Focus lands inside the dialog; the arrows move through the licences as in any radio group.
+  await expect(dialog.locator(':focus')).toHaveCount(1);
+  const checked = dialog.getByRole('radio', { checked: true });
+  await checked.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(dialog.getByRole('radio', { name: /CC BY-NC 4\.0/ })).toBeChecked();
+  const add = dialog.getByRole('button', { name: 'Añadir a la obra' });
+  for (let i = 0; i < 6 && !(await add.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+  await expect(add).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(layers(page)).toHaveText(['Sello de licencia']);
+  await expect(tool).toBeFocused();
+
+  // Escape closes it without adding anything.
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(layers(page)).toHaveText(['Sello de licencia']);
+});
