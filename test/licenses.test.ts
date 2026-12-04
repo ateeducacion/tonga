@@ -15,7 +15,7 @@ function badgeDataUrl(width = 120, height = 42): string {
 
 describe('licence list', () => {
   it('has one official badge in the library for every licence, and a deed for every CC tool', () => {
-    expect(LICENSES).toHaveLength(8);
+    expect(LICENSES).toHaveLength(7);
     for (const l of LICENSES) {
       const svg = readFileSync(l.badge, 'utf8');
       expect(svg).toMatch(/<svg\b[^>]*width="\d+"[^>]*height="\d+"/); // intrinsic size, so canvases can draw it
@@ -113,12 +113,12 @@ describe('licence badge on the canvas', () => {
   });
 
   it('keeps the licence when the project is reopened', async () => {
-    await editor.addLicenseBadge('public-domain');
+    await editor.addLicenseBadge('cc-by-nd-4.0');
     const saved = serializeProject(editor.toProject());
     await editor.open(newProject(10, 10));
     expect(editor.currentLicense).toBeUndefined();
     await editor.open(parseProject(saved));
-    expect(editor.currentLicense).toBe('public-domain');
+    expect(editor.currentLicense).toBe('cc-by-nd-4.0');
   });
 
   it('ignores an unknown licence', async () => {

@@ -3,7 +3,8 @@ Creative Commons Trademark Policy
 The files in repositorios/licencias/ are the official Creative Commons licence
 badges (button marks), copied unmodified from
 https://github.com/creativecommons/cc-assets (license_badges/big, commit
-8dafbd0c80296697974465799443a7a57c55fbb5).
+8dafbd0c80296697974465799443a7a57c55fbb5), identical to the files served by
+https://creativecommons.org/cc-licenses/ (checked 2026-12-04).
 
 They are trademarks of Creative Commons and are NOT available under a Creative
 Commons licence. Creative Commons allows their use, subject to its Trademark

@@ -7,7 +7,7 @@ test('a licence badge is added in the corner, swapped for another, and travels t
   await page.getByRole('button', { name: 'Añadir sello de licencia' }).click();
   const dialog = page.getByRole('dialog', { name: 'Sello de licencia' });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('radio')).toHaveCount(8);
+  await expect(dialog.getByRole('radio')).toHaveCount(7);
   await expect(dialog.getByRole('radio', { name: /CC BY-SA 4\.0/ })).toBeChecked(); // Tonga's own licence by default
   for (const img of await dialog.locator('img').all()) expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
 
@@ -20,7 +20,7 @@ test('a licence badge is added in the corner, swapped for another, and travels t
   // A second choice replaces the badge instead of adding another; the dialog remembers the licence.
   await page.getByRole('button', { name: 'Añadir sello de licencia' }).click();
   await expect(dialog.getByRole('radio', { name: /CC BY-NC-SA 4\.0/ })).toBeChecked();
-  await dialog.getByRole('radio', { name: /CC0 1\.0/ }).check();
+  await dialog.getByRole('radio', { name: /Dominio público \(CC0\)/ }).check();
   await dialog.getByRole('button', { name: 'Añadir al dibujo' }).click();
   await expect(layers(page)).toHaveText(['Sello de licencia']);
 
