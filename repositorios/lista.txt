@@ -80,3 +80,6 @@ iconostecnologia|Tecnología, música y ocio
 
 tongaappcabecera|Aulas multisensoriales
 aulamultisensorial|Pictogramas
+
+tongaappcabecera|Licencias
+licencias|Licencias Creative Commons

@@ -37,7 +37,7 @@ Por defecto, el catálogo atribuye las imágenes al Gobierno de Canarias bajo CC
 { "license": "ISC", "creator": "Lucide Icons and Contributors", "source": "https://lucide.dev (lucide-static 1.50.0)" }
 ```
 
-Además, la carpeta necesita su anotación en `REUSE.toml` y su entrada en `THIRD_PARTY_NOTICES.md`, y la licencia tiene que permitir redistribuir las imágenes. Así se añadieron los **Iconos y símbolos** (`repositorios/iconos*/`, 143 iconos de Lucide en SVG), con `scripts/import-lucide-icons.mjs`.
+Además, la carpeta necesita su anotación en `REUSE.toml` y su entrada en `THIRD_PARTY_NOTICES.md`, y la licencia tiene que permitir redistribuir las imágenes. Así se añadieron los **Iconos y símbolos** (`repositorios/iconos*/`, 143 iconos de Lucide en SVG), con `scripts/import-lucide-icons.mjs`, y la sección **Licencias** (`repositorios/licencias/`): los siete sellos oficiales de Creative Commons, que son marcas registradas y no tienen licencia libre; su `rights.json` lo indica y no deben modificarse (ver `docs/LICENSING.md`).
 
 ## Catálogo generado
 

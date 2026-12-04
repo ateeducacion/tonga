@@ -187,6 +187,25 @@ test('the library has icons and symbols, credited to Lucide', async ({ page }) =
   await expect(layers(page)).toHaveText(['Colegio']);
 });
 
+test('the library has the official Creative Commons badges, credited as CC trademarks (#103)', async ({ page }) => {
+  await newDrawing(page);
+  await page.getByRole('button', { name: 'Abrir la biblioteca de imágenes' }).click();
+  const library = page.getByRole('dialog', { name: 'Biblioteca' });
+  await library.getByLabel('Colección').selectOption({ label: 'Licencias Creative Commons' });
+  const option = library.locator('#library-grid').getByRole('option');
+  await expect(option).toHaveCount(7);
+  // Thumbnails load lazily: the first ones, in view, must actually draw.
+  for (const img of (await option.locator('img').all()).slice(0, 3)) await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  await library.getByLabel('Buscar en la biblioteca').fill('dominio publico'); // without accents, as typed
+  await expect(option).toHaveCount(1);
+  await expect(option.first()).toHaveAccessibleName(/CC0 1\.0/);
+  await library.getByLabel('Buscar en la biblioteca').fill('');
+  await option.filter({ hasText: 'CC BY-SA 4.0' }).click();
+  await expect(library).toContainText('CC BY-SA 4.0 (Reconocimiento-CompartirIgual) · Licencias Creative Commons · Creative Commons, Marca registrada');
+  await library.getByRole('button', { name: 'Añadir al lienzo' }).click();
+  await expect(layers(page)).toHaveText(['CC BY-SA 4.0 (Reconocimiento-CompartirIgual)']);
+});
+
 test('a new drawing can start from a template, all of it editable', async ({ page }) => {
   await page.goto('./');
   const dialog = page.getByRole('dialog', { name: 'Nuevo dibujo' });
