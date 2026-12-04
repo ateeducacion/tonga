@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Point, Textbox, type FabricObject } from 'fabric';
 import { Editor } from '../src/canvas/editor';
 import { connectorPath, exitPoint } from '../src/canvas/links';
@@ -10,6 +10,12 @@ beforeEach(async () => {
   document.body.innerHTML = '<canvas id="c"></canvas>';
   editor = new Editor(document.getElementById('c') as HTMLCanvasElement, (s) => s);
   await editor.open(newProject(800, 600));
+});
+
+// A text left in editing mode keeps Fabric's cursor blink looping on timers; if one fires after
+// jsdom is torn down, requestAnimationFrame is gone and Vitest reports an unhandled error.
+afterEach(() => {
+  for (const o of editor.canvas.getObjects()) if (o instanceof Textbox && o.isEditing) o.exitEditing();
 });
 
 const names = () => editor.layers().map((l) => l.name);
