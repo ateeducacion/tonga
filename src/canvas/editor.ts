@@ -7,7 +7,7 @@ import { History } from '../history/history';
 import { LAYER_LABEL } from '../i18n/es';
 import type { Background, Layer, LayerType, Project } from '../project/schema';
 import { newProject, parseProject, serializeProject } from '../project/schema';
-import { licenseById, type LicenseId } from '../project/licenses';
+import { isLicenseId, licenseById, type LicenseId } from '../project/licenses';
 import { applyBackground, layerType, readProject, setLocked, writeProject, type SourceResolver } from './document';
 import './controls';
 import { loadFonts } from './fonts';
@@ -160,7 +160,6 @@ export class Editor {
   private height = 1;
   private background: Background = { kind: 'transparent' };
   private title = '';
-  private license: LicenseId | undefined;
   private zoom = 1;
   private history = new History(serializeProject(newProject(1, 1)));
   private restoring = false;
@@ -389,32 +388,39 @@ export class Editor {
 
   toProject(): Project {
     const project = readProject(this.canvas, this.size, this.background, this.title);
-    if (this.license) project.license = this.license;
+    // The licence is the badge on the canvas: delete the badge and the drawing has no licence.
+    const license = this.licenseBadge()?.licenseBadge;
+    if (isLicenseId(license)) project.license = license;
     return project;
   }
 
-  /** Licence the drawing is marked with (the last badge added). */
+  /** The licence badge on the canvas, marked by its own property (not by its name, which can change). */
+  private licenseBadge(): FabricImage | undefined {
+    return this.canvas.getObjects().findLast((o): o is FabricImage => o instanceof FabricImage && isLicenseId(o.licenseBadge));
+  }
+
+  /** Licence the drawing is marked with: the one of the badge on the canvas, if any. */
   get currentLicense(): LicenseId | undefined {
-    return this.license;
+    const license = this.licenseBadge()?.licenseBadge;
+    return isLicenseId(license) ? license : undefined;
   }
 
   /**
    * Marks the drawing with a licence: its official badge goes in the bottom right corner, as an
    * image that can be moved and resized like any other. A badge already on the canvas is swapped
-   * for the new one in its place and at its size, so there is never more than one.
+   * for the new one in its place and at its size (and keeps its layer name), so there is never more than one.
    */
   async addLicenseBadge(id: LicenseId): Promise<void> {
     const license = licenseById(id);
     if (!license) return;
     const img = await FabricImage.fromURL(await this.resolve(license.badge));
-    img.set({ assetSrc: license.badge });
-    const old = this.canvas.getObjects().find((o) => o.name === BADGE_NAME);
-    this.license = id;
+    img.set({ assetSrc: license.badge, licenseBadge: id });
+    const old = this.licenseBadge();
     if (old) {
       // Same height as the old badge: all badges are 42 px high, only some are wider.
       const scale = old.getScaledHeight() / (img.height || 1);
       const index = this.canvas.getObjects().indexOf(old);
-      img.set({ id: old.id, name: BADGE_NAME, scaleX: scale, scaleY: scale, angle: old.angle, opacity: old.opacity });
+      img.set({ id: old.id, name: old.name, scaleX: scale, scaleY: scale, angle: old.angle, opacity: old.opacity });
       // Keep the right edge where it was, so a wider badge grows to the left.
       img.set({ left: old.left + old.getScaledWidth() / 2 - img.getScaledWidth() / 2, top: old.top });
       img.setCoords();
@@ -449,7 +455,6 @@ export class Editor {
       this.height = project.canvas.height;
       this.background = project.canvas.background;
       this.title = project.title;
-      this.license = project.license;
       this.applySize();
       await writeProject(this.canvas, project, this.resolve);
       this.select(selectIds);

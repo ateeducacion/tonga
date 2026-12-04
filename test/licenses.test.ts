@@ -70,7 +70,7 @@ describe('licence badge on the canvas', () => {
     await editor.open(newProject(1000, 500));
   });
 
-  const badges = () => editor.canvas.getObjects().filter((o) => o.name === BADGE_NAME);
+  const badges = () => editor.canvas.getObjects().filter((o) => o.licenseBadge !== undefined);
 
   it('adds the badge in the bottom right corner, selected, as one undo step that also sets the licence', async () => {
     await editor.addLicenseBadge('cc-by-nc-sa-4.0');
@@ -83,6 +83,8 @@ describe('licence badge on the canvas', () => {
     const project = editor.toProject();
     expect(project.license).toBe('cc-by-nc-sa-4.0');
     expect(project.layers.at(-1)?.object.src).toBe('repositorios/licencias/by-nc-sa.svg'); // stored by path, like the library
+    expect(project.layers.at(-1)?.object.licenseBadge).toBe('cc-by-nc-sa-4.0'); // marked by its own property
+    expect(project.layers.at(-1)?.name).toBe(BADGE_NAME);
     await editor.undo();
     expect(badges()).toHaveLength(0);
     expect(editor.toProject()).not.toHaveProperty('license');
@@ -119,6 +121,31 @@ describe('licence badge on the canvas', () => {
     expect(editor.currentLicense).toBeUndefined();
     await editor.open(parseProject(saved));
     expect(editor.currentLicense).toBe('cc-by-nd-4.0');
+  });
+
+  it('recognises the badge by its property, not its name: a renamed badge is still swapped, never duplicated', async () => {
+    await editor.addLicenseBadge('cc-by-4.0');
+    const id = badges()[0]?.id ?? '';
+    editor.rename(id, 'Mi sello');
+    await editor.addLicenseBadge('cc-by-sa-4.0');
+    expect(badges()).toHaveLength(1);
+    expect(editor.layers().map((l) => l.name)).toEqual(['Mi sello']); // the person's name is kept
+    expect(editor.currentLicense).toBe('cc-by-sa-4.0');
+  });
+
+  it('has no licence once the badge is deleted, and gets it back on undo', async () => {
+    await editor.addLicenseBadge('cc-by-sa-4.0');
+    editor.removeSelected();
+    expect(editor.currentLicense).toBeUndefined();
+    expect(editor.toProject()).not.toHaveProperty('license');
+    await editor.undo();
+    expect(editor.currentLicense).toBe('cc-by-sa-4.0');
+  });
+
+  it('takes the licence from the badge, not from a stale field in the file', async () => {
+    await editor.open(parseProject(JSON.stringify({ ...newProject(100, 100), license: 'cc-by-4.0' })));
+    expect(editor.currentLicense).toBeUndefined();
+    expect(editor.toProject()).not.toHaveProperty('license');
   });
 
   it('ignores an unknown licence', async () => {
