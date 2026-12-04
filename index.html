@@ -85,7 +85,6 @@
       <button type="button" class="tool" data-action="import" data-icon="upload" aria-label="Añadir imagen desde tu equipo" title="Añadir imagen (I)"></button>
       <button type="button" class="tool" data-action="library" data-icon="images" aria-label="Abrir la biblioteca de imágenes" title="Biblioteca (K)"></button>
       <button type="button" class="tool" data-action="qr" data-icon="qrCode" aria-label="Añadir código QR" title="Código QR"></button>
-      <button type="button" class="tool" data-action="license" data-icon="creativeCommons" aria-label="Añadir sello de licencia" title="Sello de licencia"></button>
       <span class="spacer"></span>
     </nav>
 
@@ -187,23 +186,6 @@
           <span class="spacer"></span>
           <button type="submit" value="cancel" class="btn" formnovalidate>Cancelar</button>
           <button type="submit" value="generate" class="btn primary">Generar</button>
-        </div>
-      </form>
-    </dialog>
-
-    <!-- Licence badge -->
-    <dialog id="dlg-license" class="dialog" aria-labelledby="dlg-license-title">
-      <form method="dialog" class="dialog-body">
-        <h2 id="dlg-license-title">Sello de licencia</h2>
-        <fieldset class="license-options">
-          <legend>¿Con qué licencia compartes esta obra?</legend>
-        </fieldset>
-        <p class="muted">El sello oficial aparece abajo a la derecha de la obra; después puedes moverlo o cambiar su tamaño. Si exportas a eXeLearning, el proyecto se abre con esta licencia.</p>
-        <div class="dialog-actions">
-          <a id="license-deed" href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener noreferrer">Qué permite esta licencia</a>
-          <span class="spacer"></span>
-          <button type="submit" value="cancel" class="btn" formnovalidate>Cancelar</button>
-          <button type="submit" value="add" class="btn primary">Añadir a la obra</button>
         </div>
       </form>
     </dialog>

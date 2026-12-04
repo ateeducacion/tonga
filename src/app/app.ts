@@ -11,8 +11,7 @@ import { importFile } from '../import/load';
 import { clearAutosave, getPref, loadAutosave, putAsset, saveAutosave, setPref } from '../persistence/store';
 import { importEmbeddedAssets, toTongaFile } from '../project/file';
 import { newProject, parseProject, type Background } from '../project/schema';
-import { announce, byId, confirmDialog, download, h, hydrateIcons, openDialog, toast } from '../ui/dom';
-import { isLicenseId, licenseById, LICENSES } from '../project/licenses';
+import { announce, byId, confirmDialog, download, hydrateIcons, openDialog, toast } from '../ui/dom';
 import { renderInspector } from '../ui/inspector';
 import { renderLayers } from '../ui/layers';
 import { ContextMenu, type MenuEntry } from '../ui/context-menu';
@@ -376,7 +375,6 @@ export class App {
         (dialog.querySelector('form') as HTMLFormElement).reset();
         openDialog(dialog);
       },
-      license: () => this.openLicense(),
       panel: () => this.togglePanel(),
     };
     // On phones the project actions live in the «Más acciones» menu: it closes once one is chosen.
@@ -434,47 +432,12 @@ export class App {
         this.fail(err);
       }
     });
-    const licenseForm = byId<HTMLDialogElement>('dlg-license').querySelector('form') as HTMLFormElement;
-    (licenseForm.querySelector('fieldset') as HTMLFieldSetElement).append(...LICENSES.map((l) =>
-      h('label', { class: 'license-option' },
-        h('input', { type: 'radio', name: 'license', value: l.id, required: true }),
-        h('img', { src: l.badge, alt: '', width: 120, height: 42 }),
-        h('span', { class: 'license-name' }, l.short),
-        h('span', { class: 'license-summary muted' }, l.summary))));
-    licenseForm.addEventListener('change', () => this.updateLicenseDeed(licenseForm));
-    licenseForm.addEventListener('submit', (e) => {
-      if (!(e.submitter instanceof HTMLButtonElement) || e.submitter.value !== 'add') return;
-      const id = String(new FormData(licenseForm).get('license'));
-      if (!isLicenseId(id)) return;
-      void this.serial(async () => {
-        this.setTool('select');
-        await this.editor.addLicenseBadge(id);
-        announce(`Sello ${licenseById(id)?.short ?? ''} añadido abajo a la derecha`);
-      }).catch((err) => this.fail(err, 'No se pudo añadir el sello de licencia.'));
-    });
     const exportDlg = byId<HTMLDialogElement>('dlg-export');
     const form = exportDlg.querySelector('form') as HTMLFormElement;
     form.addEventListener('change', () => this.updateExportForm(form));
     form.addEventListener('submit', (e) => {
       if (e.submitter instanceof HTMLButtonElement && e.submitter.value === 'export') void this.serial(() => this.doExport(form));
     });
-  }
-
-  /** Opens the licence dialog with the drawing's current licence (CC BY-SA, Tonga's own, by default). */
-  private openLicense(): void {
-    const dialog = byId<HTMLDialogElement>('dlg-license');
-    const form = dialog.querySelector('form') as HTMLFormElement;
-    const current = this.editor.currentLicense ?? 'cc-by-sa-4.0';
-    (form.querySelector(`input[name="license"][value="${current}"]`) as HTMLInputElement).checked = true;
-    this.updateLicenseDeed(form);
-    openDialog(dialog);
-  }
-
-  private updateLicenseDeed(form: HTMLFormElement): void {
-    const license = licenseById(new FormData(form).get('license'));
-    const link = byId<HTMLAnchorElement>('license-deed');
-    link.hidden = !license?.url;
-    if (license?.url) link.href = license.url;
   }
 
   private openExport(): void {

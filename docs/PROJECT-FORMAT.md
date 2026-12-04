@@ -35,7 +35,6 @@ Un fichero `.tonga` es JSON en UTF-8. Guarda el dibujo para continuarlo otro dí
 | `format` | `"tonga"` | Obligatorio. |
 | `version` | entero ≥ 1 | Versión del formato. La actual es `1`. |
 | `title` | texto | Opcional. |
-| `license` | texto | Opcional (2.4): la licencia del sello que lleva la obra (`cc-by-4.0`, `cc-by-sa-4.0`, `cc-by-nc-4.0`, `cc-by-nc-sa-4.0`, `cc-by-nd-4.0`, `cc-by-nc-nd-4.0` o `cc0-1.0`). Tonga la escribe a partir del sello que hay en el lienzo (ver «Sello de licencia»); un valor desconocido se ignora. |
 | `canvas.width`, `canvas.height` | entero, 1–8192 | Tamaño del lienzo en px. |
 | `canvas.background` | objeto | `{kind:"transparent"}`, `{kind:"color", color:"#rrggbb"}` o `{kind:"image", src}`. |
 | `layers` | lista | De abajo arriba (la primera es la más profunda). |
@@ -56,10 +55,6 @@ Dentro de `layers[].object`, dos propiedades propias de Tonga atan una capa a ot
 | `qr` | un grupo (`group`) | Código QR: el texto o enlace que codifica. El grupo tiene un rectángulo (fondo) y un trazado (módulos); Tonga lo regenera al cambiar el enlace o los colores. Una versión anterior lo muestra como un grupo normal. |
 
 Sombra (`shadow`), discontinuo (`strokeDashArray`), degradado (`fill` con un `Gradient` lineal) y subrayado (`underline`) son propiedades normales de Fabric.
-
-### Sello de licencia (2.4)
-
-El sello oficial de Creative Commons es una capa `image` normal cuyo `src` es `repositorios/licencias/<sello>.svg` y que lleva la propiedad propia `licenseBadge` con la licencia (`cc-by-sa-4.0`…). Tonga reconoce el sello por esa propiedad, no por el nombre de la capa, que se puede cambiar. La licencia del proyecto (`license`) sale siempre del sello que hay en el lienzo: si se borra el sello, la obra deja de tener licencia, y un `license` sin sello se descarta al abrir. Es aditivo, como los vínculos: no cambia `version`, y una versión anterior de Tonga muestra el sello como una imagen más.
 
 ## Imágenes
 

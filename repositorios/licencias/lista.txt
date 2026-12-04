@@ -1,0 +1,7 @@
+by.svg|CC BY 4.0 (Reconocimiento)
+by-sa.svg|CC BY-SA 4.0 (Reconocimiento-CompartirIgual)
+by-nc.svg|CC BY-NC 4.0 (Reconocimiento-NoComercial)
+by-nc-sa.svg|CC BY-NC-SA 4.0 (Reconocimiento-NoComercial-CompartirIgual)
+by-nd.svg|CC BY-ND 4.0 (Reconocimiento-SinObraDerivada)
+by-nc-nd.svg|CC BY-NC-ND 4.0 (Reconocimiento-NoComercial-SinObraDerivada)
+cc-zero.svg|CC0 1.0 (Dominio público)

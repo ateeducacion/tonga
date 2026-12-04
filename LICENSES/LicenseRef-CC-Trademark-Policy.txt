@@ -9,8 +9,8 @@ https://creativecommons.org/cc-licenses/ (checked 2026-12-04).
 They are trademarks of Creative Commons and are NOT available under a Creative
 Commons licence. Creative Commons allows their use, subject to its Trademark
 Policy, solely to describe the Creative Commons legal tool that applies to a
-particular work. Tonga offers them only for that purpose: the person picks the
-licence of their own drawing and Tonga places the matching badge on it.
+particular work. Tonga offers them only for that purpose, as a library collection
+with which a person marks their own work with the licence they chose.
 
 The badges must not be modified. Full terms:
 https://creativecommons.org/policies#trademark

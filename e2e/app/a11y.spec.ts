@@ -39,15 +39,6 @@ test('export and help dialogs', async ({ page }) => {
   expect(await audit(page)).toEqual([]);
 });
 
-test('licence badge dialog, light and dark', async ({ page }) => {
-  await newDrawing(page);
-  await page.getByRole('button', { name: 'Añadir sello de licencia' }).click();
-  await expect(page.getByRole('dialog', { name: 'Sello de licencia' })).toBeVisible();
-  expect(await audit(page)).toEqual([]);
-  await page.emulateMedia({ colorScheme: 'dark' });
-  expect(await audit(page)).toEqual([]);
-});
-
 test('phone layout with the drawer open, dark theme', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.setViewportSize({ width: 390, height: 844 });

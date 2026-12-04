@@ -1,5 +1,4 @@
 import { UserError } from '../errors';
-import { isLicenseId, type LicenseId } from './licenses';
 
 // The Tonga project format (.tonga). It is Tonga's own document, not a dump of Fabric's canvas:
 // order, visibility, lock and names belong to Tonga; each layer carries the Fabric object data
@@ -27,8 +26,6 @@ export interface Project {
   format: typeof FORMAT;
   version: typeof CURRENT_VERSION;
   title: string;
-  /** Licence the drawing is marked with (2.4). Optional and additive: older versions ignore it. */
-  license?: LicenseId;
   canvas: { width: number; height: number; background: Background };
   layers: Layer[];
   /** Embedded image bytes as data: URLs, keyed by "asset:<sha256>" (only in downloaded files). */
@@ -102,8 +99,6 @@ function validate(doc: Record<string, unknown>): Project {
     canvas: { width, height, background },
     layers,
   };
-  // Lenient: an id from a newer Tonga is dropped instead of refusing the whole drawing.
-  if (isLicenseId(doc.license)) project.license = doc.license;
   if (doc.assets !== undefined) {
     if (!isRecord(doc.assets)) throw new ProjectError('Los recursos del proyecto no son válidos.');
     const assets: Record<string, string> = {};

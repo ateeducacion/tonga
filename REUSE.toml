@@ -27,11 +27,12 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 Lucide Icons and Contributors"
 SPDX-License-Identifier = "ISC"
 
-# Official Creative Commons licence badges (cc-assets, license_badges/big, commit 8dafbd0), copied
-# unmodified. They are CC trademarks, not CC-licensed: used only to mark a drawing with the licence
-# each one names, as the CC Trademark Policy allows (THIRD_PARTY_NOTICES.md).
+# Official Creative Commons licence badges (cc-assets, license_badges/big, commit 8dafbd0; the same
+# files as creativecommons.org/cc-licenses), copied unmodified, with their copies as thumbnails.
+# They are CC trademarks, not CC-licensed: offered only to mark a work with the licence each one
+# names, as the CC Trademark Policy allows (THIRD_PARTY_NOTICES.md).
 [[annotations]]
-path = ["repositorios/licencias/**"]
+path = ["repositorios/licencias/*.svg", "repositorios/licencias/thumbnails/*.svg"]
 precedence = "override"
 SPDX-FileCopyrightText = "Creative Commons"
 SPDX-License-Identifier = "LicenseRef-CC-Trademark-Policy"
