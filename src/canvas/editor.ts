@@ -7,7 +7,7 @@ import { History } from '../history/history';
 import { LAYER_LABEL } from '../i18n/es';
 import type { Background, Layer, LayerType, Project } from '../project/schema';
 import { newProject, parseProject, serializeProject } from '../project/schema';
-import { applyBackground, layerType, readProject, setLocked, writeProject, type SourceResolver } from './document';
+import { applyBackground, enlivenLayers, layerType, readProject, setLocked, writeProject, type SourceResolver } from './document';
 import './controls';
 import { loadFonts } from './fonts';
 import { makeQr, readQr, type QrStyle } from './qr';
@@ -392,6 +392,44 @@ export class Editor {
     this.history.reset(serializeProject(this.toProject()));
     this.rev++;
     this.emit();
+  }
+
+  /** Replaces the document as an undoable step in history. */
+  async replace(project: Project): Promise<void> {
+    await this.load(project);
+    this.commit();
+  }
+
+  /** Appends serialized layers onto the current document, remapping colliding ids, as one undo step. */
+  async appendLayers(layers: readonly Layer[]): Promise<string[]> {
+    if (!layers.length) return [];
+    const existing = new Set(this.canvas.getObjects().map((o) => o.id).filter((id): id is string => Boolean(id)));
+    const idMap = new Map<string, string>();
+    const assigned = layers.map((l) => {
+      const next = !l.id || existing.has(l.id) ? newId() : l.id;
+      if (l.id) idMap.set(l.id, next);
+      existing.add(next);
+      return next;
+    });
+    const remapped: Layer[] = layers.map((l, i) => {
+      const object = structuredClone(l.object);
+      for (const key of ['connectFrom', 'connectTo', 'attachedTo'] as const) {
+        const ref = object[key];
+        if (typeof ref === 'string' && idMap.has(ref)) object[key] = idMap.get(ref);
+      }
+      return { ...l, id: assigned[i] as string, object };
+    });
+    const objects = await enlivenLayers(remapped, this.resolve);
+    this.canvas.discardActiveObject();
+    this.restoring = true;
+    try {
+      this.canvas.add(...objects);
+    } finally {
+      this.restoring = false;
+    }
+    this.select(assigned);
+    this.commit();
+    return assigned;
   }
 
   private async load(project: Project, selectIds: string[] = []): Promise<void> {

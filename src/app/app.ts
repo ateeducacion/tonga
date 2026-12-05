@@ -1,13 +1,15 @@
 // Wires the UI to the editor: tools, dialogs, shortcuts, zoom, import/export, autosave.
 import { Editor, type ShapeKind } from '../canvas/editor';
+import { buildRecipe } from '../canvas/recipe';
 import { buildTemplate, DIAGRAMS, TEMPLATES } from '../canvas/templates';
-import type { CatalogAsset } from '../assets/catalog';
-import { resolveSource, resolveToDataUrl } from '../assets/sources';
+import { loadCatalog, type Catalog, type CatalogAsset } from '../assets/catalog';
+import { resolveSource, resolveToDataUrl, setRevisions } from '../assets/sources';
 import { APP_BUILD, APP_VERSION } from '../config';
 import { UserError } from '../errors';
 import { defaultFileName, exportFileName, exportProject, type ExportFormat } from '../export/export';
 import { slideToProject } from '../import/exe';
 import { importFile } from '../import/load';
+import { createTongaApi, type TongaApi } from '../okf/api';
 import { clearAutosave, getPref, loadAutosave, putAsset, saveAutosave, setPref } from '../persistence/store';
 import { importEmbeddedAssets, toTongaFile } from '../project/file';
 import { newProject, parseProject, type Background } from '../project/schema';
@@ -37,6 +39,7 @@ export class App {
   private title = '';
   private queue: Promise<unknown> = Promise.resolve();
   private copiedHere = false;
+  private catalogCache: Promise<Catalog> | null = null;
 
   constructor() {
     this.editor = new Editor(byId<HTMLCanvasElement>('canvas'), resolveSource);
@@ -664,6 +667,144 @@ export class App {
 
   private syncThemeButton(): void {
     for (const b of document.querySelectorAll('[data-action="theme"]')) b.setAttribute('aria-pressed', String(!!getPref('color-scheme')));
+  }
+
+  // ---- Programmatic AI / OKF API -----------------------------------------------------------
+
+  private loadAppCatalog(): Promise<Catalog> {
+    if (!this.catalogCache) {
+      this.catalogCache = loadCatalog('./catalog.json').then(
+        (catalog) => {
+          setRevisions(catalog.assets);
+          return catalog;
+        },
+        (err) => {
+          this.catalogCache = null;
+          throw err;
+        },
+      );
+    }
+    return this.catalogCache;
+  }
+
+  private closeNewDialog(): void {
+    const dlg = byId<HTMLDialogElement>('dlg-new');
+    if (dlg.open) dlg.close();
+  }
+
+  createApi(): TongaApi {
+    return createTongaApi({
+      version: APP_VERSION,
+      getProject: () => ({ ...this.editor.toProject(), title: this.title }),
+      getLayers: () => this.editor.layers(),
+      getSelection: () => this.editor.inspect(),
+      getCanvasInfo: () => ({
+        ...this.editor.size,
+        background: this.editor.currentBackground,
+        title: this.title,
+        zoom: this.editor.zoomLevel,
+        canUndo: this.editor.canUndo,
+        canRedo: this.editor.canRedo,
+      }),
+      loadCatalog: () => this.loadAppCatalog(),
+      applyRecipe: (input, { mode }) =>
+        this.serial(async () => {
+          await this.loadAppCatalog().catch(() => undefined);
+          const project = await buildRecipe(input, resolveSource);
+          this.closeNewDialog();
+          if (mode === 'append') {
+            await this.editor.appendLayers(project.layers);
+            this.render();
+          } else {
+            await this.editor.replace(project);
+            this.title = project.title;
+            this.zoomFit();
+            this.render();
+          }
+        }),
+      openProject: (project) =>
+        this.serial(async () => {
+          const opened = project.assets ? await importEmbeddedAssets(project) : project;
+          this.closeNewDialog();
+          await this.openProject(opened, 'Proyecto abierto.');
+        }),
+      addText: (text) =>
+        this.serial(() => {
+          this.closeNewDialog();
+          this.setTool('select');
+          this.editor.addText(text);
+          return this.editor.selected()[0]?.id ?? null;
+        }),
+      addShape: (kind) =>
+        this.serial(() => {
+          this.closeNewDialog();
+          this.setTool('select');
+          this.editor.addShape(kind);
+          return this.editor.selected()[0]?.id ?? null;
+        }),
+      addImage: (canonical, name) =>
+        this.serial(async () => {
+          await this.loadAppCatalog().catch(() => undefined);
+          this.closeNewDialog();
+          this.setTool('select');
+          await this.editor.addImage(canonical, name);
+          return this.editor.selected()[0]?.id ?? null;
+        }),
+      addQr: (text) =>
+        this.serial(() => {
+          this.closeNewDialog();
+          this.setTool('select');
+          this.editor.addQr(text);
+          return this.editor.selected()[0]?.id ?? null;
+        }),
+      addDiagram: (kind) =>
+        this.serial(() => {
+          this.closeNewDialog();
+          this.setTool('select');
+          this.editor.addDiagram(kind);
+          return this.editor.selected().map((o) => o.id ?? '').filter(Boolean);
+        }),
+      connect: (fromId, toId, arrow) =>
+        this.serial(() => {
+          this.editor.select([fromId, toId]);
+          return this.editor.connect(arrow);
+        }),
+      select: (ids) => this.serial(() => this.editor.select(ids)),
+      updateSelection: (props) =>
+        this.serial(async () => {
+          const { fontFamily, ...rest } = props;
+          if (Object.keys(rest).length) this.editor.setProps(rest);
+          if (typeof fontFamily === 'string') await this.editor.setFont(fontFamily);
+        }),
+      renameLayer: (id, name) => this.serial(() => this.editor.rename(id, name)),
+      setVisible: (id, visible) => this.serial(() => this.editor.setVisible(id, visible)),
+      setLocked: (id, locked) => this.serial(() => this.editor.setLocked(id, locked)),
+      removeSelected: () => this.serial(() => this.editor.removeSelected()),
+      setBackground: (bg) =>
+        this.serial(async () => {
+          if (bg.kind === 'image') await this.loadAppCatalog().catch(() => undefined);
+          await this.editor.setBackground(bg);
+        }),
+      resizeCanvas: (width, height) =>
+        this.serial(async () => {
+          await this.editor.resizeCanvas(width, height);
+          this.fitIfNeeded();
+        }),
+      undo: () => this.serial(() => this.editor.undo()),
+      redo: () => this.serial(() => this.editor.redo()),
+      renderPreviewDataUrl: (maxSide) => {
+        const { width, height } = this.editor.size;
+        const multiplier = Math.min(1, maxSide / Math.max(width, height)) / this.editor.zoomLevel;
+        return this.editor.canvas.toDataURL({ format: 'png', multiplier });
+      },
+      exportBlob: (format, opts) =>
+        this.serial(async () => {
+          const project = { ...this.editor.toProject(), title: this.title };
+          if (format === 'tonga') return toTongaFile(project);
+          await this.loadAppCatalog().catch(() => undefined);
+          return exportProject(project, { format, scale: opts.scale, quality: opts.quality, transparent: opts.transparent }, resolveSource, resolveToDataUrl);
+        }),
+    });
   }
 
   // ---- Errors -----------------------------------------------------------------------------

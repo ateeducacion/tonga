@@ -108,17 +108,23 @@ export function readProject(canvas: StaticCanvas, size: { width: number; height:
   return project;
 }
 
-/** Replaces the canvas content with the project's layers and background (zoom untouched). */
-export async function writeProject(canvas: StaticCanvas, project: Project, resolve: SourceResolver): Promise<void> {
-  await loadFonts(usedFonts(project.layers.map((l) => l.object)));
-  const prepared = await Promise.all(project.layers.map((l) => resolveSources(l.object, resolve)));
+/** Resolves image sources, loads classroom fonts and instantiates Fabric objects for `layers`. */
+export async function enlivenLayers(layers: readonly Layer[], resolve: SourceResolver): Promise<FabricObject[]> {
+  await loadFonts(usedFonts(layers.map((l) => l.object)));
+  const prepared = await Promise.all(layers.map((l) => resolveSources(l.object, resolve)));
   const objects = await util.enlivenObjects<FabricObject>(prepared);
-  canvas.remove(...canvas.getObjects());
   objects.forEach((obj, i) => {
-    const layer = project.layers[i] as Layer;
+    const layer = layers[i] as Layer;
     obj.set({ id: layer.id, name: layer.name, visible: layer.visible });
     setLocked(obj, layer.locked);
   });
+  return objects;
+}
+
+/** Replaces the canvas content with the project's layers and background (zoom untouched). */
+export async function writeProject(canvas: StaticCanvas, project: Project, resolve: SourceResolver): Promise<void> {
+  const objects = await enlivenLayers(project.layers, resolve);
+  canvas.remove(...canvas.getObjects());
   canvas.add(...objects);
   await applyBackground(canvas, project.canvas, resolve);
   canvas.requestRenderAll();
