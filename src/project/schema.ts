@@ -113,7 +113,7 @@ function validate(doc: Record<string, unknown>): Project {
   return project;
 }
 
-function validateBackground(bg: unknown): Background {
+export function validateBackground(bg: unknown): Background {
   if (bg === undefined) return { kind: 'transparent' };
   if (!isRecord(bg)) throw new ProjectError('El fondo del proyecto no es válido.');
   if (bg.kind === 'transparent') return { kind: 'transparent' };
@@ -156,7 +156,7 @@ export function isSafeImageSrc(src: string): boolean {
 
 const isSide = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= MAX_CANVAS_SIDE;
 
-function isRecord(v: unknown): v is Record<string, unknown> {
+export function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 

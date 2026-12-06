@@ -121,12 +121,51 @@ export async function enlivenLayers(layers: readonly Layer[], resolve: SourceRes
   return objects;
 }
 
+export interface PreparedBackground {
+  color: string;
+  image: FabricImage | undefined;
+}
+
+export interface PreparedProject {
+  objects: FabricObject[];
+  background: PreparedBackground;
+}
+
+/** Resolves and decodes the background before mutating any canvas state. */
+export async function prepareBackground(
+  { width, height }: { width: number; height: number },
+  background: Background,
+  resolve: SourceResolver,
+): Promise<PreparedBackground> {
+  const color = background.kind === 'color' ? background.color : '';
+  if (background.kind !== 'image') return { color, image: undefined };
+  const image = await FabricImage.fromURL(await resolve(background.src));
+  const scale = Math.max(width / (image.width || 1), height / (image.height || 1));
+  image.set({ originX: 'center', originY: 'center', left: width / 2, top: height / 2, scaleX: scale, scaleY: scale });
+  return { color, image };
+}
+
+/** Resolves all layers and background for `project` before touching any canvas. */
+export async function prepareProject(project: Project, resolve: SourceResolver): Promise<PreparedProject> {
+  const [objects, background] = await Promise.all([
+    enlivenLayers(project.layers, resolve),
+    prepareBackground(project.canvas, project.canvas.background, resolve),
+  ]);
+  return { objects, background };
+}
+
+/** Applies an already-prepared background synchronously. */
+export function setPreparedBackground(canvas: StaticCanvas, { color, image }: PreparedBackground): void {
+  canvas.backgroundColor = color;
+  canvas.backgroundImage = image;
+}
+
 /** Replaces the canvas content with the project's layers and background (zoom untouched). */
 export async function writeProject(canvas: StaticCanvas, project: Project, resolve: SourceResolver): Promise<void> {
-  const objects = await enlivenLayers(project.layers, resolve);
+  const { objects, background } = await prepareProject(project, resolve);
   canvas.remove(...canvas.getObjects());
   canvas.add(...objects);
-  await applyBackground(canvas, project.canvas, resolve);
+  setPreparedBackground(canvas, background);
   canvas.requestRenderAll();
 }
 
@@ -136,14 +175,7 @@ export async function applyBackground(
   { width, height, background }: Project['canvas'],
   resolve: SourceResolver,
 ): Promise<void> {
-  canvas.backgroundColor = background.kind === 'color' ? background.color : '';
-  canvas.backgroundImage = undefined;
-  if (background.kind === 'image') {
-    const img = await FabricImage.fromURL(await resolve(background.src));
-    const scale = Math.max(width / (img.width || 1), height / (img.height || 1));
-    img.set({ originX: 'center', originY: 'center', left: width / 2, top: height / 2, scaleX: scale, scaleY: scale });
-    canvas.backgroundImage = img;
-  }
+  setPreparedBackground(canvas, await prepareBackground({ width, height }, background, resolve));
 }
 
 /** An off-screen canvas holding the project at 1:1, for exports. */
