@@ -1,10 +1,8 @@
 import './styles/app.css';
 import { App } from './app/app';
-import { installTongaApi } from './okf/api';
 import { toast } from './ui/dom';
 
 const app = new App();
-installTongaApi(app.createApi());
 
 // Last line of defence: no silent failures, no unhandled rejections in the console.
 window.addEventListener('unhandledrejection', (e) => {

@@ -9,9 +9,9 @@ import { UserError } from '../errors';
 import { defaultFileName, exportFileName, exportProject, type ExportFormat } from '../export/export';
 import { slideToProject } from '../import/exe';
 import { importFile } from '../import/load';
-import { createTongaApi, type TongaApi } from '../okf/api';
+import { createTongaApi, installTongaApi, type TongaApi } from '../agent/api';
 import { clearAutosave, getPref, loadAutosave, putAsset, saveAutosave, setPref } from '../persistence/store';
-import { importEmbeddedAssets, toTongaFile } from '../project/file';
+import { importEmbeddedAssets, internDataUrls, toTongaFile } from '../project/file';
 import { newProject, parseProject, type Background } from '../project/schema';
 import { announce, byId, confirmDialog, download, hydrateIcons, openDialog, toast } from '../ui/dom';
 import { renderInspector } from '../ui/inspector';
@@ -36,7 +36,6 @@ export class App {
   private savedRevision = 0;
   private autosavedRevision = 0;
   private autosaveTimer = 0;
-  private title = '';
   private queue: Promise<unknown> = Promise.resolve();
   private copiedHere = false;
   private catalogCache: Promise<Catalog> | null = null;
@@ -80,27 +79,31 @@ export class App {
   }
 
   async start(): Promise<void> {
-    await this.editor.open(newProject(1123, 794));
-    this.savedRevision = this.autosavedRevision = this.editor.revision; // a blank page has nothing to save
-    this.zoomFit();
-    byId('canvas-frame').classList.add('ready');
-    const saved = await loadAutosave().catch(() => undefined);
-    if (saved) {
-      const when = new Date(saved.savedAt).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
-      const recover = await confirmDialog({
-        title: 'Hay un dibujo sin guardar',
-        text: `Se guardó automáticamente en este navegador el ${when}. ¿Quieres recuperarlo? Si este equipo es compartido, puede ser de otra persona.`,
-        ok: 'Recuperar',
-        cancel: 'Descartar',
-        image: saved.thumbnail || undefined,
-      });
-      if (recover) {
-        await this.openProject(parseProject(saved.project), 'Dibujo recuperado.');
-        return;
+    await this.serial(async () => {
+      await this.editor.open(newProject(1123, 794));
+      this.savedRevision = this.autosavedRevision = this.editor.revision; // a blank page has nothing to save
+      this.zoomFit();
+      byId('canvas-frame').classList.add('ready');
+      const saved = await loadAutosave().catch(() => undefined);
+      if (saved) {
+        const when = new Date(saved.savedAt).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+        const recover = await confirmDialog({
+          title: 'Hay un dibujo sin guardar',
+          text: `Se guardó automáticamente en este navegador el ${when}. ¿Quieres recuperarlo? Si este equipo es compartido, puede ser de otra persona.`,
+          ok: 'Recuperar',
+          cancel: 'Descartar',
+          image: saved.thumbnail || undefined,
+        });
+        if (recover) {
+          await this.openProject(parseProject(saved.project), 'Dibujo recuperado.');
+          installTongaApi(this.createApi());
+          return;
+        }
+        await clearAutosave().catch(() => undefined);
       }
-      await clearAutosave().catch(() => undefined);
-    }
-    openDialog(byId<HTMLDialogElement>('dlg-new'));
+      installTongaApi(this.createApi());
+      openDialog(byId<HTMLDialogElement>('dlg-new'));
+    });
   }
 
   /**
@@ -129,7 +132,7 @@ export class App {
     frame.style.width = `${this.editor.canvas.width}px`;
     frame.style.height = `${this.editor.canvas.height}px`;
     frame.classList.toggle('opaque', this.editor.currentBackground.kind !== 'transparent');
-    document.title = `${this.dirty ? '• ' : ''}${this.title || 'Sin título'} · Tonga`;
+    document.title = `${this.dirty ? '• ' : ''}${this.editor.currentTitle || 'Sin título'} · Tonga`;
     this.touch();
   }
 
@@ -166,7 +169,6 @@ export class App {
 
   private async openProject(project: ReturnType<typeof newProject>, message: string): Promise<void> {
     await this.editor.open(project);
-    this.title = project.title;
     this.savedRevision = this.autosavedRevision = this.editor.revision;
     this.zoomFit();
     this.render();
@@ -200,8 +202,8 @@ export class App {
 
   private async save(): Promise<void> {
     try {
-      const project = { ...this.editor.toProject(), title: this.title };
-      const name = exportFileName(this.title || defaultFileName(), 'png').replace(/\.png$/, '.tonga');
+      const project = this.editor.toProject();
+      const name = exportFileName(this.editor.currentTitle || defaultFileName(), 'png').replace(/\.png$/, '.tonga');
       download(await toTongaFile(project), name);
       this.savedRevision = this.editor.revision;
       this.render();
@@ -225,7 +227,7 @@ export class App {
         const lost = missing ? ` Faltaban ${missing === 1 ? 'una imagen' : `${missing} imágenes`} en el fichero.` : '';
         await this.openProject(project, `Diapositiva «${slide.title}» abierta.${lost}`);
       } else if (result.kind === 'legacy-svg') {
-        this.title = result.name;
+        this.editor.setTitle(result.name);
         this.zoomFit();
         toast(`Dibujo de Tonga 1 «${file.name}» abierto.`);
       } else {
@@ -445,7 +447,7 @@ export class App {
 
   private openExport(): void {
     const form = byId<HTMLDialogElement>('dlg-export').querySelector('form') as HTMLFormElement;
-    (form.elements.namedItem('filename') as HTMLInputElement).value = this.title || defaultFileName();
+    (form.elements.namedItem('filename') as HTMLInputElement).value = this.editor.currentTitle || defaultFileName();
     (form.elements.namedItem('transparent') as HTMLInputElement).checked = this.editor.currentBackground.kind === 'transparent';
     this.updateExportForm(form);
     openDialog(byId<HTMLDialogElement>('dlg-export'));
@@ -669,7 +671,7 @@ export class App {
     for (const b of document.querySelectorAll('[data-action="theme"]')) b.setAttribute('aria-pressed', String(!!getPref('color-scheme')));
   }
 
-  // ---- Programmatic AI / OKF API -----------------------------------------------------------
+  // ---- Programmatic AI / WebMCP API ---------------------------------------------------------
 
   private loadAppCatalog(): Promise<Catalog> {
     if (!this.catalogCache) {
@@ -695,111 +697,35 @@ export class App {
   createApi(): TongaApi {
     return createTongaApi({
       version: APP_VERSION,
-      getProject: () => ({ ...this.editor.toProject(), title: this.title }),
-      getLayers: () => this.editor.layers(),
-      getSelection: () => this.editor.inspect(),
-      getCanvasInfo: () => ({
-        ...this.editor.size,
-        background: this.editor.currentBackground,
-        title: this.title,
-        zoom: this.editor.zoomLevel,
-        canUndo: this.editor.canUndo,
-        canRedo: this.editor.canRedo,
-      }),
+      getProject: () => this.editor.toProject(),
       loadCatalog: () => this.loadAppCatalog(),
       applyRecipe: (input, { mode }) =>
         this.serial(async () => {
           await this.loadAppCatalog().catch(() => undefined);
-          const project = await buildRecipe(input, resolveSource);
-          this.closeNewDialog();
+          const project = await buildRecipe(
+            input,
+            resolveSource,
+            mode === 'append' ? { defaultSize: this.editor.size, allowTemplate: false } : {},
+          );
+          if (mode === 'replace' && !(await this.confirmDiscard())) return { applied: false, layerIds: [] };
+          const withAssets = project.assets ? await importEmbeddedAssets(project) : project;
+          const prepared = await internDataUrls(withAssets, putAsset);
+
           if (mode === 'append') {
-            await this.editor.appendLayers(project.layers);
+            const layerIds = await this.editor.appendLayers(prepared.layers);
+            this.closeNewDialog();
             this.render();
-          } else {
-            await this.editor.replace(project);
-            this.title = project.title;
-            this.zoomFit();
-            this.render();
+            return { applied: true, layerIds };
           }
-        }),
-      openProject: (project) =>
-        this.serial(async () => {
-          const opened = project.assets ? await importEmbeddedAssets(project) : project;
+          await this.editor.replace(prepared);
           this.closeNewDialog();
-          await this.openProject(opened, 'Proyecto abierto.');
+          this.zoomFit();
+          this.render();
+          return { applied: true, layerIds: prepared.layers.map((l) => l.id) };
         }),
-      addText: (text) =>
-        this.serial(() => {
-          this.closeNewDialog();
-          this.setTool('select');
-          this.editor.addText(text);
-          return this.editor.selected()[0]?.id ?? null;
-        }),
-      addShape: (kind) =>
-        this.serial(() => {
-          this.closeNewDialog();
-          this.setTool('select');
-          this.editor.addShape(kind);
-          return this.editor.selected()[0]?.id ?? null;
-        }),
-      addImage: (canonical, name) =>
-        this.serial(async () => {
-          await this.loadAppCatalog().catch(() => undefined);
-          this.closeNewDialog();
-          this.setTool('select');
-          await this.editor.addImage(canonical, name);
-          return this.editor.selected()[0]?.id ?? null;
-        }),
-      addQr: (text) =>
-        this.serial(() => {
-          this.closeNewDialog();
-          this.setTool('select');
-          this.editor.addQr(text);
-          return this.editor.selected()[0]?.id ?? null;
-        }),
-      addDiagram: (kind) =>
-        this.serial(() => {
-          this.closeNewDialog();
-          this.setTool('select');
-          this.editor.addDiagram(kind);
-          return this.editor.selected().map((o) => o.id ?? '').filter(Boolean);
-        }),
-      connect: (fromId, toId, arrow) =>
-        this.serial(() => {
-          this.editor.select([fromId, toId]);
-          return this.editor.connect(arrow);
-        }),
-      select: (ids) => this.serial(() => this.editor.select(ids)),
-      updateSelection: (props) =>
-        this.serial(async () => {
-          const { fontFamily, ...rest } = props;
-          if (Object.keys(rest).length) this.editor.setProps(rest);
-          if (typeof fontFamily === 'string') await this.editor.setFont(fontFamily);
-        }),
-      renameLayer: (id, name) => this.serial(() => this.editor.rename(id, name)),
-      setVisible: (id, visible) => this.serial(() => this.editor.setVisible(id, visible)),
-      setLocked: (id, locked) => this.serial(() => this.editor.setLocked(id, locked)),
-      removeSelected: () => this.serial(() => this.editor.removeSelected()),
-      setBackground: (bg) =>
-        this.serial(async () => {
-          if (bg.kind === 'image') await this.loadAppCatalog().catch(() => undefined);
-          await this.editor.setBackground(bg);
-        }),
-      resizeCanvas: (width, height) =>
-        this.serial(async () => {
-          await this.editor.resizeCanvas(width, height);
-          this.fitIfNeeded();
-        }),
-      undo: () => this.serial(() => this.editor.undo()),
-      redo: () => this.serial(() => this.editor.redo()),
-      renderPreviewDataUrl: (maxSide) => {
-        const { width, height } = this.editor.size;
-        const multiplier = Math.min(1, maxSide / Math.max(width, height)) / this.editor.zoomLevel;
-        return this.editor.canvas.toDataURL({ format: 'png', multiplier });
-      },
       exportBlob: (format, opts) =>
         this.serial(async () => {
-          const project = { ...this.editor.toProject(), title: this.title };
+          const project = this.editor.toProject();
           if (format === 'tonga') return toTongaFile(project);
           await this.loadAppCatalog().catch(() => undefined);
           return exportProject(project, { format, scale: opts.scale, quality: opts.quality, transparent: opts.transparent }, resolveSource, resolveToDataUrl);
