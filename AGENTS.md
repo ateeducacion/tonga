@@ -93,4 +93,4 @@ La documentación para personas va en español. El código, los identificadores 
 
 ## Skills
 
-En `.agents/skills/` (copia en `.claude/skills/`) hay skills de terceros instalados con `gh skill add`: `github-actions-hardening`, `security-audit`, `playwright-cli`, `playwright-trace` y `test-gap-audit`. El origen y las licencias están en [.agents/README.md](.agents/README.md).
+En `.agents/skills/` (copia en `.claude/skills/`) hay skills de terceros instalados con `gh skill add`: `github-actions-hardening`, `playwright-cli`, `playwright-trace` y `test-gap-audit`. El origen y las licencias están en [.agents/README.md](.agents/README.md).

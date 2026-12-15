@@ -9,6 +9,5 @@
 # repo path licencia aviso
 github/awesome-copilot skills/github-actions-hardening MIT .agents/licenses/github-awesome-copilot-MIT.txt
 github/awesome-copilot skills/test-gap-audit MIT .agents/licenses/github-awesome-copilot-MIT.txt
-cloudflare/security-audit-skill skills/security-audit MIT .agents/licenses/cloudflare-security-audit-MIT.txt
 microsoft/playwright-cli skills/playwright-cli Apache-2.0 .agents/licenses/microsoft-playwright-cli-Apache-2.0.txt
 microsoft/playwright packages/playwright-core/src/tools/skills/playwright-trace Apache-2.0 .agents/licenses/microsoft-playwright-Apache-2.0.txt

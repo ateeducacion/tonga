@@ -90,12 +90,6 @@ SPDX-FileCopyrightText = "GitHub, Inc."
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
-path = [".agents/skills/security-audit/**", ".claude/skills/security-audit/**"]
-precedence = "override"
-SPDX-FileCopyrightText = "Cloudflare, Inc."
-SPDX-License-Identifier = "MIT"
-
-[[annotations]]
 path = [".agents/skills/playwright-cli/**", ".agents/skills/playwright-trace/**", ".claude/skills/playwright-cli/**", ".claude/skills/playwright-trace/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "Microsoft Corporation"
