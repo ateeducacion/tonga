@@ -7,7 +7,6 @@ Se instalan con `gh skill add` (la revisión exacta queda en `metadata.github-*`
 | Skill | Para qué en Tonga | Origen | Licencia |
 | --- | --- | --- | --- |
 | `github-actions-hardening` | Revisar o escribir los workflows | github/awesome-copilot `skills/github-actions-hardening` | MIT |
-| `security-audit` | Auditar la aplicación estática (importación de SVG/proyectos, CSP) | cloudflare/security-audit-skill `skills/security-audit` | MIT |
 | `playwright-cli` | Explorar la app y depurar flujos E2E | microsoft/playwright-cli `skills/playwright-cli` | Apache-2.0 |
 | `playwright-trace` | Inspeccionar la traza de un E2E que falla | microsoft/playwright `packages/playwright-core/src/tools/skills/playwright-trace` | Apache-2.0 |
 | `test-gap-audit` | Ver qué comportamiento no tiene un test que lo fije | github/awesome-copilot `skills/test-gap-audit` | MIT |
