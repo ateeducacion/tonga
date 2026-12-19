@@ -1,23 +1,33 @@
 // The interactive editor: a Fabric canvas plus Tonga's document rules (ids, names, lock,
 // background, snapshot history). The UI talks to this class only.
 import {
-  ActiveSelection, Canvas, Ellipse, FabricImage, FabricObject, type FabricObjectProps, Gradient, Group, Line, Path, PencilBrush, Point, Rect, Shadow, Textbox, Triangle, util,
+  ActiveSelection, Canvas, FabricImage, FabricObject, type FabricObjectProps, Group, Line, PencilBrush, Point, Rect, Shadow, Textbox, util,
 } from 'fabric';
 import { History } from '../history/history';
 import { LAYER_LABEL } from '../i18n/es';
 import type { Background, Layer, LayerType, Project } from '../project/schema';
-import { newProject, parseProject, serializeProject } from '../project/schema';
-import { applyBackground, layerType, readProject, setLocked, writeProject, type SourceResolver } from './document';
+import { isRecord, newProject, parseProject, serializeProject } from '../project/schema';
+import {
+  applyBackground, enlivenLayers, layerType, prepareBackground, prepareProject, readProject, setLocked, setPreparedBackground, type SourceResolver,
+} from './document';
 import './controls';
 import { loadFonts } from './fonts';
 import { makeQr, readQr, type QrStyle } from './qr';
-import { SHAPES, type ShapeDef, type ShapeKind } from './shapes';
+import type { ShapeKind } from './shapes';
+import {
+  DEFAULT_SHADOW, DEFAULT_STROKE, dashFor, defaultShapeDimensions, isOpenShape, lineStyleOf, makeGradient, makeShape, makeText, readGradient,
+  type DrawStyle, type GradientFill, type LineStyle, type ShadowStyle,
+} from './styles';
 import { buildDiagram, type DiagramKind } from './templates';
 import { snapToGrid, snapToObjects, type Guide, type SnapResult, type Stuck } from './snap';
 import { followText, isConnector, makeConnector, refreshLinks } from './links';
 import { applyAdjustments, applyCrop, cropFromFrame, isImage, readAdjustments, readCrop, removeBackground, type ImageAdjustments, type ImageCrop } from './image';
 
 export type { ShapeKind } from './shapes';
+export {
+  DEFAULT_FILL, DEFAULT_SHADOW, DEFAULT_STROKE, dashFor, lineStyleOf, makeGradient, readGradient,
+  type DrawStyle, type GradientDirection, type GradientFill, type LineStyle, type ShadowStyle,
+} from './styles';
 export type AlignEdge = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom';
 
 export interface LayerInfo {
@@ -53,77 +63,6 @@ export interface SelectionInfo {
   qr?: QrStyle;
 }
 
-export const DEFAULT_FILL = '#f28c28';
-export const DEFAULT_STROKE = '#1f2937';
-const PASTE_OFFSET = 20;
-
-// The snapping magnet, in screen pixels: an edge or centre jumps to a line closer than SNAP_PULL,
-// and stays on it until pulled more than SNAP_RELEASE away.
-const SNAP_PULL = 8;
-const SNAP_RELEASE = 20;
-/** Grid spacing for «Ajustar a la rejilla», in canvas pixels. */
-export const GRID_SIZE = 40;
-
-export interface Snapping {
-  grid: boolean;
-  objects: boolean;
-}
-
-export type LineStyle = 'solid' | 'dashed' | 'dotted';
-
-/** Dashes and dots grow with the stroke, so they keep their look at any width. */
-export function dashFor(style: LineStyle, width: number): number[] | null {
-  const w = Math.max(1, width);
-  if (style === 'dashed') return [w * 4, w * 2];
-  return style === 'dotted' ? [0, w * 2.5] : null;
-}
-
-export function lineStyleOf(o: FabricObject): LineStyle {
-  const dash = o.strokeDashArray;
-  if (!dash?.length) return 'solid';
-  return dash[0] === 0 ? 'dotted' : 'dashed';
-}
-
-export type GradientDirection = 'horizontal' | 'vertical' | 'diagonal';
-
-/** A two-colour linear gradient across the object's box. */
-export interface GradientFill {
-  from: string;
-  to: string;
-  direction: GradientDirection;
-}
-
-const GRADIENT_COORDS: Record<GradientDirection, { x1: number; y1: number; x2: number; y2: number }> = {
-  horizontal: { x1: 0, y1: 0, x2: 1, y2: 0 },
-  vertical: { x1: 0, y1: 0, x2: 0, y2: 1 },
-  diagonal: { x1: 0, y1: 0, x2: 1, y2: 1 },
-};
-
-export function makeGradient(g: GradientFill): Gradient<'linear'> {
-  return new Gradient({
-    type: 'linear', gradientUnits: 'percentage', coords: GRADIENT_COORDS[g.direction],
-    colorStops: [{ offset: 0, color: g.from }, { offset: 1, color: g.to }],
-  });
-}
-
-export function readGradient(fill: unknown): GradientFill | null {
-  if (!(fill instanceof Gradient) || fill.type !== 'linear' || fill.colorStops.length < 2) return null;
-  const { x1, y1, x2, y2 } = fill.coords;
-  const direction: GradientDirection = x1 === x2 ? 'vertical' : y1 === y2 ? 'horizontal' : 'diagonal';
-  const stops = [...fill.colorStops].sort((a, b) => a.offset - b.offset);
-  return { from: (stops[0] as { color: string }).color, to: (stops[stops.length - 1] as { color: string }).color, direction };
-}
-
-/** A simple drop shadow, in canvas pixels. */
-export interface ShadowStyle {
-  color: string;
-  blur: number;
-  offsetX: number;
-  offsetY: number;
-}
-
-export const DEFAULT_SHADOW: ShadowStyle = { color: '#1f2937', blur: 12, offsetX: 4, offsetY: 6 };
-
 /** New objects of each kind start with the style last chosen for that kind. */
 type StyleKind = 'shape' | 'line' | 'text';
 const STYLE_KEYS: Record<StyleKind, string[]> = {
@@ -139,11 +78,18 @@ function styleKind(o: FabricObject): StyleKind | null {
   return type === 'image' || type === 'group' ? null : 'shape';
 }
 
-/** The pencil: colour, width, and freehand or straight lines. */
-export interface DrawStyle {
-  color: string;
-  width: number;
-  straight: boolean;
+const PASTE_OFFSET = 20;
+
+// The snapping magnet, in screen pixels: an edge or centre jumps to a line closer than SNAP_PULL,
+// and stays on it until pulled more than SNAP_RELEASE away.
+const SNAP_PULL = 8;
+const SNAP_RELEASE = 20;
+/** Grid spacing for «Ajustar a la rejilla», in canvas pixels. */
+export const GRID_SIZE = 40;
+
+export interface Snapping {
+  grid: boolean;
+  objects: boolean;
 }
 
 export function newId(): string {
@@ -359,6 +305,15 @@ export class Editor {
     return this.background;
   }
 
+  get currentTitle(): string {
+    return this.title;
+  }
+
+  setTitle(title: string): void {
+    this.title = title;
+    this.emit();
+  }
+
   get canUndo(): boolean {
     return this.history.canUndo;
   }
@@ -394,7 +349,73 @@ export class Editor {
     this.emit();
   }
 
+  /** Replaces the document as an undoable step in history. */
+  async replace(project: Project): Promise<void> {
+    await this.load(project);
+    this.commit();
+  }
+
+  /** Appends serialized layers onto the current document, remapping colliding ids recursively, as one undo step. */
+  async appendLayers(layers: readonly Layer[]): Promise<string[]> {
+    if (!layers.length) return [];
+    const existing = new Set<string>();
+    const collectIds = (list: FabricObject[]): void => {
+      for (const o of list) {
+        if (o.id) existing.add(o.id);
+        if (o instanceof Group) collectIds(o.getObjects());
+      }
+    };
+    collectIds(this.canvas.getObjects());
+
+    const idMap = new Map<string, string>();
+    const assignId = (rawId: unknown): string | undefined => {
+      if (typeof rawId !== 'string' || !rawId) return undefined;
+      const hit = idMap.get(rawId);
+      if (hit) return hit;
+      const next = existing.has(rawId) ? newId() : rawId;
+      idMap.set(rawId, next);
+      existing.add(next);
+      return next;
+    };
+    const reserveNested = (o: Record<string, unknown>): void => {
+      assignId(o.id);
+      if (Array.isArray(o.objects)) for (const c of o.objects) if (isRecord(c)) reserveNested(c);
+    };
+    const assigned = layers.map((l) => {
+      const topId = assignId(l.id) ?? newId();
+      existing.add(topId);
+      reserveNested(l.object);
+      return topId;
+    });
+    const remapObject = (o: Record<string, unknown>): Record<string, unknown> => {
+      const copy = structuredClone(o);
+      const rewrite = (node: Record<string, unknown>): void => {
+        for (const key of ['id', 'connectFrom', 'connectTo', 'attachedTo'] as const) {
+          const val = node[key];
+          if (typeof val === 'string' && idMap.has(val)) node[key] = idMap.get(val);
+        }
+        if (Array.isArray(node.objects)) for (const c of node.objects) if (isRecord(c)) rewrite(c);
+      };
+      rewrite(copy);
+      return copy;
+    };
+
+    const remapped: Layer[] = layers.map((l, i) => ({ ...l, id: assigned[i] as string, object: remapObject(l.object) }));
+    const objects = await enlivenLayers(remapped, this.resolve);
+    this.canvas.discardActiveObject();
+    this.restoring = true;
+    try {
+      this.canvas.add(...objects);
+    } finally {
+      this.restoring = false;
+    }
+    this.select(assigned);
+    this.commit();
+    return assigned;
+  }
+
   private async load(project: Project, selectIds: string[] = []): Promise<void> {
+    const prepared = await prepareProject(project, this.resolve);
     this.restoring = true;
     try {
       this.crop = null; // the frame goes with the old content
@@ -404,8 +425,11 @@ export class Editor {
       this.background = project.canvas.background;
       this.title = project.title;
       this.applySize();
-      await writeProject(this.canvas, project, this.resolve);
+      this.canvas.remove(...this.canvas.getObjects());
+      this.canvas.add(...prepared.objects);
+      setPreparedBackground(this.canvas, prepared.background);
       this.select(selectIds);
+      this.canvas.requestRenderAll();
     } finally {
       this.restoring = false;
     }
@@ -439,8 +463,9 @@ export class Editor {
   }
 
   async setBackground(background: Background): Promise<void> {
+    const prepared = await prepareBackground(this.size, background, this.resolve);
     this.background = background;
-    await applyBackground(this.canvas, { width: this.width, height: this.height, background }, this.resolve);
+    setPreparedBackground(this.canvas, prepared);
     this.canvas.requestRenderAll();
     this.commit();
   }
@@ -654,30 +679,19 @@ export class Editor {
   }
 
   addText(text = 'Texto'): void {
-    const size = Math.max(16, Math.round(this.unit() / 4));
-    this.place(new Textbox(text, { width: this.unit() * 2, fontSize: size, fontFamily: 'Arial', fill: DEFAULT_STROKE, textAlign: 'center', ...this.styleFor('text') }), 'text');
+    this.place(makeText(text, this.unit(), this.styleFor('text')), 'text');
   }
 
   addShape(kind: ShapeKind): void {
     const u = this.unit();
-    const style = { fill: DEFAULT_FILL, stroke: DEFAULT_STROKE, strokeWidth: 2, strokeUniform: true, ...this.styleFor('shape') };
-    const lineStyle = { stroke: DEFAULT_STROKE, strokeWidth: 4, strokeUniform: true, strokeLineCap: 'round' as const, strokeLineJoin: 'round' as const, ...this.styleFor('line') };
-    // kind is a ShapeKind, so it is always in the catalogue.
-    const shape = SHAPES.find((x) => x.kind === kind) as ShapeDef;
-    if (kind === 'rect') this.place(new Rect({ width: u, height: u, ...style }), 'rect');
-    else if (kind === 'roundRect') this.place(new Rect({ width: u, height: u * 0.7, rx: u / 8, ry: u / 8, ...style }), 'rect', undefined, shape.label);
-    else if (kind === 'ellipse') this.place(new Ellipse({ rx: u / 2, ry: u / 3, ...style }), 'ellipse');
-    else if (kind === 'circle') this.place(new Ellipse({ rx: u / 2, ry: u / 2, ...style }), 'ellipse', undefined, shape.label);
-    else if (kind === 'triangle') this.place(new Triangle({ width: u, height: u, ...style }), 'triangle');
-    else if (kind === 'line') this.place(new Line([-u / 2, 0, u / 2, 0], lineStyle), 'line');
-    else {
-      // Closed shapes have a fill, like any other shape; open ones (arrow lines) are only a stroke.
-      const open = shape.open === true;
-      const look: Partial<FabricObjectProps> = open ? { ...lineStyle, fill: null } : style;
-      const path = new Path(shape.d, { ...look, scaleX: u / 100, scaleY: u / 100 });
-      path.set({ left: this.width / 2, top: this.height / 2 });
-      this.place(path, 'path', undefined, shape.label);
-    }
+    const { width, height } = defaultShapeDimensions(kind, u);
+    const { object, type, label } = makeShape(
+      kind,
+      width,
+      height,
+      isOpenShape(kind) ? this.styleFor('line') : this.styleFor('shape'),
+    );
+    this.place(object, type, undefined, label);
   }
 
   /** The style last chosen for this kind of object, ready to give to a new one. */
