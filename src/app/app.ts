@@ -34,7 +34,6 @@ export class App {
   private savedRevision = 0;
   private autosavedRevision = 0;
   private autosaveTimer = 0;
-  private title = '';
   private queue: Promise<unknown> = Promise.resolve();
   private copiedHere = false;
 
@@ -126,7 +125,7 @@ export class App {
     frame.style.width = `${this.editor.canvas.width}px`;
     frame.style.height = `${this.editor.canvas.height}px`;
     frame.classList.toggle('opaque', this.editor.currentBackground.kind !== 'transparent');
-    document.title = `${this.dirty ? '• ' : ''}${this.title || 'Sin título'} · Tonga`;
+    document.title = `${this.dirty ? '• ' : ''}${this.editor.currentTitle || 'Sin título'} · Tonga`;
     this.touch();
   }
 
@@ -163,7 +162,6 @@ export class App {
 
   private async openProject(project: ReturnType<typeof newProject>, message: string): Promise<void> {
     await this.editor.open(project);
-    this.title = project.title;
     this.savedRevision = this.autosavedRevision = this.editor.revision;
     this.zoomFit();
     this.render();
@@ -197,8 +195,8 @@ export class App {
 
   private async save(): Promise<void> {
     try {
-      const project = { ...this.editor.toProject(), title: this.title };
-      const name = exportFileName(this.title || defaultFileName(), 'png').replace(/\.png$/, '.tonga');
+      const project = this.editor.toProject();
+      const name = exportFileName(project.title || defaultFileName(), 'png').replace(/\.png$/, '.tonga');
       download(await toTongaFile(project), name);
       this.savedRevision = this.editor.revision;
       this.render();
@@ -222,7 +220,6 @@ export class App {
         const lost = missing ? ` Faltaban ${missing === 1 ? 'una imagen' : `${missing} imágenes`} en el fichero.` : '';
         await this.openProject(project, `Diapositiva «${slide.title}» abierta.${lost}`);
       } else if (result.kind === 'legacy-svg') {
-        this.title = result.name;
         this.zoomFit();
         toast(`Dibujo de Tonga 1 «${file.name}» abierto.`);
       } else {
@@ -442,7 +439,7 @@ export class App {
 
   private openExport(): void {
     const form = byId<HTMLDialogElement>('dlg-export').querySelector('form') as HTMLFormElement;
-    (form.elements.namedItem('filename') as HTMLInputElement).value = this.title || defaultFileName();
+    (form.elements.namedItem('filename') as HTMLInputElement).value = this.editor.currentTitle || defaultFileName();
     (form.elements.namedItem('transparent') as HTMLInputElement).checked = this.editor.currentBackground.kind === 'transparent';
     this.updateExportForm(form);
     openDialog(byId<HTMLDialogElement>('dlg-export'));

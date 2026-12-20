@@ -1,5 +1,6 @@
 // Behaviour not covered elsewhere: raster/PDF export, .tonga asset embedding, migrations,
 // malformed inputs, image backgrounds, SVG edge cases and the remaining editor operations.
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FabricImage, Group, Path, Rect, StaticCanvas } from 'fabric';
 
@@ -21,6 +22,7 @@ const { migrate, newProject, parseProject, ProjectError } = await import('../src
 const { applyBackground, layerType, renderOffscreen } = await import('../src/canvas/document');
 const { Editor, newId } = await import('../src/canvas/editor');
 const { sanitizeSvg, checkImageSize } = await import('../src/import/svg');
+const { importFile } = await import('../src/import/load');
 const { commandFor, isTyping } = await import('../src/ui/shortcuts');
 const { History } = await import('../src/history/history');
 const { applyAdjustments, applyCrop, readAdjustments, readCrop, NO_ADJUSTMENTS } = await import('../src/canvas/image');
@@ -349,6 +351,18 @@ describe('SVG import edge cases', () => {
     expect(local.svg).toContain('<g>');
     const remote = sanitizeSvg(`<svg ${ns} width="10" height="10"><image nombre="data-background" xlink:href="https://x.example/bg.png"/></svg>`);
     expect(remote.legacyBackground).toBeUndefined();
+  });
+
+  it('names a drawing reopened from Tonga 1 after its file', async () => {
+    document.body.innerHTML = '<canvas id="c"></canvas>';
+    const ed = new Editor(document.getElementById('c') as HTMLCanvasElement, async (src) => {
+      const blob = store.get(src);
+      return blob ? `data:${blob.type};base64,${Buffer.from(await blob.arrayBuffer()).toString('base64')}` : src;
+    });
+    const file = new File([readFileSync('test/fixtures/legacy/export.svg')], 'Mi lámina.svg', { type: 'image/svg+xml' });
+    expect((await importFile(file, ed)).kind).toBe('legacy-svg');
+    expect(ed.toProject().title).toBe('Mi lámina');
+    expect(ed.currentTitle).toBe('Mi lámina');
   });
 });
 

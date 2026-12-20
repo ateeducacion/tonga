@@ -2,7 +2,7 @@
 // as Tonga projects. The iDevice stores its Fabric scene as JSON (the format Tonga's own .elpx
 // export writes, see src/export/elpx.ts), so each object becomes a layer; images come from the
 // package's files. The result goes through the .tonga validation: the input is untrusted.
-import { newProject, parseProject, type Background, type Layer, type LayerType, type Project } from '../project/schema';
+import { isRecord, newProject, parseProject, type Background, type Layer, type LayerType, type Project } from '../project/schema';
 import { ImportError } from './sniff';
 import type { ZipArchive } from './unzip';
 
@@ -37,7 +37,6 @@ const safeDecode = (s: string) => {
     return s;
   }
 };
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** Every Slide iDevice in the package's content.xml, in document order. */
 export async function findSlides(files: ZipArchive): Promise<SlideChoice[]> {
