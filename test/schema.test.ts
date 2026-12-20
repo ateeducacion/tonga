@@ -28,11 +28,20 @@ describe('project schema', () => {
     ['duplicate layer ids', doc({ layers: [layer(), layer()] }), /mismo identificador/],
     ['a remote image', doc({ layers: [layer({ type: 'image', object: { src: 'https://evil.example/x.png' } })] }), /origen no permitido/],
     ['a remote image inside a group', doc({ layers: [layer({ type: 'group', object: { objects: [{ src: 'javascript:alert(1)' }] } })] }), /origen no permitido/],
+    ['a remote image in a clip path', doc({ layers: [layer({ object: { type: 'Rect', clipPath: { type: 'Image', src: 'https://evil.example/x.png' } } })] }), /origen no permitido/],
+    ['a remote pattern fill', doc({ layers: [layer({ object: { type: 'Rect', fill: { type: 'pattern', source: 'https://evil.example/x.png' } } })] }), /origen no permitido/],
+    ['a remote image in a filter', doc({ layers: [layer({ type: 'image', object: { src: 'repositorios/a/b.png', filters: [{ type: 'BlendImage', image: { type: 'Image', src: '//evil.example/x.png' } }] } })] }), /origen no permitido/],
     ['a bad background colour', doc({ canvas: { width: 10, height: 10, background: { kind: 'color', color: 'red;}' } } }), /fondo/],
     ['a non-image asset', doc({ assets: { ['asset:' + 'a'.repeat(64)]: 'data:text/html;base64,PGgxPg==' } }), /recurso/],
   ])('rejects %s with a readable error', (_name, text, message) => {
     expect(() => parseProject(text)).toThrowError(ProjectError);
     expect(() => parseProject(text)).toThrowError(message);
+  });
+
+  it('accepts local images wherever they are nested', () => {
+    const png = 'data:image/png;base64,AAAA';
+    const object = { type: 'Rect', clipPath: { type: 'Image', src: png }, fill: { type: 'pattern', source: 'repositorios/a/b.png' } };
+    expect(parseProject(doc({ layers: [layer({ object })] })).layers.map((l) => l.object)).toEqual([object]);
   });
 
   it('defaults optional layer fields safely', () => {
