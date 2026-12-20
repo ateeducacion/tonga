@@ -7,7 +7,7 @@ import { History } from '../history/history';
 import { LAYER_LABEL } from '../i18n/es';
 import type { Background, Layer, LayerType, Project } from '../project/schema';
 import { newProject, parseProject, serializeProject } from '../project/schema';
-import { applyBackground, layerType, readProject, setLocked, writeProject, type SourceResolver } from './document';
+import { applyBackground, layerType, prepareBackground, prepareProject, putBackground, putProject, readProject, setLocked, type SourceResolver } from './document';
 import './controls';
 import { loadFonts } from './fonts';
 import { makeQr, readQr, type QrStyle } from './qr';
@@ -395,8 +395,10 @@ export class Editor {
   }
 
   private async load(project: Project, selectIds: string[] = []): Promise<void> {
-    this.restoring = true;
+    this.restoring = true; // before the first await: edits made while loading are not recorded
     try {
+      // Whatever can fail (a missing image) happens before the current drawing is touched.
+      const prepared = await prepareProject(project, this.resolve);
       this.crop = null; // the frame goes with the old content
       this.canvas.discardActiveObject();
       this.width = project.canvas.width;
@@ -404,7 +406,7 @@ export class Editor {
       this.background = project.canvas.background;
       this.title = project.title;
       this.applySize();
-      await writeProject(this.canvas, project, this.resolve);
+      putProject(this.canvas, prepared);
       this.select(selectIds);
     } finally {
       this.restoring = false;
@@ -439,8 +441,10 @@ export class Editor {
   }
 
   async setBackground(background: Background): Promise<void> {
+    // The image is loaded first: one that fails leaves the background as it was.
+    const prepared = await prepareBackground({ width: this.width, height: this.height, background }, this.resolve);
     this.background = background;
-    await applyBackground(this.canvas, { width: this.width, height: this.height, background }, this.resolve);
+    putBackground(this.canvas, prepared);
     this.canvas.requestRenderAll();
     this.commit();
   }
