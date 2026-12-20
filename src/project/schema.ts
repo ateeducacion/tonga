@@ -113,7 +113,7 @@ function validate(doc: Record<string, unknown>): Project {
   return project;
 }
 
-function validateBackground(bg: unknown): Background {
+export function validateBackground(bg: unknown): Background {
   if (bg === undefined) return { kind: 'transparent' };
   if (!isRecord(bg)) throw new ProjectError('El fondo del proyecto no es válido.');
   if (bg.kind === 'transparent') return { kind: 'transparent' };

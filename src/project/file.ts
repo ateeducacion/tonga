@@ -21,6 +21,37 @@ export async function toTongaFile(project: Project): Promise<Blob> {
   return new Blob([serializeProject({ ...project, assets })], { type: 'application/json' });
 }
 
+/** Replaces inline data:image URLs in background and layers with content-addressed asset:<sha256> refs. */
+export async function internDataUrls(
+  project: Project,
+  storeAsset: (blob: Blob) => Promise<string> = putAsset,
+): Promise<Project> {
+  const cache = new Map<string, string>();
+  const intern = async (src: string): Promise<string> => {
+    if (!src.startsWith('data:')) return src;
+    const hit = cache.get(src);
+    if (hit) return hit;
+    const ref = await storeAsset(await (await fetch(src)).blob());
+    cache.set(src, ref);
+    return ref;
+  };
+  const walk = async (o: Record<string, unknown>): Promise<Record<string, unknown>> => {
+    const copy: Record<string, unknown> = { ...o };
+    if (typeof copy.src === 'string' && copy.src.startsWith('data:')) {
+      copy.src = await intern(copy.src);
+      if (typeof copy.assetSrc === 'string') copy.assetSrc = copy.src;
+    }
+    if (Array.isArray(copy.objects)) {
+      copy.objects = await Promise.all(copy.objects.map((c) => walk(c as Record<string, unknown>)));
+    }
+    return copy;
+  };
+  const bg = project.canvas.background;
+  const nextBg = bg.kind === 'image' && bg.src.startsWith('data:') ? { kind: 'image' as const, src: await intern(bg.src) } : bg;
+  const layers = await Promise.all(project.layers.map(async (l) => ({ ...l, object: await walk(l.object) })));
+  return { ...project, canvas: { ...project.canvas, background: nextBg }, layers };
+}
+
 /** Stores the embedded images (checking that each matches its hash) and returns the bare project. */
 export async function importEmbeddedAssets(project: Project): Promise<Project> {
   const { assets = {}, ...rest } = project;

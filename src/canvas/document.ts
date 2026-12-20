@@ -114,17 +114,22 @@ export interface Prepared {
   background: { color: string; image?: FabricImage };
 }
 
-/** Loads the fonts and images of a project and builds its objects, without touching any canvas. */
-export async function prepareProject(project: Project, resolve: SourceResolver): Promise<Prepared> {
-  await loadFonts(usedFonts(project.layers.map((l) => l.object)));
-  const sources = await Promise.all(project.layers.map((l) => resolveSources(l.object, resolve)));
+/** Loads the fonts and images of some layers and builds their objects, without touching any canvas. */
+export async function prepareLayers(layers: readonly Layer[], resolve: SourceResolver): Promise<FabricObject[]> {
+  await loadFonts(usedFonts(layers.map((l) => l.object)));
+  const sources = await Promise.all(layers.map((l) => resolveSources(l.object, resolve)));
   const objects = await util.enlivenObjects<FabricObject>(sources);
   objects.forEach((obj, i) => {
-    const layer = project.layers[i] as Layer;
+    const layer = layers[i] as Layer;
     obj.set({ id: layer.id, name: layer.name, visible: layer.visible });
     setLocked(obj, layer.locked);
   });
-  return { objects, background: await prepareBackground(project.canvas, resolve) };
+  return objects;
+}
+
+/** Prepares a whole project: its layers and its background. */
+export async function prepareProject(project: Project, resolve: SourceResolver): Promise<Prepared> {
+  return { objects: await prepareLayers(project.layers, resolve), background: await prepareBackground(project.canvas, resolve) };
 }
 
 /** Replaces the canvas content with a prepared project (zoom untouched). */

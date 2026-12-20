@@ -6,8 +6,10 @@ import {
 import { History } from '../history/history';
 import { LAYER_LABEL } from '../i18n/es';
 import type { Background, Layer, LayerType, Project } from '../project/schema';
-import { newProject, parseProject, serializeProject } from '../project/schema';
-import { applyBackground, layerType, prepareBackground, prepareProject, putBackground, putProject, readProject, setLocked, type SourceResolver } from './document';
+import { isRecord, newProject, parseProject, serializeProject } from '../project/schema';
+import {
+  applyBackground, layerType, prepareBackground, prepareLayers, prepareProject, putBackground, putProject, readProject, setLocked, type SourceResolver,
+} from './document';
 import './controls';
 import { loadFonts } from './fonts';
 import { makeQr, readQr, type QrStyle } from './qr';
@@ -343,6 +345,73 @@ export class Editor {
     this.history.reset(serializeProject(this.toProject()));
     this.rev++;
     this.emit();
+  }
+
+  /** Replaces the document as an undoable step in history. */
+  async replace(project: Project): Promise<void> {
+    await this.load(project);
+    this.commit();
+  }
+
+  /** Appends serialized layers onto the current document, remapping colliding ids recursively, as one undo step. */
+  async appendLayers(layers: readonly Layer[]): Promise<string[]> {
+    if (!layers.length) return [];
+    const existing = new Set<string>();
+    const collectIds = (list: FabricObject[]): void => {
+      for (const o of list) {
+        if (o.id) existing.add(o.id);
+        if (o instanceof Group) collectIds(o.getObjects());
+      }
+    };
+    collectIds(this.canvas.getObjects());
+
+    const idMap = new Map<string, string>();
+    const assignId = (rawId: unknown): string | undefined => {
+      if (typeof rawId !== 'string' || !rawId) return undefined;
+      const hit = idMap.get(rawId);
+      if (hit) return hit;
+      const next = existing.has(rawId) ? newId() : rawId;
+      idMap.set(rawId, next);
+      existing.add(next);
+      return next;
+    };
+    const reserveNested = (o: Record<string, unknown>): void => {
+      assignId(o.id);
+      if (Array.isArray(o.objects)) for (const c of o.objects) if (isRecord(c)) reserveNested(c);
+    };
+    const assigned = layers.map((l) => {
+      const topId = assignId(l.id) ?? newId();
+      existing.add(topId);
+      reserveNested(l.object);
+      return topId;
+    });
+    const remapObject = (o: Record<string, unknown>): Record<string, unknown> => {
+      const copy = structuredClone(o);
+      const rewrite = (node: Record<string, unknown>): void => {
+        for (const key of ['id', 'connectFrom', 'connectTo', 'attachedTo'] as const) {
+          const val = node[key];
+          if (typeof val === 'string' && idMap.has(val)) node[key] = idMap.get(val);
+        }
+        if (Array.isArray(node.objects)) for (const c of node.objects) if (isRecord(c)) rewrite(c);
+      };
+      rewrite(copy);
+      return copy;
+    };
+
+    const remapped: Layer[] = layers.map((l, i) => ({ ...l, id: assigned[i] as string, object: remapObject(l.object) }));
+    const objects = await prepareLayers(remapped, this.resolve);
+    this.canvas.discardActiveObject();
+    this.restoring = true;
+    try {
+      this.canvas.add(...objects);
+    } finally {
+      this.restoring = false;
+    }
+    // Recorded before selecting: commit() puts each inside text on its shape, in canvas coordinates,
+    // and the members of a selection are positioned relative to it.
+    this.commit();
+    this.select(assigned);
+    return assigned;
   }
 
   private async load(project: Project, selectIds: string[] = []): Promise<void> {

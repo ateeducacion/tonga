@@ -1,15 +1,17 @@
 // Wires the UI to the editor: tools, dialogs, shortcuts, zoom, import/export, autosave.
 import { Editor, type ShapeKind } from '../canvas/editor';
+import { buildRecipe } from '../canvas/recipe';
 import { buildTemplate, DIAGRAMS, TEMPLATES } from '../canvas/templates';
-import type { CatalogAsset } from '../assets/catalog';
-import { resolveSource, resolveToDataUrl } from '../assets/sources';
+import { loadCatalog, type Catalog, type CatalogAsset } from '../assets/catalog';
+import { resolveSource, resolveToDataUrl, setRevisions } from '../assets/sources';
 import { APP_BUILD, APP_VERSION } from '../config';
 import { UserError } from '../errors';
 import { defaultFileName, exportFileName, exportProject, type ExportFormat } from '../export/export';
 import { slideToProject } from '../import/exe';
 import { importFile } from '../import/load';
+import { createTongaApi, installTongaApi, type TongaApi } from '../agent/api';
 import { clearAutosave, getPref, loadAutosave, putAsset, saveAutosave, setPref } from '../persistence/store';
-import { importEmbeddedAssets, toTongaFile } from '../project/file';
+import { importEmbeddedAssets, internDataUrls, toTongaFile } from '../project/file';
 import { newProject, parseProject, type Background } from '../project/schema';
 import { announce, byId, confirmDialog, download, hydrateIcons, openDialog, toast } from '../ui/dom';
 import { renderInspector } from '../ui/inspector';
@@ -36,6 +38,7 @@ export class App {
   private autosaveTimer = 0;
   private queue: Promise<unknown> = Promise.resolve();
   private copiedHere = false;
+  private catalogCache: Promise<Catalog> | null = null;
 
   constructor() {
     this.editor = new Editor(byId<HTMLCanvasElement>('canvas'), resolveSource);
@@ -76,27 +79,31 @@ export class App {
   }
 
   async start(): Promise<void> {
-    await this.editor.open(newProject(1123, 794));
-    this.savedRevision = this.autosavedRevision = this.editor.revision; // a blank page has nothing to save
-    this.zoomFit();
-    byId('canvas-frame').classList.add('ready');
-    const saved = await loadAutosave().catch(() => undefined);
-    if (saved) {
-      const when = new Date(saved.savedAt).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
-      const recover = await confirmDialog({
-        title: 'Hay un dibujo sin guardar',
-        text: `Se guardó automáticamente en este navegador el ${when}. ¿Quieres recuperarlo? Si este equipo es compartido, puede ser de otra persona.`,
-        ok: 'Recuperar',
-        cancel: 'Descartar',
-        image: saved.thumbnail || undefined,
-      });
-      if (recover) {
-        await this.openProject(parseProject(saved.project), 'Dibujo recuperado.');
-        return;
+    await this.serial(async () => {
+      await this.editor.open(newProject(1123, 794));
+      this.savedRevision = this.autosavedRevision = this.editor.revision; // a blank page has nothing to save
+      this.zoomFit();
+      byId('canvas-frame').classList.add('ready');
+      const saved = await loadAutosave().catch(() => undefined);
+      if (saved) {
+        const when = new Date(saved.savedAt).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+        const recover = await confirmDialog({
+          title: 'Hay un dibujo sin guardar',
+          text: `Se guardó automáticamente en este navegador el ${when}. ¿Quieres recuperarlo? Si este equipo es compartido, puede ser de otra persona.`,
+          ok: 'Recuperar',
+          cancel: 'Descartar',
+          image: saved.thumbnail || undefined,
+        });
+        if (recover) {
+          await this.openProject(parseProject(saved.project), 'Dibujo recuperado.');
+          installTongaApi(this.createApi());
+          return;
+        }
+        await clearAutosave().catch(() => undefined);
       }
-      await clearAutosave().catch(() => undefined);
-    }
-    openDialog(byId<HTMLDialogElement>('dlg-new'));
+      installTongaApi(this.createApi());
+      openDialog(byId<HTMLDialogElement>('dlg-new'));
+    });
   }
 
   /**
@@ -661,6 +668,68 @@ export class App {
 
   private syncThemeButton(): void {
     for (const b of document.querySelectorAll('[data-action="theme"]')) b.setAttribute('aria-pressed', String(!!getPref('color-scheme')));
+  }
+
+  // ---- Programmatic API for agents (experimental, ADR 0011) ---------------------------------
+
+  private loadAppCatalog(): Promise<Catalog> {
+    if (!this.catalogCache) {
+      this.catalogCache = loadCatalog('./catalog.json').then(
+        (catalog) => {
+          setRevisions(catalog.assets);
+          return catalog;
+        },
+        (err) => {
+          this.catalogCache = null;
+          throw err;
+        },
+      );
+    }
+    return this.catalogCache;
+  }
+
+  private closeNewDialog(): void {
+    const dlg = byId<HTMLDialogElement>('dlg-new');
+    if (dlg.open) dlg.close();
+  }
+
+  createApi(): TongaApi {
+    return createTongaApi({
+      version: APP_VERSION,
+      getProject: () => this.editor.toProject(),
+      loadCatalog: () => this.loadAppCatalog(),
+      applyRecipe: (input, { mode }) =>
+        this.serial(async () => {
+          await this.loadAppCatalog().catch(() => undefined);
+          const project = await buildRecipe(
+            input,
+            resolveSource,
+            mode === 'append' ? { defaultSize: this.editor.size, allowTemplate: false } : {},
+          );
+          if (mode === 'replace' && !(await this.confirmDiscard())) return { applied: false, layerIds: [] };
+          const withAssets = project.assets ? await importEmbeddedAssets(project) : project;
+          const prepared = await internDataUrls(withAssets, putAsset);
+
+          if (mode === 'append') {
+            const layerIds = await this.editor.appendLayers(prepared.layers);
+            this.closeNewDialog();
+            this.render();
+            return { applied: true, layerIds };
+          }
+          await this.editor.replace(prepared);
+          this.closeNewDialog();
+          this.zoomFit();
+          this.render();
+          return { applied: true, layerIds: prepared.layers.map((l) => l.id) };
+        }),
+      exportBlob: (format, opts) =>
+        this.serial(async () => {
+          const project = this.editor.toProject();
+          if (format === 'tonga') return toTongaFile(project);
+          await this.loadAppCatalog().catch(() => undefined);
+          return exportProject(project, { format, scale: opts.scale, quality: opts.quality, transparent: opts.transparent }, resolveSource, resolveToDataUrl);
+        }),
+    });
   }
 
   // ---- Errors -----------------------------------------------------------------------------
