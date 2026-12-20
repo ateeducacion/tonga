@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { normalize, searchAssets, type Catalog } from '../src/assets/catalog';
@@ -65,6 +65,28 @@ describe('catalogue builder (RULE-105/044/112)', () => {
     for (const a of pictos) expect(a).toMatchObject({ background: false, license: 'CC-BY-SA-4.0', creator: 'Gobierno de Canarias' });
     expect(pictos.find((a: { id: string }) => a.id === 'aulamultisensorial/fibra_optica.png')).toMatchObject({ title: 'Fibra óptica' });
     expect(pictos.find((a: { id: string }) => a.id === 'aulamultisensorial/fibra_optica_sin_fondo.png')).toMatchObject({ title: 'Fibra óptica (sin fondo)' });
+  });
+
+  it('offers the official Creative Commons badges in their own «Licencias» section (#103)', () => {
+    const { catalog: real } = buildCatalog();
+    expect(real.categories).toContainEqual(expect.objectContaining({ id: 'licencias', title: 'Licencias', collections: ['licencias'] }));
+    expect(real.collections.find((c: { id: string }) => c.id === 'licencias')).toMatchObject({ title: 'Licencias Creative Commons', category: 'licencias' });
+    const badges = real.assets.filter((a: { collection: string }) => a.collection === 'licencias');
+    expect(badges.map((a: { title: string }) => a.title)).toEqual([
+      'CC BY 4.0 (Reconocimiento)', 'CC BY-SA 4.0 (Reconocimiento-CompartirIgual)', 'CC BY-NC 4.0 (Reconocimiento-NoComercial)',
+      'CC BY-NC-SA 4.0 (Reconocimiento-NoComercial-CompartirIgual)', 'CC BY-ND 4.0 (Reconocimiento-SinObraDerivada)',
+      'CC BY-NC-ND 4.0 (Reconocimiento-NoComercial-SinObraDerivada)', 'CC0 1.0 (Dominio público)',
+    ]);
+    // Trademarks, not CC-licensed: credited to Creative Commons, and kept unmodified (the thumbnail is the same file).
+    for (const a of badges) {
+      expect(a).toMatchObject({ background: false, creator: 'Creative Commons', source: 'https://creativecommons.org/cc-licenses/', license: expect.stringMatching(/^Marca registrada/) });
+      const svg = readFileSync(a.file, 'utf8');
+      expect(readFileSync(a.thumbnail, 'utf8')).toBe(svg);
+      expect(svg).toMatch(/<svg\b[^>]*width="\d+"[^>]*height="\d+"/); // intrinsic size, so the canvas can draw it
+      expect(svg).not.toMatch(/<script|\bon\w+=|href="https?:/i);
+    }
+    // Searchable as a teacher would type it, without accents.
+    expect(searchAssets(real as Catalog, 'licencia dominio publico').map((a) => a.id)).toEqual(['licencias/cc-zero.svg']);
   });
 
   it('fails on a rights.json without licence, author or source, or that is not JSON', () => {
