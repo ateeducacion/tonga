@@ -203,7 +203,7 @@ export class App {
   private async save(): Promise<void> {
     try {
       const project = this.editor.toProject();
-      const name = exportFileName(this.editor.currentTitle || defaultFileName(), 'png').replace(/\.png$/, '.tonga');
+      const name = exportFileName(project.title || defaultFileName(), 'png').replace(/\.png$/, '.tonga');
       download(await toTongaFile(project), name);
       this.savedRevision = this.editor.revision;
       this.render();
@@ -227,7 +227,6 @@ export class App {
         const lost = missing ? ` Faltaban ${missing === 1 ? 'una imagen' : `${missing} imágenes`} en el fichero.` : '';
         await this.openProject(project, `Diapositiva «${slide.title}» abierta.${lost}`);
       } else if (result.kind === 'legacy-svg') {
-        this.editor.setTitle(result.name);
         this.zoomFit();
         toast(`Dibujo de Tonga 1 «${file.name}» abierto.`);
       } else {

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { FabricImage, Point, StaticCanvas, type Rect } from 'fabric';
 import { applyAdjustments, applyCrop, buildFilters, clearBackground, cropFromFrame, NO_ADJUSTMENTS, NO_CROP, readAdjustments, readCrop } from '../src/canvas/image';
 import { readProject, writeProject } from '../src/canvas/document';
-import { Editor, readGradient } from '../src/canvas/editor';
+import { Editor } from '../src/canvas/editor';
+import { readGradient } from '../src/canvas/styles';
 import { exportProject } from '../src/export/export';
 import { newProject } from '../src/project/schema';
 

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Point } from 'fabric';
-import { dashFor, DEFAULT_SHADOW, Editor, snapAngle } from '../src/canvas/editor';
+import { Editor, snapAngle } from '../src/canvas/editor';
+import { dashFor, DEFAULT_SHADOW } from '../src/canvas/styles';
 import { exportProject } from '../src/export/export';
 import { newProject } from '../src/project/schema';
 
@@ -326,6 +327,57 @@ describe('Editor', () => {
     expect(editor.toProject().canvas.background).toEqual({ kind: 'color', color: '#ffffff' });
     await editor.undo();
     expect(editor.toProject().canvas.background).toEqual({ kind: 'transparent' });
+  });
+});
+
+describe('Loading', () => {
+  async function editorWith(resolve: (src: string) => string | Promise<string>): Promise<Editor> {
+    document.body.innerHTML = '<canvas id="c"></canvas>';
+    const ed = new Editor(document.getElementById('c') as HTMLCanvasElement, resolve);
+    await ed.open(newProject(800, 600));
+    return ed;
+  }
+  const missing = (src: string) => (src.includes('missing') ? Promise.reject(new Error('404')) : src);
+
+  it('keeps the open drawing when another one cannot be loaded', async () => {
+    const ed = await editorWith(missing);
+    ed.addText('Inicial');
+    const broken = { ...newProject(1920, 1080, { kind: 'image', src: 'repositorios/missing/x.png' }), title: 'Roto' };
+    await expect(ed.open(broken)).rejects.toThrow('404');
+    expect(ed.toProject()).toMatchObject({ title: '', canvas: { width: 800, height: 600, background: { kind: 'transparent' } } });
+    expect(ed.layers().map((l) => l.name)).toEqual(['Texto 1']);
+    expect(ed.canUndo).toBe(true);
+  });
+
+  it('keeps the background when the new image cannot be loaded', async () => {
+    const ed = await editorWith(missing);
+    await ed.setBackground({ kind: 'color', color: '#ffffff' });
+    await expect(ed.setBackground({ kind: 'image', src: 'repositorios/missing/x.png' })).rejects.toThrow('404');
+    expect(ed.toProject().canvas.background).toEqual({ kind: 'color', color: '#ffffff' });
+    expect(ed.canvas.backgroundColor).toBe('#ffffff');
+  });
+
+  it('ignores an edit made while an undo is still loading', async () => {
+    const el = document.createElement('canvas');
+    el.width = el.height = 4;
+    let open = (): void => undefined;
+    const gate = new Promise<void>((r) => (open = r));
+    let slow = false;
+    const ed = await editorWith(async (src) => {
+      if (slow) await gate;
+      return src;
+    });
+    await ed.setBackground({ kind: 'image', src: el.toDataURL() }); // every load resolves this image
+    ed.addText('Uno');
+    slow = true;
+    const undoing = ed.undo();
+    ed.addShape('rect'); // lands while the previous state is still loading
+    open();
+    await undoing;
+    expect(ed.layers()).toEqual([]);
+    expect(ed.canRedo).toBe(true);
+    await ed.redo();
+    expect(ed.layers().map((l) => l.name)).toEqual(['Texto 1']);
   });
 });
 

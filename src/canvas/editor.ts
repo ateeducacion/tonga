@@ -8,7 +8,7 @@ import { LAYER_LABEL } from '../i18n/es';
 import type { Background, Layer, LayerType, Project } from '../project/schema';
 import { isRecord, newProject, parseProject, serializeProject } from '../project/schema';
 import {
-  applyBackground, enlivenLayers, layerType, prepareBackground, prepareProject, readProject, setLocked, setPreparedBackground, type SourceResolver,
+  applyBackground, layerType, prepareBackground, prepareLayers, prepareProject, putBackground, putProject, readProject, setLocked, type SourceResolver,
 } from './document';
 import './controls';
 import { loadFonts } from './fonts';
@@ -16,7 +16,7 @@ import { makeQr, readQr, type QrStyle } from './qr';
 import type { ShapeKind } from './shapes';
 import {
   DEFAULT_SHADOW, DEFAULT_STROKE, dashFor, defaultShapeDimensions, isOpenShape, lineStyleOf, makeGradient, makeShape, makeText, readGradient,
-  type DrawStyle, type GradientFill, type LineStyle, type ShadowStyle,
+  type GradientFill, type LineStyle, type ShadowStyle,
 } from './styles';
 import { buildDiagram, type DiagramKind } from './templates';
 import { snapToGrid, snapToObjects, type Guide, type SnapResult, type Stuck } from './snap';
@@ -24,10 +24,6 @@ import { followText, isConnector, makeConnector, refreshLinks } from './links';
 import { applyAdjustments, applyCrop, cropFromFrame, isImage, readAdjustments, readCrop, removeBackground, type ImageAdjustments, type ImageCrop } from './image';
 
 export type { ShapeKind } from './shapes';
-export {
-  DEFAULT_FILL, DEFAULT_SHADOW, DEFAULT_STROKE, dashFor, lineStyleOf, makeGradient, readGradient,
-  type DrawStyle, type GradientDirection, type GradientFill, type LineStyle, type ShadowStyle,
-} from './styles';
 export type AlignEdge = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom';
 
 export interface LayerInfo {
@@ -63,6 +59,20 @@ export interface SelectionInfo {
   qr?: QrStyle;
 }
 
+const PASTE_OFFSET = 20;
+
+// The snapping magnet, in screen pixels: an edge or centre jumps to a line closer than SNAP_PULL,
+// and stays on it until pulled more than SNAP_RELEASE away.
+const SNAP_PULL = 8;
+const SNAP_RELEASE = 20;
+/** Grid spacing for «Ajustar a la rejilla», in canvas pixels. */
+export const GRID_SIZE = 40;
+
+export interface Snapping {
+  grid: boolean;
+  objects: boolean;
+}
+
 /** New objects of each kind start with the style last chosen for that kind. */
 type StyleKind = 'shape' | 'line' | 'text';
 const STYLE_KEYS: Record<StyleKind, string[]> = {
@@ -78,18 +88,11 @@ function styleKind(o: FabricObject): StyleKind | null {
   return type === 'image' || type === 'group' ? null : 'shape';
 }
 
-const PASTE_OFFSET = 20;
-
-// The snapping magnet, in screen pixels: an edge or centre jumps to a line closer than SNAP_PULL,
-// and stays on it until pulled more than SNAP_RELEASE away.
-const SNAP_PULL = 8;
-const SNAP_RELEASE = 20;
-/** Grid spacing for «Ajustar a la rejilla», in canvas pixels. */
-export const GRID_SIZE = 40;
-
-export interface Snapping {
-  grid: boolean;
-  objects: boolean;
+/** The pencil: colour, width, and freehand or straight lines. */
+export interface DrawStyle {
+  color: string;
+  width: number;
+  straight: boolean;
 }
 
 export function newId(): string {
@@ -309,11 +312,6 @@ export class Editor {
     return this.title;
   }
 
-  setTitle(title: string): void {
-    this.title = title;
-    this.emit();
-  }
-
   get canUndo(): boolean {
     return this.history.canUndo;
   }
@@ -401,7 +399,7 @@ export class Editor {
     };
 
     const remapped: Layer[] = layers.map((l, i) => ({ ...l, id: assigned[i] as string, object: remapObject(l.object) }));
-    const objects = await enlivenLayers(remapped, this.resolve);
+    const objects = await prepareLayers(remapped, this.resolve);
     this.canvas.discardActiveObject();
     this.restoring = true;
     try {
@@ -415,9 +413,10 @@ export class Editor {
   }
 
   private async load(project: Project, selectIds: string[] = []): Promise<void> {
-    const prepared = await prepareProject(project, this.resolve);
-    this.restoring = true;
+    this.restoring = true; // before the first await: edits made while loading are not recorded
     try {
+      // Whatever can fail (a missing image) happens before the current drawing is touched.
+      const prepared = await prepareProject(project, this.resolve);
       this.crop = null; // the frame goes with the old content
       this.canvas.discardActiveObject();
       this.width = project.canvas.width;
@@ -425,11 +424,8 @@ export class Editor {
       this.background = project.canvas.background;
       this.title = project.title;
       this.applySize();
-      this.canvas.remove(...this.canvas.getObjects());
-      this.canvas.add(...prepared.objects);
-      setPreparedBackground(this.canvas, prepared.background);
+      putProject(this.canvas, prepared);
       this.select(selectIds);
-      this.canvas.requestRenderAll();
     } finally {
       this.restoring = false;
     }
@@ -463,9 +459,10 @@ export class Editor {
   }
 
   async setBackground(background: Background): Promise<void> {
-    const prepared = await prepareBackground(this.size, background, this.resolve);
+    // The image is loaded first: one that fails leaves the background as it was.
+    const prepared = await prepareBackground({ width: this.width, height: this.height, background }, this.resolve);
     this.background = background;
-    setPreparedBackground(this.canvas, prepared);
+    putBackground(this.canvas, prepared);
     this.canvas.requestRenderAll();
     this.commit();
   }
@@ -683,14 +680,10 @@ export class Editor {
   }
 
   addShape(kind: ShapeKind): void {
-    const u = this.unit();
-    const { width, height } = defaultShapeDimensions(kind, u);
-    const { object, type, label } = makeShape(
-      kind,
-      width,
-      height,
-      isOpenShape(kind) ? this.styleFor('line') : this.styleFor('shape'),
-    );
+    const { width, height } = defaultShapeDimensions(kind, this.unit());
+    const { object, type, label } = makeShape(kind, width, height, this.styleFor(isOpenShape(kind) ? 'line' : 'shape'));
+    // A path takes its position from its outline: centre it like any other new object (RULE-007).
+    if (type === 'path') object.set({ left: this.width / 2, top: this.height / 2 });
     this.place(object, type, undefined, label);
   }
 

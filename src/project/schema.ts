@@ -139,12 +139,23 @@ function validateLayer(l: unknown, index: number): Layer {
   };
 }
 
-// Every image source inside a layer (including nested group members) must be local.
-function checkObjectSources(obj: Record<string, unknown>, where: string): void {
-  if ('src' in obj && (typeof obj.src !== 'string' || !isSafeImageSrc(obj.src))) {
-    throw new ProjectError(`La ${where} contiene una imagen con un origen no permitido.`);
+/** The properties Fabric loads as an image: `src` of an image, `source` of a pattern. */
+const IMAGE_SOURCE_KEYS = ['src', 'source'] as const;
+
+// Fabric revives any nested value that names one of its classes (a group member, a clip path, a pattern
+// fill, the image of a filter), so every image source inside a layer must be local, at any depth.
+function checkObjectSources(value: unknown, where: string): void {
+  if (Array.isArray(value)) {
+    for (const item of value) checkObjectSources(item, where);
+  } else if (isRecord(value)) {
+    for (const key of IMAGE_SOURCE_KEYS) {
+      const src = value[key];
+      if (key in value && (typeof src !== 'string' || !isSafeImageSrc(src))) {
+        throw new ProjectError(`La ${where} contiene una imagen con un origen no permitido.`);
+      }
+    }
+    for (const nested of Object.values(value)) checkObjectSources(nested, where);
   }
-  if (Array.isArray(obj.objects)) for (const child of obj.objects) if (isRecord(child)) checkObjectSources(child, where);
 }
 
 /** Local sources only: content-addressed assets, data: images or same-origin relative paths. */

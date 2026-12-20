@@ -1,8 +1,6 @@
-// Shared visual styles, gradients, dash patterns and object factories used by Editor and recipe compilation.
-import {
-  Ellipse, Gradient, Line, Path, Rect, Textbox, Triangle,
-  type FabricObject, type FabricObjectProps,
-} from 'fabric';
+// The look of Tonga's objects (colours, dashes, gradients, shadows) and the factories that build a
+// shape or a text with it. No editor state: whatever builds objects for a document can use them.
+import { Ellipse, type FabricObject, type FabricObjectProps, Gradient, Line, Path, Rect, Textbox, type TextboxProps, Triangle } from 'fabric';
 import type { LayerType } from '../project/schema';
 import { SHAPES, type ShapeDef, type ShapeKind } from './shapes';
 
@@ -64,74 +62,51 @@ export interface ShadowStyle {
 
 export const DEFAULT_SHADOW: ShadowStyle = { color: '#1f2937', blur: 12, offsetX: 4, offsetY: 6 };
 
-/** The pencil: colour, width, and freehand or straight lines. */
-export interface DrawStyle {
-  color: string;
-  width: number;
-  straight: boolean;
-}
-
-export function isOpenShape(kind: ShapeKind): boolean {
-  const def = SHAPES.find((x) => x.kind === kind) as ShapeDef | undefined;
-  return kind === 'line' || def?.open === true;
-}
-
-export function defaultShapeDimensions(kind: ShapeKind, unit: number): { width: number; height: number } {
-  if (kind === 'roundRect') return { width: unit, height: unit * 0.7 };
-  if (kind === 'ellipse') return { width: unit, height: unit * (2 / 3) };
-  return { width: unit, height: unit };
-}
-
-/** Builds a Tonga text object with classroom defaults, overridden by `props`. */
-export function makeText(text: string, unit: number, props: ConstructorParameters<typeof Textbox>[1] = {}): Textbox {
-  const fontSize = Math.max(16, Math.round(unit / 4));
+/** A text box with Tonga's defaults. `unit` is the size new objects are measured by (a quarter of the canvas). */
+export function makeText(text: string, unit: number, props: Partial<TextboxProps> = {}): Textbox {
   return new Textbox(text, {
-    width: unit * 2,
-    fontSize,
-    fontFamily: 'Arial',
-    fill: DEFAULT_STROKE,
-    textAlign: 'center',
-    ...props,
+    width: unit * 2, fontSize: Math.max(16, Math.round(unit / 4)), fontFamily: 'Arial', fill: DEFAULT_STROKE, textAlign: 'center', ...props,
   });
 }
 
-/** Builds one of Tonga's predefined shapes at `(width, height)` with uniform defaults. */
+// kind is a ShapeKind, so it is always in the catalogue.
+const shapeDef = (kind: ShapeKind): ShapeDef => SHAPES.find((x) => x.kind === kind) as ShapeDef;
+
+/** Lines and open paths (a line with arrow heads, a brace) are only a stroke: they take the line look. */
+export function isOpenShape(kind: ShapeKind): boolean {
+  return kind === 'line' || shapeDef(kind).open === true;
+}
+
+/** The size a new shape gets on a canvas whose unit is `unit`. */
+export function defaultShapeDimensions(kind: ShapeKind, unit: number): { width: number; height: number } {
+  if (kind === 'roundRect') return { width: unit, height: unit * 0.7 };
+  if (kind === 'ellipse') return { width: unit, height: (unit / 3) * 2 };
+  return { width: unit, height: unit };
+}
+
+/** One of the shapes of the «Formas» menu at the given size, with the default look unless `props` says otherwise. */
 export function makeShape(
   kind: ShapeKind,
   width: number,
   height: number,
   props: Partial<FabricObjectProps> = {},
-): { object: FabricObject; type: LayerType; label: string; open: boolean } {
-  const def = SHAPES.find((x) => x.kind === kind) as ShapeDef;
-  const open = def.open === true;
-  const base: Partial<FabricObjectProps> = kind === 'line' || open
-    ? { stroke: DEFAULT_STROKE, strokeWidth: 4, strokeUniform: true, strokeLineCap: 'round', strokeLineJoin: 'round', ...props, fill: null }
+): { object: FabricObject; type: LayerType; label: string } {
+  const { label, d, open } = shapeDef(kind);
+  const look: Partial<FabricObjectProps> = isOpenShape(kind)
+    ? { stroke: DEFAULT_STROKE, strokeWidth: 4, strokeUniform: true, strokeLineCap: 'round', strokeLineJoin: 'round', ...props }
     : { fill: DEFAULT_FILL, stroke: DEFAULT_STROKE, strokeWidth: 2, strokeUniform: true, ...props };
-
-  let object: FabricObject;
-  let type: LayerType;
-  if (kind === 'rect') {
-    object = new Rect({ width, height, ...base });
-    type = 'rect';
-  } else if (kind === 'roundRect') {
+  if (kind === 'rect') return { object: new Rect({ width, height, ...look }), type: 'rect', label };
+  if (kind === 'roundRect') {
     const r = Math.max(width, height) / 8;
-    object = new Rect({ width, height, rx: r, ry: r, ...base });
-    type = 'rect';
-  } else if (kind === 'ellipse' || kind === 'circle') {
-    const ry = kind === 'circle' ? Math.min(width, height) / 2 : height / 2;
-    const rx = kind === 'circle' ? ry : width / 2;
-    object = new Ellipse({ rx, ry, ...base });
-    type = 'ellipse';
-  } else if (kind === 'triangle') {
-    object = new Triangle({ width, height, ...base });
-    type = 'triangle';
-  } else if (kind === 'line') {
-    object = new Line([-width / 2, 0, width / 2, 0], base);
-    type = 'line';
-  } else {
-    // Shapes in SHAPES are defined on a 100x100 viewBox; reset left/top unless explicitly supplied.
-    object = new Path(def.d, { left: 0, top: 0, ...base, scaleX: width / 100, scaleY: height / 100 });
-    type = 'path';
+    return { object: new Rect({ width, height, rx: r, ry: r, ...look }), type: 'rect', label };
   }
-  return { object, type, label: def.label, open };
+  if (kind === 'ellipse') return { object: new Ellipse({ rx: width / 2, ry: height / 2, ...look }), type: 'ellipse', label };
+  if (kind === 'circle') {
+    const r = Math.min(width, height) / 2;
+    return { object: new Ellipse({ rx: r, ry: r, ...look }), type: 'ellipse', label };
+  }
+  if (kind === 'triangle') return { object: new Triangle({ width, height, ...look }), type: 'triangle', label };
+  if (kind === 'line') return { object: new Line([-width / 2, 0, width / 2, 0], look), type: 'line', label };
+  // Closed shapes have a fill, like any other shape; open ones are only a stroke. The path data is a 100×100 box.
+  return { object: new Path(d, { ...look, ...(open ? { fill: null } : {}), scaleX: width / 100, scaleY: height / 100 }), type: 'path', label };
 }

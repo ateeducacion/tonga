@@ -178,6 +178,7 @@ test('reopens a drawing exported by Tonga 1 with its background (RULE-046)', asy
   await newDrawing(page);
   await page.locator('#file-image').setInputFiles('test/fixtures/legacy/export.svg');
   await expect(page.getByText('Dibujo de Tonga 1')).toBeVisible();
+  await expect(page).toHaveTitle(/export · Tonga/); // named after its file
   await page.keyboard.press('Escape');
   await expect(inspector(page).getByLabel('Ancho del lienzo')).toHaveValue('2000');
   await expect(inspector(page).getByLabel('Alto del lienzo')).toHaveValue('1335');

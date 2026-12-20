@@ -64,7 +64,7 @@ Una imagen se referencia con `src`:
 - `repositorios/<colección>/<fichero>`: imagen de la biblioteca, que se lee de la propia aplicación.
 - `data:image/(png|jpeg|webp|svg+xml);base64,…`: admitido por compatibilidad.
 
-Cualquier otro origen (`http:`, `https:`, `javascript:`, `blob:`, rutas con `..`) se rechaza al abrir el proyecto. Así un proyecto no puede hacer que el navegador pida recursos externos.
+Cualquier otro origen (`http:`, `https:`, `javascript:`, `blob:`, rutas con `..`) se rechaza al abrir el proyecto. Así un proyecto no puede hacer que el navegador pida recursos externos. La comprobación recorre la capa entera, porque Fabric también carga las imágenes anidadas: los miembros de un grupo, un recorte (`clipPath`), un relleno de patrón (`source`) o la imagen de un filtro.
 
 ## Validación y errores
 

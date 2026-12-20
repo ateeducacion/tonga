@@ -153,8 +153,7 @@ describe('declarative recipes', () => {
     const resolve = (s: string) => (s.includes('missing') ? Promise.reject(new Error('404')) : s.startsWith('data:') ? s : png);
     const editor = new Editor(document.getElementById('c') as HTMLCanvasElement, resolve);
 
-    await editor.open(newProject(800, 600));
-    editor.setTitle('Original');
+    await editor.open({ ...newProject(800, 600), title: 'Original' });
     editor.addText('Inicial');
 
     const badBg = await buildRecipe({

@@ -51,8 +51,9 @@ export async function importFile(file: File, editor: Editor): Promise<ImportResu
     const parsed = objects.filter((o): o is FabricObject => !!o);
     await internImages(parsed);
     if (clean.legacyBackground) {
-      // A drawing exported by Tonga 1.x: reopen it as a project with its background (RULE-046).
+      // A drawing exported by Tonga 1.x: reopen it as a project with its background (RULE-046), named after its file.
       const project = newProject(clean.width, clean.height, { kind: 'image', src: await dataUrlToAsset(clean.legacyBackground) });
+      project.title = baseName(file.name);
       await editor.open(project);
       editor.addObjects(parsed);
       return { kind: 'legacy-svg', name: baseName(file.name) };

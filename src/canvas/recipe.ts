@@ -438,12 +438,12 @@ export async function buildRecipe(
           left: x, top: y, stroke, strokeWidth, strokeDashArray,
           ...(fill !== undefined ? { fill } : {}),
         };
-        const { object: shape, open } = makeShape(def.kind, w, h, look);
+        const { object: shape } = makeShape(def.kind, w, h, look);
         canvas.add(register(shape, id, item, def.label));
 
         if (item.text !== undefined) {
           if (typeof item.text !== 'string') throw new RecipeError(`El texto interior de la forma ${i + 1} debe ser texto.`);
-          if (item.text.length > 0 && !open && def.kind !== 'line') {
+          if (item.text.length > 0 && !def.open && def.kind !== 'line') {
             const innerId = allocId();
             const tb = makeText(item.text.slice(0, 10_000), unit, {
               left: x,
