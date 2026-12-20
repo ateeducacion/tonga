@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Point } from 'fabric';
-import { dashFor, DEFAULT_SHADOW, Editor, snapAngle } from '../src/canvas/editor';
+import { Editor, snapAngle } from '../src/canvas/editor';
+import { dashFor, DEFAULT_SHADOW } from '../src/canvas/styles';
 import { exportProject } from '../src/export/export';
 import { newProject } from '../src/project/schema';
 
