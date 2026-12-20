@@ -2,6 +2,8 @@
 
 Un objeto o fichero `tonga-recipe` es JSON en UTF-8 pensado para que asistentes de IA y automatizaciones describan un dibujo con pocas propiedades semánticas, sin sintetizar objetos internos de Fabric.js. `buildRecipe` (`src/canvas/recipe.ts`) lo valida de forma estricta y lo compila en un proyecto `.tonga` v1 estándar ([PROJECT-FORMAT](PROJECT-FORMAT.md)).
 
+El formato se versiona con `version`. La API `window.tonga` con la que hoy se aplica una receta es experimental y puede cambiar sin aviso ([ADR 0011](adr/0011-ai-agent-webmcp-interface.md)).
+
 ```json
 {
   "format": "tonga-recipe",

@@ -670,7 +670,7 @@ export class App {
     for (const b of document.querySelectorAll('[data-action="theme"]')) b.setAttribute('aria-pressed', String(!!getPref('color-scheme')));
   }
 
-  // ---- Programmatic AI / WebMCP API ---------------------------------------------------------
+  // ---- Programmatic API for agents (experimental, ADR 0011) ---------------------------------
 
   private loadAppCatalog(): Promise<Catalog> {
     if (!this.catalogCache) {

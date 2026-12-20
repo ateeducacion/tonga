@@ -1,4 +1,4 @@
-// Frozen programmatic API exposed on window.tonga and aligned with WebMCP tool metadata.
+// Programmatic API exposed, frozen, on window.tonga. Experimental (ADR 0011): it may change without notice.
 import { searchAssets, type Catalog, type CatalogAsset } from '../assets/catalog';
 import { CLASSROOM_FONTS, SYSTEM_FONTS } from '../canvas/fonts';
 import { CANVAS_PRESETS, MAX_RECIPE_ITEMS, RECIPE_FORMAT, RECIPE_VERSION } from '../canvas/recipe';
@@ -25,12 +25,6 @@ export interface ExportBlobOptions {
   transparent?: boolean;
 }
 
-export interface ToolDescriptor {
-  name: string;
-  description: string;
-  annotations: { readOnlyHint: boolean; consequentialHint?: boolean };
-}
-
 export interface TongaCapabilities {
   version: string;
   recipeFormat: string;
@@ -43,7 +37,6 @@ export interface TongaCapabilities {
   shapes: { kind: ShapeKind; label: string; group: string; open: boolean }[];
   fonts: { system: string[]; classroom: { family: string; weights: number[] }[] };
   exportFormats: readonly ApiExportFormat[];
-  tools: ToolDescriptor[];
 }
 
 export interface TongaHost {
@@ -53,34 +46,6 @@ export interface TongaHost {
   applyRecipe(input: unknown, opts: Required<ApplyRecipeOptions>): Promise<ApplyRecipeResult>;
   exportBlob(format: ApiExportFormat, opts: Required<ExportBlobOptions>): Promise<Blob>;
 }
-
-const TOOL_DESCRIPTORS: readonly ToolDescriptor[] = [
-  {
-    name: 'tonga.get_capabilities',
-    description: 'Lists available canvas presets, templates, diagrams, shapes, classroom fonts and export formats.',
-    annotations: { readOnlyHint: true },
-  },
-  {
-    name: 'tonga.search_library',
-    description: 'Searches the local educational image library by keyword and optional collection id.',
-    annotations: { readOnlyHint: true },
-  },
-  {
-    name: 'tonga.get_project',
-    description: 'Returns a snapshot copy of the current .tonga v1 project.',
-    annotations: { readOnlyHint: true },
-  },
-  {
-    name: 'tonga.apply_recipe',
-    description: 'Validates and applies a tonga-recipe (or .tonga v1 project) to replace the canvas or append layers.',
-    annotations: { readOnlyHint: false, consequentialHint: true },
-  },
-  {
-    name: 'tonga.export_blob',
-    description: 'Renders and exports the current drawing as png, jpeg, svg, pdf, elpx or tonga.',
-    annotations: { readOnlyHint: true },
-  },
-];
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
@@ -104,7 +69,6 @@ export function createTongaApi(host: TongaHost) {
           classroom: CLASSROOM_FONTS.map(({ family, weights }) => ({ family, weights: [...weights] })),
         },
         exportFormats: [...EXPORT_FORMATS],
-        tools: TOOL_DESCRIPTORS.map((t) => ({ ...t, annotations: { ...t.annotations } })),
       };
     },
 

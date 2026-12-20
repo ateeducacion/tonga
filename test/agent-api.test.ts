@@ -79,7 +79,7 @@ describe('agent programmatic API', () => {
     await ctx.editor.open(newProject(1123, 794));
   });
 
-  it('exposes frozen metadata, WebMCP-aligned tool descriptors, and defensive copies', async () => {
+  it('exposes frozen metadata and defensive copies', async () => {
     const { api } = ctx;
     expect(Object.isFrozen(api)).toBe(true);
     expect(api.version).toBe('2.3.14');
@@ -91,7 +91,6 @@ describe('agent programmatic API', () => {
     expect(caps.shapes.length).toBeGreaterThanOrEqual(20);
     expect(caps.fonts.classroom.some((f) => f.family === 'Atkinson Hyperlegible')).toBe(true);
     expect(caps.exportFormats).toContain('elpx');
-    expect(caps.tools.find((t) => t.name === 'tonga.apply_recipe')?.annotations.consequentialHint).toBe(true);
 
     // Mutating returned copies does not alter internal state.
     (caps.canvasPresets['16:9'] as { width: number }).width = 1;

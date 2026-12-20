@@ -1,4 +1,4 @@
-// Programmatic AI / WebMCP-aligned API: window.tonga, recipes, confirmation, undo, atomic errors and hostile inputs.
+// Experimental programmatic API for agents: window.tonga, recipes, confirmation, undo, atomic errors and hostile inputs.
 import { expect, layers, test } from './fixtures';
 
 test('exposes frozen window.tonga after start, applies recipes with confirmation/undo, appends on 16:9 and exports', async ({ page }) => {
@@ -20,7 +20,6 @@ test('exposes frozen window.tonga after start, applies recipes with confirmation
   expect(meta.frozen).toBe(true);
   expect(meta.apiKeys).toEqual(['applyRecipe', 'exportBlob', 'getCapabilities', 'getProject', 'searchLibrary', 'version']);
   expect(meta.caps.recipeFormat).toBe('tonga-recipe');
-  expect(meta.caps.tools.map((tool) => tool.name)).toContain('tonga.apply_recipe');
   expect(meta.firstHit).toBe('repositorios/aves/Abubilla.png');
 
   const firstResult = await page.evaluate(async () => {

@@ -1,6 +1,6 @@
-# 0011: Interfaz declarativa y herramientas WebMCP para agentes de IA
+# 0011: Recetas declarativas y API experimental para agentes de IA
 
-Estado: propuesta (2026-12-06)
+Estado: fase 1 aceptada (2026-12-20). Las fases 2 y 3 siguen como propuesta y se acuerdan antes en [#98](https://github.com/ateeducacion/tonga/issues/98).
 
 ## Contexto
 
@@ -9,7 +9,7 @@ Tonga cuenta con un formato de proyecto propio validado (`.tonga`, [PROJECT-FORM
 Cuando una persona docente utiliza un agente o asistente de IA vía web para componer una lámina didáctica, una portada para eXeLearning, un mapa conceptual o una ficha con pictogramas, encuentra dos barreras:
 
 - Generar un fichero `.tonga` completo a mano exige sintetizar el `toObject()` literal de Fabric.js 7 para cada objeto (origen `center`, offsets de trazado, grupos de QR, vínculos `connectFrom`/`connectTo` o `attachedTo`), lo cual resulta verboso y frágil para un modelo de lenguaje.
-- La aplicación no expone un punto de entrada programático ni herramientas declarativas estándar como **WebMCP** ([borrador del Web Machine Learning Community Group del W3C](https://webmachinelearning.github.io/webmcp/) y [origin trial de Chrome](https://developer.chrome.com/docs/ai/webmcp/imperative-api) mediante `document.modelContext.registerTool()`).
+- La aplicación no expone un punto de entrada programático. **WebMCP** ([borrador del Web Machine Learning Community Group del W3C](https://webmachinelearning.github.io/webmcp/)) propone uno estándar, pero todavía no es una base estable (ver la fase 3).
 
 Cualquier solución debe respetar los invariantes de Tonga ([SECURITY](../SECURITY.md), [ARCHITECTURE](../ARCHITECTURE.md)): cero peticiones externas, cero dependencias nuevas innecesarias, compatibilidad con una CSP estricta, validación estricta de entradas y confirmación humana antes de descartar cambios o exportar.
 
@@ -19,13 +19,14 @@ Adoptar de forma incremental una capa 100 % estática en cliente, dividida en tr
 
 1. **Fase 1 — Compilador de recetas `tonga-recipe` y fachada reducida `window.tonga`**:
    - Añadir un compilador puro (`src/canvas/recipe.ts`, especificado en [RECIPE-FORMAT](../RECIPE-FORMAT.md)) que valide con rigor recetas compactas `tonga-recipe` (rechazando claves desconocidas y orígenes no locales) y las traduzca a un `Project` `.tonga` v1 estándar validado con `parseProject()`, **sin cambiar `CURRENT_VERSION = 1`**.
-   - Extraer fábricas compartidas de formas, textos y estilos (`src/canvas/styles.ts`) para que `Editor` y el compilador de recetas usen exactamente la misma construcción de objetos sin duplicación.
-   - Hacer atómicas `Editor.load()`, `Editor.setBackground()` y `Editor.appendLayers()` (preparando recursos e imágenes antes de modificar el lienzo, remapeando identificadores de forma recursiva en grupos y leyendo el título desde el propio editor para que `Ctrl+Z` lo restaure).
-   - Exponer una fachada congelada (`Object.freeze`) mínima en `window.tonga` (`src/agent/api.ts`) instalada al finalizar `App.start()`, con 5 operaciones (`getCapabilities`, `searchLibrary`, `getProject`, `applyRecipe` y `exportBlob`) y metadatos alineados con WebMCP (`name`, `description`, `annotations` con `readOnlyHint` y `consequentialHint`). `applyRecipe` pide confirmación con `confirmDiscard()` si hay cambios sin guardar e interna cualquier `data:image/…` en IndexedDB como `asset:<sha256>`.
+   - Las fábricas compartidas de formas, textos y estilos (`src/canvas/styles.ts`), la carga atómica de `Editor.load()` y `Editor.setBackground()` y el título guardado solo en el editor llegaron antes, en un cambio propio del núcleo ([#112](https://github.com/ateeducacion/tonga/pull/112)). Así `Editor` y el compilador construyen los objetos igual y esta fase casi solo añade ficheros nuevos.
+   - Añadir `Editor.replace()` y `Editor.appendLayers()`, que preparan imágenes y fuentes antes de tocar el lienzo, remapean los identificadores que chocan (también dentro de los grupos) y cuentan como un solo paso de «deshacer».
+   - Exponer una fachada congelada (`Object.freeze`) mínima en `window.tonga` (`src/agent/api.ts`), instalada al finalizar `App.start()`, con 5 operaciones (`getCapabilities`, `searchLibrary`, `getProject`, `applyRecipe` y `exportBlob`). Es **experimental**: solo sirve a agentes que ejecutan JavaScript dentro de la página y puede cambiar o desaparecer sin aviso hasta que un caso de uso real la fije. `applyRecipe` pide confirmación con `confirmDiscard()` si hay cambios sin guardar e interna cualquier `data:image/…` en IndexedDB como `asset:<sha256>`.
 2. **Fase 2 — Enlaces compartibles `#receta=` y esquema JSON (futuro PR)**:
+   - Antes se valorará abrir una receta con «Abrir» o arrastrando el fichero, que sirve con cualquier asistente y en cualquier navegador.
    - Publicar el JSON Schema de `tonga-recipe` y soportar carga opcional desde el fragmento `#receta=…` (el fragmento nunca se envía al servidor ni aparece en registros o cabeceras `Referer`), con límite de tamaño y confirmación obligatoria antes de cargar, puesto que cualquier persona puede compartir un enlace.
-3. **Fase 3 — Registro nativo en WebMCP y diálogo accesible (futuro PR)**:
-   - Registrar de forma progresiva las herramientas en `document.modelContext.registerTool()` cuando el navegador soporte WebMCP (con `inputSchema` y `consequentialHint`), sin afectar a navegadores que no lo implementen.
+3. **Fase 3 — WebMCP, en observación, y diálogo accesible (futuro PR)**:
+   - **WebMCP queda en observación.** Es un borrador de Community Group, fuera de la vía de estandarización del W3C. Su API de registro va por la tercera ubicación (`navigator.modelContext`, `document.modelContext` y, desde el [14 de diciembre de 2026](https://github.com/webmachinelearning/webmcp/pull/416), `window.toolManager`) y en Chrome y Edge solo funciona con token de origin trial ([estado de implementación](https://github.com/webmachinelearning/webmcp/blob/main/implementation-status.md)). Mozilla [lo ve bien](https://github.com/mozilla/standards-positions/issues/1412) y WebKit [se opone](https://github.com/WebKit/standards-positions/issues/670). Tonga no registrará herramientas ni publicará sus descriptores hasta que la API sea estable y funcione sin ese token.
    - Añadir en *Más acciones* un `<dialog>` nativo accesible para pegar recetas JSON y generar enlaces `#receta=…` (verificado con pruebas E2E de accesibilidad en Chromium, Firefox y WebKit), manteniendo siempre la previsualización editable en el lienzo antes de exportar.
 
 ## Alternativas
