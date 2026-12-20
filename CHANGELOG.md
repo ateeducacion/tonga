@@ -11,6 +11,7 @@ Todos los cambios relevantes se documentan aquí, con el formato de [Keep a Chan
 ### Corregido
 
 - Si un dibujo o una imagen de fondo no se pueden cargar (por ejemplo, una imagen de la biblioteca sin conexión), el dibujo abierto se queda como estaba. Antes podía quedar a medio sustituir y guardarse así.
+- Un dibujo de Tonga 1 reabierto conserva el nombre de su fichero también al recuperarlo del autoguardado. Antes se recuperaba «Sin título».
 
 ## [2.3.14] - 2026-11-30
 

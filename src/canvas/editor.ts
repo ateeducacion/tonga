@@ -306,6 +306,10 @@ export class Editor {
     return this.background;
   }
 
+  get currentTitle(): string {
+    return this.title;
+  }
+
   get canUndo(): boolean {
     return this.history.canUndo;
   }
