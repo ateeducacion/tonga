@@ -273,3 +273,50 @@ describe('declarative recipes', () => {
     ).rejects.toThrowError(RecipeError);
   });
 });
+
+describe('what a recipe draws', () => {
+  const recipe = (items: unknown[]) => ({ format: RECIPE_FORMAT, version: RECIPE_VERSION, items });
+  const resolve = (src: string) => src;
+
+  it('keeps the look of a diagram, and fades it as a whole when the recipe sets an opacity', async () => {
+    const sets = async (item: Record<string, unknown>) =>
+      (await buildRecipe(recipe([{ kind: 'diagram', diagram: 'venn', ...item }]), resolve)).layers
+        .filter((l) => l.name.startsWith('Conjunto'))
+        .map((l) => l.object.opacity);
+    expect(await sets({})).toEqual([0.6, 0.6]); // the overlap stays visible, as with Formas → Esquemas
+    expect(await sets({ opacity: 0.5 })).toEqual([0.3, 0.3]);
+  });
+
+  it('draws a dotted outline with round caps, like the editor', async () => {
+    const project = await buildRecipe(recipe([{ kind: 'shape', shape: 'rect', lineStyle: 'dotted' }, { kind: 'shape', shape: 'rect', lineStyle: 'dashed' }]), resolve);
+    expect(project.layers.map((l) => l.object.strokeLineCap)).toEqual(['round', 'butt']);
+  });
+
+  it('refuses an image larger than the limit for imported images', async () => {
+    const wide = document.createElement('canvas');
+    wide.width = 8193;
+    wide.height = 1;
+    await expect(buildRecipe(recipe([{ kind: 'image', src: wide.toDataURL('image/png') }]), resolve)).rejects.toThrow(/máximo es 8192 px/);
+  });
+
+  it('refuses a .tonga project with a remote image nested in a clip path', async () => {
+    const project = newProject(100, 100);
+    project.layers.push({ id: 'a', type: 'rect', name: 'x', visible: true, locked: false, object: { type: 'Rect', width: 10, height: 10, clipPath: { type: 'Image', src: 'https://evil.invalid/x.png' } } });
+    await expect(buildRecipe(project, resolve)).rejects.toThrow(/origen no permitido/);
+  });
+
+  it('keeps the text of a rotated shape on it when the recipe is appended', async () => {
+    document.body.innerHTML = '<canvas id="c"></canvas>';
+    const editor = new Editor(document.getElementById('c') as HTMLCanvasElement, async (src) => src);
+    await editor.open(newProject(800, 600));
+    const built = await buildRecipe(
+      recipe([{ id: 'a', kind: 'shape', shape: 'rect', x: 600, y: 450, width: 200, height: 120, angle: 30, text: 'Hola' }]),
+      resolve,
+      { defaultSize: editor.size, allowTemplate: false },
+    );
+    await editor.appendLayers(built.layers);
+    const text = editor.toProject().layers.find((l) => l.type === 'text');
+    expect(text?.object.left).toBeCloseTo(600, 0);
+    expect(text?.object.top).toBeCloseTo(450, 0);
+  });
+});

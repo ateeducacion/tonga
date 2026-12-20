@@ -4,7 +4,7 @@ import {
   type FabricObject, type FabricObjectProps,
 } from 'fabric';
 import { UserError } from '../errors';
-import { sanitizeSvg } from '../import/svg';
+import { checkImageSize, sanitizeSvg } from '../import/svg';
 import {
   CURRENT_VERSION, FORMAT, HEX_COLOR, MAX_CANVAS_SIDE, isRecord, isSafeImageSrc, migrate,
   newProject, parseProject, serializeProject, validateBackground,
@@ -436,6 +436,8 @@ export async function buildRecipe(
         const fill = parseFill(item.fill, def.open || def.kind === 'line' ? null : undefined);
         const look: Partial<FabricObjectProps> = {
           left: x, top: y, stroke, strokeWidth, strokeDashArray,
+          // Dots are zero-length dashes: only a round cap draws them (as Editor.setLineStyle does).
+          ...(lineStyle === 'dotted' ? { strokeLineCap: 'round' as const } : {}),
           ...(fill !== undefined ? { fill } : {}),
         };
         const { object: shape } = makeShape(def.kind, w, h, look);
@@ -465,6 +467,7 @@ export async function buildRecipe(
           throw new RecipeError(`La imagen ${i + 1} tiene un origen no permitido.`);
         }
         const img = await FabricImage.fromURL(await resolve(item.src));
+        checkImageSize(img.width, img.height);
         img.set({ assetSrc: item.src, left: x, top: y });
         applyItemScale(img, img.width, img.height, item.width, item.height, width, height);
         canvas.add(register(img, id, item, `Imagen ${i + 1}`));
@@ -490,7 +493,8 @@ export async function buildRecipe(
         const ox = x - w / 2;
         const oy = y - h / 2;
         for (const o of objs) {
-          o.set({ left: o.left + ox, top: o.top + oy, opacity });
+          // A diagram comes with its own look (the sets of a Venn are translucent): the recipe fades it as a whole.
+          o.set({ left: o.left + ox, top: o.top + oy, opacity: o.opacity * opacity });
           o.setCoords();
           const objId = o.id && !usedIds.has(o.id) ? o.id : allocId();
           usedIds.add(objId);

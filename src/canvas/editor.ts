@@ -407,8 +407,10 @@ export class Editor {
     } finally {
       this.restoring = false;
     }
-    this.select(assigned);
+    // Recorded before selecting: commit() puts each inside text on its shape, in canvas coordinates,
+    // and the members of a selection are positioned relative to it.
     this.commit();
+    this.select(assigned);
     return assigned;
   }
 
