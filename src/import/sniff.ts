@@ -22,7 +22,7 @@ function detect(bytes: Uint8Array, name: string): ImportKind {
   if (ascii(b, 0, 4) === 'RIFF' && ascii(b, 8, 12) === 'WEBP') return 'webp';
   // A ZIP: eXeLearning's project (.elpx) or an exported iDevice or block.
   if (b[0] === 0x50 && b[1] === 0x4b && b[2] === 0x03 && b[3] === 0x04 && /\.(elpx|idevice|block)$/i.test(name)) return 'exe';
-  const head = new TextDecoder().decode(b.subarray(0, 512)).replace(/^\uFEFF/, '').trimStart();
+  const head = new TextDecoder().decode(b.subarray(0, 512)).trimStart();
   if (head.startsWith('{') && /\.tonga$|\.json$/i.test(name)) return 'tonga';
   if (head.startsWith('<') && /<svg[\s>]/i.test(new TextDecoder().decode(b.subarray(0, 4096)))) return 'svg';
   throw new ImportError('Formato no admitido. Usa PNG, JPEG, WebP, SVG, un proyecto .tonga o un fichero de eXeLearning (.elpx, .idevice, .block).');
