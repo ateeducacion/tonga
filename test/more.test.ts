@@ -99,6 +99,18 @@ describe('Editor (more operations)', () => {
     expect(star?.object).toMatchObject({ type: 'Path' });
   });
 
+  it('generates the polygons, the star and the four arrows inside the 100×100 box', async () => {
+    const { SHAPES } = await import('../src/canvas/shapes');
+    const d = Object.fromEntries(SHAPES.map((s) => [s.kind, s.d]));
+    expect(d.pentagon).toBe('M50 0 L97.6 34.5 L79.4 90.5 L20.6 90.5 L2.4 34.5 Z');
+    expect(d.hexagon).toBe('M100 50 L75 93.3 L25 93.3 L0 50 L25 6.7 L75 6.7 Z');
+    expect(d.star).toBe('M50 0 L61.8 33.8 L97.6 34.5 L69 56.2 L79.4 90.5 L50 70 L20.6 90.5 L31 56.2 L2.4 34.5 L38.2 33.8 Z');
+    expect(d.arrowRight).toBe('M0 35 L60 35 L60 12 L100 50 L60 88 L60 65 L0 65 Z');
+    expect(d.arrowLeft).toBe('M100 35 L40 35 L40 12 L0 50 L40 88 L40 65 L100 65 Z');
+    expect(d.arrowUp).toBe('M35 100 L35 40 L12 40 L50 0 L88 40 L65 40 L65 100 Z');
+    expect(d.arrowDown).toBe('M65 0 L65 60 L88 60 L50 100 L12 60 L35 60 L35 0 Z');
+  });
+
   it('moves a layer to a position of the layers panel, never a locked one', async () => {
     const ed = await editor();
     ed.addShape('rect');
