@@ -320,3 +320,234 @@ describe('what a recipe draws', () => {
     expect(text?.object.top).toBeCloseTo(450, 0);
   });
 });
+
+describe('what a recipe compiles to', () => {
+  // On the default A4 landscape canvas (1123×794) a recipe "unit" is round(794 / 4) = 199 px.
+  const recipe = (items: unknown[], extra: Record<string, unknown> = {}) => ({ format: RECIPE_FORMAT, version: RECIPE_VERSION, items, ...extra });
+  const build = (items: unknown[], extra?: Record<string, unknown>) => buildRecipe(recipe(items, extra), (s) => s);
+  const svg = (w: number, h: number) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}"/></svg>`;
+
+  it('gives a bare text the default look, centred on the canvas', async () => {
+    const [layer] = (await build([{ kind: 'text', text: 'Hola' }])).layers;
+    expect(layer).toMatchObject({ id: 'r1', name: 'Texto 1', visible: true, locked: false });
+    expect(layer?.object).toMatchObject({
+      type: 'Textbox', text: 'Hola', left: 561.5, top: 397, width: 398, fontSize: 50, fontFamily: 'Arial', fill: '#1f2937',
+      fontWeight: 'normal', fontStyle: 'normal', underline: false, textAlign: 'center', opacity: 1, angle: 0, shadow: null,
+    });
+  });
+
+  it('applies every text property of the recipe', async () => {
+    const [layer] = (await build([{
+      kind: 'text', text: 'Hola', name: '  Título  ', x: 10, y: 20, width: 300, fontSize: 40, fontFamily: '  Verdana  ', fill: '#12615a',
+      bold: true, italic: true, underline: true, textAlign: 'right', opacity: 0.5, angle: 45, visible: false, locked: true,
+      shadow: { color: '#123456', blur: 3, offsetX: -2, offsetY: 7 },
+    }])).layers;
+    expect(layer).toMatchObject({ name: 'Título', visible: false, locked: true });
+    expect(layer?.object).toMatchObject({
+      left: 10, top: 20, width: 300, fontSize: 40, fontFamily: 'Verdana', fill: '#12615a', fontWeight: 'bold', fontStyle: 'italic',
+      underline: true, textAlign: 'right', opacity: 0.5, angle: 45, shadow: { color: '#123456', blur: 3, offsetX: -2, offsetY: 7 },
+    });
+  });
+
+  it('cuts long texts, names and titles', async () => {
+    const project = await build([{ kind: 'text', text: 'x'.repeat(10_001), name: 'n'.repeat(201) }], { title: 't'.repeat(201) });
+    expect(project.title).toHaveLength(200);
+    expect(project.layers[0]?.name).toHaveLength(200);
+    expect(project.layers[0]?.object.text).toHaveLength(10_000);
+    expect((await build([{ kind: 'text', text: 'a', name: '   ' }])).layers[0]?.name).toBe('Texto 1');
+  });
+
+  it('fills in a default shadow', async () => {
+    const [layer] = (await build([{ kind: 'text', text: 'a', shadow: {} }])).layers;
+    expect(layer?.object.shadow).toMatchObject({ color: '#1f2937', blur: 12, offsetX: 4, offsetY: 6 });
+  });
+
+  it('gives shapes their default stroke, and lines and open shapes a thicker stroke and no fill', async () => {
+    const layers = (await build([{ kind: 'shape', shape: 'rect' }, { kind: 'shape', shape: 'line' }, { kind: 'shape', shape: 'arrowLine' }])).layers;
+    expect(layers.map((l) => l.name)).toEqual(['Rectángulo', 'Línea', 'Línea con flecha']);
+    expect(layers[0]?.object).toMatchObject({ left: 561.5, top: 397, width: 199, height: 199, stroke: '#1f2937', strokeWidth: 2, fill: '#f28c28', strokeLineCap: 'butt' });
+    expect(layers[1]?.object).toMatchObject({ stroke: '#1f2937', strokeWidth: 4, fill: null });
+    expect(layers[2]?.object).toMatchObject({ stroke: '#1f2937', strokeWidth: 4, fill: null });
+  });
+
+  it('applies the shape size, stroke, dashes, fill and gradient', async () => {
+    const layers = (await build([
+      { kind: 'shape', shape: 'rect', width: 100, height: 50, stroke: '#123456', strokeWidth: 5, lineStyle: 'dashed', fill: '#abcdef' },
+      { kind: 'shape', shape: 'rect', stroke: null, fill: null },
+      { kind: 'shape', shape: 'rect', fill: { from: '#000000', to: '#ffffff', direction: 'vertical' } },
+      { kind: 'shape', shape: 'rect', fill: 'transparent', lineStyle: 'solid' },
+    ])).layers;
+    expect(layers[0]?.object).toMatchObject({ width: 100, height: 50, stroke: '#123456', strokeWidth: 5, fill: '#abcdef' });
+    expect(layers[0]?.object.strokeDashArray).toEqual(expect.arrayContaining([expect.any(Number)]));
+    expect(layers[1]?.object).toMatchObject({ stroke: null, fill: null });
+    expect(layers[2]?.object.fill).toMatchObject({ type: 'linear', colorStops: expect.arrayContaining([expect.objectContaining({ color: '#000000' })]) });
+    expect(layers[3]?.object.fill).toBeNull();
+    expect(layers[3]?.object.strokeDashArray ?? null).toBeNull();
+  });
+
+  it('puts the text of a shape inside it, sharing its visibility and lock', async () => {
+    const layers = (await build([{ kind: 'shape', shape: 'rect', text: 'Dentro', visible: false, locked: true }])).layers;
+    expect(layers.map((l) => [l.id, l.name, l.visible, l.locked])).toEqual([['r1', 'Rectángulo', false, true], ['r2', 'Texto de Rectángulo', false, true]]);
+    // 80 % of the shape and its stroke, (199 + 2) × 0.8; letters of round(min(199 / 5, 199 / 6)).
+    expect(layers[1]?.object).toMatchObject({ text: 'Dentro', attachedTo: 'r1', left: 561.5, top: 397, width: 160.8, fontSize: 33, fontFamily: 'Arial', fill: '#1f2937' });
+    const styled = (await build([{ kind: 'shape', shape: 'rect', text: 'Dentro', textColor: '#ff0000', fontSize: 20, fontFamily: 'Verdana' }])).layers[1];
+    expect(styled?.object).toMatchObject({ fill: '#ff0000', fontSize: 20, fontFamily: 'Verdana' });
+  });
+
+  it('puts no text in an empty label, a line or an open shape', async () => {
+    const layers = (await build([
+      { kind: 'shape', shape: 'rect', text: '' },
+      { kind: 'shape', shape: 'line', text: 'a' },
+      { kind: 'shape', shape: 'arrowLine', text: 'a' },
+    ])).layers;
+    expect(layers.map((l) => l.type)).not.toContain('text');
+  });
+
+  it('skips the ids the recipe already uses when it names items itself', async () => {
+    const layers = (await build([{ kind: 'text', text: 'a' }, { id: 'r1', kind: 'text', text: 'b' }, { kind: 'text', text: 'c' }])).layers;
+    expect(layers.map((l) => l.id)).toEqual(['r2', 'r1', 'r3']);
+  });
+
+  it('builds QR codes with the default size and a transparent or coloured background', async () => {
+    const layers = (await build([
+      { kind: 'qr', text: 'Hola' },
+      { kind: 'qr', text: 'Hola', size: 64, background: '' },
+      { kind: 'qr', text: 'Hola', background: 'transparent' },
+    ])).layers;
+    expect(layers.map((l) => l.name)).toEqual(['Código QR', 'Código QR', 'Código QR']);
+    expect(layers[0]?.object).toMatchObject({ left: 561.5, top: 397, width: 199, height: 199 });
+    expect(layers[1]?.object).toMatchObject({ width: 64, height: 64 });
+    // The first part of a QR is its background.
+    const background = (l: (typeof layers)[number] | undefined) => (l?.object.objects as Record<string, unknown>[])[0]?.fill;
+    expect(layers.map(background)).toEqual(['#ffffff', 'transparent', 'transparent']);
+  });
+
+  it('places a diagram centred on its point, with every part sharing its flags', async () => {
+    const layers = (await build([{ kind: 'diagram', diagram: 'venn', x: 400, y: 300, width: 200, height: 100, visible: false, locked: true }])).layers;
+    expect(layers.length).toBeGreaterThan(2);
+    expect(layers.every((l) => !l.visible && l.locked)).toBe(true);
+    expect(new Set(layers.map((l) => l.id)).size).toBe(layers.length);
+    const lefts = layers.map((l) => l.object.left as number);
+    const tops = layers.map((l) => l.object.top as number);
+    expect(Math.min(...lefts)).toBeGreaterThanOrEqual(300);
+    expect(Math.max(...lefts)).toBeLessThanOrEqual(500);
+    expect(Math.min(...tops)).toBeGreaterThanOrEqual(250);
+    expect(Math.max(...tops)).toBeLessThanOrEqual(350);
+    expect((await build([{ kind: 'diagram', diagram: 'venn', x: 400, y: 300, width: 200, height: 100 }, { kind: 'diagram', diagram: 'venn' }])).layers.every((l) => l.visible && !l.locked)).toBe(true);
+  });
+
+  it('draws a connector under the items it joins, with its default stroke and arrow', async () => {
+    const layers = (await build([{ id: 'a', kind: 'shape', shape: 'rect', x: 100 }, { id: 'b', kind: 'shape', shape: 'rect', x: 600 }, { kind: 'connector', from: 'a', to: 'b' }])).layers;
+    expect(layers.map((l) => l.id)).toEqual(['r1', 'a', 'b']);
+    expect(layers[0]).toMatchObject({ name: 'Conector', visible: true, locked: false });
+    expect(layers[0]?.object).toMatchObject({ connectFrom: 'a', connectTo: 'b', connectArrow: true, stroke: '#1f2937', strokeWidth: 3, strokeLineCap: 'round' });
+    expect(layers[0]?.object.strokeDashArray ?? null).toBeNull();
+    const styled = (await build([
+      { id: 'a', kind: 'shape', shape: 'rect' }, { id: 'b', kind: 'shape', shape: 'rect' },
+      { kind: 'connector', from: 'b', to: 'a', arrow: false, stroke: '#ff0000', strokeWidth: 6, lineStyle: 'dotted', name: 'Une', visible: false, locked: true, opacity: 0.4 },
+    ])).layers[0];
+    expect(styled).toMatchObject({ name: 'Une', visible: false, locked: true });
+    expect(styled?.object).toMatchObject({ connectFrom: 'b', connectTo: 'a', connectArrow: false, stroke: '#ff0000', strokeWidth: 6, opacity: 0.4 });
+    expect(styled?.object.strokeDashArray).toEqual(expect.arrayContaining([expect.any(Number)]));
+  });
+
+  it('refuses a connector to an item that comes later in the recipe', async () => {
+    await expect(build([{ id: 'a', kind: 'shape', shape: 'rect' }, { kind: 'connector', from: 'a', to: 'b' }, { id: 'b', kind: 'shape', shape: 'rect' }])).rejects.toThrow(/no existe todavía/);
+  });
+
+  it('scales an SVG to the size asked, keeping its proportions when only one side is given', async () => {
+    const scales = (await build([
+      { kind: 'svg', svg: svg(100, 50) },
+      { kind: 'svg', svg: svg(100, 50), height: 25 },
+      { kind: 'svg', svg: svg(100, 50), width: 400 },
+      { kind: 'svg', svg: svg(100, 50), width: 300, height: 30 },
+      // Too big: fitted into 80 % of the canvas, min(898.4 / 2000, 635.2 / 1000).
+      { kind: 'svg', svg: svg(2000, 1000) },
+      { kind: 'svg', svg: svg(1000, 2000) },
+    ])).layers.map((l) => [l.object.scaleX, l.object.scaleY]);
+    expect(scales).toEqual([[1, 1], [0.5, 0.5], [4, 4], [3, 0.6], [0.4492, 0.4492], [0.3176, 0.3176]]);
+  });
+
+  it('places an SVG where the recipe says', async () => {
+    expect((await build([{ kind: 'svg', svg: svg(10, 10), x: 30, y: 40 }])).layers[0]?.object).toMatchObject({ left: 30, top: 40 });
+  });
+
+  it('scales an image and names it after its position', async () => {
+    const png = samplePngDataUrl(); // 24×16
+    const layers = (await build([{ kind: 'text', text: 'a' }, { kind: 'image', src: png, x: 5, y: 6, width: 48 }])).layers;
+    expect(layers[1]).toMatchObject({ name: 'Imagen 2' });
+    expect(layers[1]?.object).toMatchObject({ left: 5, top: 6, scaleX: 2, scaleY: 2 });
+  });
+
+  it('accepts exactly the maximum number of items', async () => {
+    const items = Array.from({ length: MAX_RECIPE_ITEMS }, () => ({ kind: 'text', text: 'x' }));
+    expect((await build(items)).layers).toHaveLength(MAX_RECIPE_ITEMS);
+  });
+
+  it('keeps the letters of a low shape small, and its text visible and unlocked by default', async () => {
+    const layers = (await build([{ kind: 'shape', shape: 'rect', height: 50, text: 'x'.repeat(10_001) }])).layers;
+    // round(min(50 / 5, 199 / 6)) = 10, raised to the minimum of 14.
+    expect(layers[1]).toMatchObject({ visible: true, locked: false });
+    expect(layers[1]?.object).toMatchObject({ fontSize: 14 });
+    expect(layers[1]?.object.text).toHaveLength(10_000);
+  });
+
+  it('trims the text of a QR code and cuts a long font name', async () => {
+    const layers = (await build([{ kind: 'qr', text: '  Hola  ' }, { kind: 'text', text: 'a', fontFamily: ` ${'f'.repeat(81)} ` }])).layers;
+    expect(layers[0]?.object.qr).toBe('Hola');
+    expect(layers[1]?.object.fontFamily).toBe('f'.repeat(80));
+  });
+
+  it('says when a recipe is not valid JSON', async () => {
+    await expect(buildRecipe('{bad', (s) => s)).rejects.toThrow(/no es un JSON válido/);
+  });
+
+  it('accepts the limits of numbers, canvas sides and versions, and refuses just past them', async () => {
+    const ok = [
+      { kind: 'text', text: 'a', opacity: 0 }, { kind: 'text', text: 'a', opacity: 1 },
+      { kind: 'text', text: 'a', x: -1e5, y: 1e5 }, { kind: 'text', text: 'a', fontSize: 6 }, { kind: 'text', text: 'a', fontSize: 500 },
+    ];
+    expect((await build(ok)).layers).toHaveLength(ok.length);
+    for (const bad of [
+      { kind: 'text', text: 'a', opacity: -0.01 }, { kind: 'text', text: 'a', x: -1e5 - 1 }, { kind: 'text', text: 'a', y: 1e5 + 1 },
+      { kind: 'text', text: 'a', x: Number.NaN }, { kind: 'text', text: 'a', fontSize: 5 }, { kind: 'text', text: 'a', fontSize: 501 },
+      { kind: 'text', text: 'a', angle: '0' },
+    ]) await expect(build([bad]), JSON.stringify(bad)).rejects.toThrow(/no es válido/);
+    expect((await build([], { canvas: { width: 1, height: 8192 } })).canvas).toMatchObject({ width: 1, height: 8192 });
+    for (const canvas of [{ width: 0 }, { height: 8193 }, { width: 10.5 }, { preset: 3 }]) {
+      await expect(build([], { canvas }), JSON.stringify(canvas)).rejects.toThrow(RecipeError);
+    }
+    expect((await build([], { canvas: { preset: 'a4-portrait', width: 500 } })).canvas).toMatchObject({ width: 500, height: 1123 });
+    await expect(buildRecipe({ format: RECIPE_FORMAT, version: 1.5 }, (s) => s)).rejects.toThrow(/versión de la receta/);
+    await expect(buildRecipe({ format: RECIPE_FORMAT, version: 2 }, (s) => s)).rejects.toThrow(/más nueva/);
+  });
+
+  it('names the problem in each validation message', async () => {
+    const cases: [unknown[], RegExp][] = [
+      [[{ kind: 'text', text: 'a', bold: 1 }], /«bold» debe ser booleano/],
+      [[{ kind: 'text', text: 'a', name: 1 }], /«name» debe ser texto/],
+      [[{ kind: 'text', text: 'a', fontFamily: 1 }], /tipografía/],
+      [[{ kind: 'text', text: 'a', textAlign: 1 }], /alineación/],
+      [[{ kind: 'shape', shape: 'rect', lineStyle: 1 }], /estilo de línea/],
+      [[{ kind: 'text', text: 'a', fill: 1 }], /«color de texto» debe tener formato/],
+      [[{ kind: 'shape', shape: 'rect', fill: { from: 'red', to: '#ffffff', direction: 'vertical' } }], /degradado de relleno/],
+      [[{ kind: 'shape', shape: 'rect', fill: { from: '#000000', to: 'red', direction: 'vertical' } }], /degradado de relleno/],
+      [[{ kind: 'shape', shape: 'rect', fill: { from: '#000000', to: '#ffffff' } }], /relleno indicado/],
+      [[{ kind: 'shape', shape: 'rect', fill: { from: '#000000', direction: 'vertical' } }], /relleno indicado/],
+      [[{ kind: 'shape', shape: 'rect', fill: { to: '#000000', direction: 'vertical' } }], /relleno indicado/],
+      [[{ kind: 'text', text: 'a', shadow: { blur: 101 } }], /desenfoque de sombra/],
+      [[{ kind: 'text', text: 'a', unknown: 1 }], /Propiedad desconocida «unknown» en el elemento 1/],
+      [[{ kind: 1 }], /elemento 1 no tiene un tipo válido/],
+      [[{ kind: 'toString' }], /Tipo de elemento desconocido: «toString»/],
+      [[{ id: 7, kind: 'text', text: 'a' }], /elemento 1 no tiene un id válido/],
+      [[{ id: 'x'.repeat(65), kind: 'text', text: 'a' }], /id válido/],
+      [[{ kind: 'qr', text: 'a', size: 31 }], /«size»/],
+      [[{ kind: 'shape', shape: 'rect', width: 3 }], /«width»/],
+      [[{ kind: 'connector', from: 'a' }], /«from» y «to»/],
+      [[{ kind: 'image', src: 1 }], /origen no permitido/],
+    ];
+    for (const [items, message] of cases) await expect(build(items), String(message)).rejects.toThrow(message);
+    await expect(buildRecipe(['not a recipe'], (s) => s)).rejects.toThrow(/objeto JSON/);
+    await expect(buildRecipe({ format: RECIPE_FORMAT, version: 1, template: 'cover-panel' }, (s) => s, { allowTemplate: true })).resolves.toBeDefined();
+  });
+});
