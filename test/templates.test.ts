@@ -1,7 +1,9 @@
+import { StaticCanvas } from 'fabric';
 import { describe, expect, it } from 'vitest';
+import { readProject } from '../src/canvas/document';
 import { Editor } from '../src/canvas/editor';
-import { buildTemplate, DIAGRAMS, TEMPLATES } from '../src/canvas/templates';
-import { parseProject, serializeProject } from '../src/project/schema';
+import { buildDiagram, buildTemplate, DIAGRAMS, TEMPLATES, type DiagramKind } from '../src/canvas/templates';
+import { parseProject, serializeProject, type Project } from '../src/project/schema';
 
 const SIZES: [number, number][] = [[1123, 794], [794, 1123], [1920, 1080]];
 
@@ -99,5 +101,45 @@ describe('templates', () => {
     editor.addDiagram('venn');
     editor.addDiagram('venn');
     expect(editor.layers().filter((l) => l.name === 'Conjunto A')).toHaveLength(2);
+  });
+});
+
+describe('template and diagram layout', () => {
+  // Characterisation: the exact layout of every template and diagram, at two sizes so the proportions
+  // are pinned too. Ids are random, so they become positions in the list. After a deliberate layout
+  // change, review the diff and update with `npx vitest run test/templates.test.ts -u`.
+  const KEYS = [
+    'type', 'left', 'top', 'width', 'height', 'scaleX', 'scaleY', 'angle', 'rx', 'ry', 'x1', 'y1', 'x2', 'y2', 'path',
+    'fill', 'stroke', 'strokeWidth', 'strokeUniform', 'strokeDashArray', 'opacity', 'text', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'textAlign', 'src',
+    'attachedTo', 'connectFrom', 'connectTo', 'connectArrow',
+  ];
+  const round = (v: unknown): unknown => (typeof v === 'number' ? Math.round(v * 100) / 100 : Array.isArray(v) ? v.map(round) : v);
+  const layout = (project: Project) => {
+    const index = new Map(project.layers.map((l, i) => [l.id, i]));
+    return project.layers.map((l) => ({
+      name: l.name,
+      ...(l.locked ? { locked: true } : {}),
+      // A text box's height comes from the system's font metrics, which differ between machines.
+      ...Object.fromEntries(KEYS.filter((k) => l.object[k] !== undefined && !(k === 'height' && l.object.type === 'Textbox')).map((k) => {
+        const v = l.object[k];
+        return [k, ['attachedTo', 'connectFrom', 'connectTo'].includes(k) ? index.get(v as string) : round(v)];
+      })),
+    }));
+  };
+  const diagram = (kind: DiagramKind, w: number, h: number) => {
+    const canvas = new StaticCanvas(undefined, { width: w, height: h, renderOnAddRemove: false });
+    canvas.add(...buildDiagram(kind, w, h));
+    return readProject(canvas, { width: w, height: h }, { kind: 'transparent' }, '');
+  };
+
+  it('stays as designed', async () => {
+    const all: Record<string, unknown> = {};
+    for (const [w, h] of [[1123, 794], [600, 900]] as const) {
+      for (const t of TEMPLATES) all[`${t.kind} ${w}×${h}`] = layout(buildTemplate(t.kind, w, h, { kind: 'transparent' }));
+      for (const d of DIAGRAMS) all[`${d.kind} ${w}×${h}`] = layout(diagram(d.kind, w, h));
+    }
+    // One layer per line, so a layout change shows up as a readable diff.
+    const text = Object.entries(all).map(([k, layers]) => `${JSON.stringify(k)}:\n${(layers as unknown[]).map((l) => `  ${JSON.stringify(l)}`).join('\n')}`).join('\n\n');
+    await expect(`${text}\n`).toMatchFileSnapshot('./__snapshots__/templates-layout.txt');
   });
 });
