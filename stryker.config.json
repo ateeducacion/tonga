@@ -1,0 +1,53 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "coverageAnalysis": "perTest",
+  "checkers": [
+    "typescript"
+  ],
+  "tsconfigFile": "tsconfig.json",
+  "typescriptChecker": {
+    "prioritizePerformanceOverAccuracy": true
+  },
+  "mutate": [
+    "src/project/**/*.ts",
+    "src/history/**/*.ts",
+    "src/canvas/**/*.ts",
+    "src/export/**/*.ts",
+    "src/import/sniff.ts",
+    "src/import/svg.ts",
+    "src/import/exe.ts",
+    "src/import/unzip.ts",
+    "src/assets/catalog.ts",
+    "src/ui/shortcuts.ts",
+    "src/agent/**/*.ts"
+  ],
+  "ignorePatterns": [
+    "/legacy",
+    "/dist",
+    "/coverage",
+    "/analysis",
+    "/docs",
+    "/e2e",
+    "/test-results",
+    "/playwright-report",
+    "/reports",
+    "/docker",
+    "/LICENSES"
+  ],
+  "incremental": true,
+  "incrementalFile": "reports/stryker-incremental.json",
+  "thresholds": {
+    "high": 80,
+    "low": 60,
+    "break": null
+  },
+  "reporters": [
+    "html",
+    "clear-text",
+    "progress"
+  ],
+  "htmlReporter": {
+    "fileName": "reports/mutation/mutation.html"
+  }
+}

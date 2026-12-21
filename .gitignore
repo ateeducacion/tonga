@@ -147,3 +147,5 @@ playwright-report/
 analysis/tonga/packets/
 analysis/tonga/REPORT.html
 public/catalog.json
+reports/
+.stryker-tmp/

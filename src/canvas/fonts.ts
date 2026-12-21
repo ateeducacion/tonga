@@ -21,6 +21,7 @@ export const CLASSROOM_FONTS: readonly BundledFont[] = [
   { family: 'Playwrite ES', file: 'playwrite-es', weights: [400] },
 ];
 
+// Stryker disable next-line all: Vite needs import.meta.glob arguments to be literals.
 const FILES = import.meta.glob<string>('../fonts/*.woff2', { query: '?url', import: 'default', eager: true });
 const fileUrl = (font: BundledFont, weight: number) => FILES[`../fonts/${font.file}-${weight}.woff2`] as string;
 const bundled = (families: Iterable<string>) => CLASSROOM_FONTS.filter((f) => [...families].includes(f.family));

@@ -1,4 +1,4 @@
-.PHONY: up build test lint fix e2e check package clean help
+.PHONY: up build test mutation lint fix e2e check package clean help
 
 ## Install dependencies and start the dev server
 up:
@@ -21,6 +21,10 @@ lint:
 ## Fix lint issues
 fix:
 	npm run lint -- --fix
+
+## Mutation testing (Stryker, incremental; report in reports/mutation/)
+mutation:
+	npm run mutation
 
 ## End-to-end tests (Chromium, Firefox, WebKit)
 e2e:
