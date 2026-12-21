@@ -30,6 +30,42 @@ describe('file type detection (RULE-113)', () => {
     expect(() => sniff(elpx, 'curso.elpx', 3 * 1024 ** 3)).toThrowError('pesa más de 2 GB');
     expect(() => sniff(png, 'foto.png', 0)).toThrowError('vacío');
   });
+
+  it('accepts a file of exactly the limit and rejects one byte more', () => {
+    const png = bytes(0x89, 0x50, 0x4e, 0x47);
+    expect(sniff(png, 'foto.png', 100 * 1024 ** 2)).toBe('png');
+    expect(() => sniff(png, 'foto.png', 100 * 1024 ** 2 + 1)).toThrowError('pesa más de 100 MB');
+  });
+
+  it.each([
+    ['PNG', [0x89, 0x50, 0x4e, 0x47], 'a.png', [0, 1, 2, 3]],
+    ['JPEG', [0xff, 0xd8, 0xff, 0xe0], 'a.jpg', [0, 1, 2]],
+    // Bytes 4-7 of a WebP are its size, not part of the signature.
+    ['WebP', [...text('RIFF\0\0\0\0WEBP')], 'a.webp', [0, 1, 2, 3, 8, 9, 10, 11]],
+    ['ZIP', [0x50, 0x4b, 0x03, 0x04], 'a.elpx', [0, 1, 2, 3]],
+  ])('needs every byte of the %s signature', (_n, signature, name, positions) => {
+    for (const i of positions) {
+      const changed = Uint8Array.from(signature, (v, j) => (j === i ? v ^ 0x01 : v));
+      expect(() => sniff(changed, name), `byte ${i}`).toThrowError(/no admitido/);
+    }
+  });
+
+  it.each(['curso.zip', 'curso.elpx.zip', 'elpx'])('only opens a ZIP named as an eXeLearning file, not %s', (name) => {
+    expect(() => sniff(bytes(0x50, 0x4b, 0x03, 0x04), name)).toThrowError(/no admitido/);
+  });
+
+  it('reads a project with a byte order mark, leading blanks and an upper-case extension', () => {
+    expect(sniff(text('\uFEFF \n {"format":"tonga"}'), 'CLASE.TONGA')).toBe('tonga');
+    expect(sniff(text('{"format":"tonga"}'), 'clase.json')).toBe('tonga');
+  });
+
+  it.each([
+    ['JSON with another extension', '{"format":"tonga"}', 'clase.txt'],
+    ['JSON whose name only contains .tonga', '{"format":"tonga"}', 'clase.tonga.bak'],
+    ['JSON whose name only contains .json', '{"format":"tonga"}', 'clase.json.txt'],
+    ['text named .tonga', 'hola', 'clase.tonga'],
+    ['text that mentions <svg> later on', 'hola <svg xmlns="http://www.w3.org/2000/svg"/>', 'a.svg'],
+  ])('rejects %s', (_n, content, name) => expect(() => sniff(text(content), name)).toThrowError(/no admitido/));
 });
 
 describe('SVG sanitizer', () => {
