@@ -11,7 +11,9 @@ import { zip } from './zip';
 // content.dtd and the "base" theme, copied from eXeLearning (vendor/exelearning/, see THIRD_PARTY_NOTICES.md).
 // Text files are imported raw (as URLs, Vite would minify the CSS and rewrite its url()s), and
 // lazily, so they only load on export; images are emitted untouched and fetched.
+// Stryker disable next-line all: Vite needs import.meta.glob arguments to be literals.
 const TEXT = import.meta.glob<string>('/vendor/exelearning/**/*.{css,js,xml,dtd}', { query: '?raw', import: 'default' });
+// Stryker disable next-line all: Vite needs import.meta.glob arguments to be literals.
 const BINARY = import.meta.glob<string>('/vendor/exelearning/**/*.{png,gif}', { query: '?url', import: 'default', eager: true });
 
 // Slide iDevice limits (constants.ts): larger or smaller canvases are scaled to fit.

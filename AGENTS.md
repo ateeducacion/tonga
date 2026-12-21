@@ -41,6 +41,7 @@ npm run lint         # ESLint
 npm run typecheck    # tsc
 npm test             # Vitest (unitarios)
 npm run coverage     # con umbrales de cobertura (los exige el CI)
+make mutation        # mutation testing con Stryker (local, no bloquea; ver docs/TESTING.md)
 npm run build        # dist/
 npm run check        # comprobaciones de dist/
 npm run e2e          # Playwright: Chromium, Firefox, WebKit (necesita dist/)

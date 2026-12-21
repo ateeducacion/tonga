@@ -4,6 +4,7 @@
 |---|---|---|---|
 | Unitarios | Vitest 5 + jsdom (+ `canvas` para Fabric) | `test/*.test.ts` | `npm test` / `npm run coverage` |
 | End-to-end | Playwright 1.63 en Chromium, Firefox y WebKit | `e2e/app/*.spec.ts` | `npm run e2e` (necesita `npm run build`) |
+| Mutación | StrykerJS sobre Vitest | `stryker.config.json` | `make mutation` → `reports/mutation/mutation.html` |
 | Galería visual | Playwright, cuatro tamaños de pantalla | `e2e/visual/` | `npm run visual` → `docs/screenshots/` |
 | Accesibilidad automática | axe-core (`@axe-core/playwright`) | `e2e/app/a11y.spec.ts` | dentro de `npm run e2e` |
 | Licencias | `scripts/licenses.mjs`, `reuse lint` | | `npm run licenses`, `reuse lint` |
@@ -25,6 +26,17 @@ Cubren la lógica sin DOM o con un DOM mínimo:
 - **atajos**: combinaciones, y que no actúen mientras se escribe.
 
 La cobertura se publica en [Codecov](https://codecov.io/gh/ateeducacion/tonga) desde el CI (subida por OIDC, sin token). `npm run coverage` exige umbrales sobre esos módulos de lógica (líneas ≥ 98 %, sentencias ≥ 97 %, funciones ≥ 97 %, ramas ≥ 90 %). Además, cada pull request tiene que cubrir al menos el 90 % de lo que cambia: el check `codecov/patch` (objetivo en `codecov.yml`) falla por debajo de ese valor. La conexión con el DOM (`src/app`, los componentes de `src/ui`, `main.ts`, IndexedDB) no se mide con tests unitarios: la cubren los E2E en tres navegadores.
+
+## Mutación
+
+La cobertura dice qué líneas se ejecutan, no si los tests fallarían si esas líneas estuvieran mal. `make mutation` (o `npm run mutation`) usa [StrykerJS](https://stryker-mutator.io/) para introducir cambios pequeños en los módulos de lógica (los mismos que mide la cobertura): cambia `>` por `>=`, `&&` por `||`, vacía un bloque… Después ejecuta los tests que cubren cada cambio. Si algún test falla, el mutante queda **muerto**; si todos pasan, **sobrevive**, y eso señala un test sin la aserción adecuada o código que sobra.
+
+- El informe queda en `reports/mutation/mutation.html`, con los supervivientes marcados sobre el código.
+- La primera ejecución es lenta (cada mutante vuelve a ejecutar sus tests). Es incremental: las siguientes reutilizan `reports/stryker-incremental.json` y solo prueban lo que ha cambiado. Para empezar de cero, borra `reports/`.
+- El comprobador de TypeScript descarta los mutantes que no compilan.
+- Algunos supervivientes son **equivalentes**: el cambio no altera el comportamiento y ningún test puede detectarlo. No hace falta perseguirlos. Por eso la puntuación no tiene umbral y la mutación no forma parte del CI: sirve para orientar, no para bloquear. El gate de calidad de los tests sigue siendo `codecov/patch`.
+
+Uso habitual: tras escribir los tests de un cambio, ejecutar `make mutation`, revisar los supervivientes de los ficheros tocados y reforzar las aserciones que falten.
 
 ## End-to-end
 

@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['.agents/', '.claude/', 'dist/', 'coverage/', 'legacy/', 'analysis/', 'playwright-report/', 'test-results/', 'vendor/'] },
+  { ignores: ['.agents/', '.claude/', 'dist/', 'coverage/', 'legacy/', 'analysis/', 'playwright-report/', 'test-results/', 'vendor/', 'reports/', '.stryker-tmp/'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -32,7 +32,7 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.serviceworker, __PRECACHE__: 'readonly' } },
   },
   {
-    files: ['scripts/**', '*.config.*'],
+    files: ['scripts/**', '*.config.{js,mjs,ts}'],
     languageOptions: { globals: { ...globals.node } },
   },
 );
