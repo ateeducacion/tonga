@@ -4,6 +4,7 @@
 import { GRID_SIZE, type AlignEdge, type Editor, type SelectionInfo } from '../canvas/editor';
 import { DEFAULT_SHADOW, type GradientDirection, type LineStyle, type ShadowStyle } from '../canvas/styles';
 import { CLASSROOM_FONTS, SYSTEM_FONTS } from '../canvas/fonts';
+import type { QrCornerShape, QrModuleShape } from '../canvas/qr';
 import { NO_ADJUSTMENTS, NO_CROP, type ImageAdjustments, type ImageCrop } from '../canvas/image';
 import { HEX_COLOR } from '../project/schema';
 import { putAsset } from '../persistence/store';
@@ -85,6 +86,7 @@ function syncValues(form: HTMLFormElement, info: SelectionInfo | null, editor: E
         angle: String(info.angle), opacity: String(Math.round(info.opacity * 100)),
         strokeWidth: String(info.strokeWidth ?? 0),
         qrtext: info.qr?.text ?? '',
+        qrModules: info.qr?.moduleShape ?? 'square', qrCorners: info.qr?.cornerShape ?? 'square',
         text: info.text?.text ?? '', fontFamily: info.text?.fontFamily ?? '', fontSize: String(info.text?.fontSize ?? ''), textAlign: info.text?.textAlign ?? '',
       }
     : { cw: String(editor.size.width), ch: String(editor.size.height), pencilWidth: String(editor.pencil.width) };
@@ -415,10 +417,24 @@ function qrFields(editor: Editor): HTMLElement[] {
   };
   const text = h('label', {}, 'Enlace o texto', h('input', { type: 'text', name: 'qrtext', inputmode: 'url', maxlength: 1000 }));
   bind(text, 'qrtext', (v) => set({ text: v }), 'change');
+  const modules = h('label', {}, 'Forma de los módulos',
+    h('select', { name: 'qrModules' },
+      h('option', { value: 'square' }, 'Cuadrados'),
+      h('option', { value: 'rounded' }, 'Redondeados'),
+      h('option', { value: 'dots' }, 'Puntos')));
+  bind(modules, 'qrModules', (v) => set({ moduleShape: v as QrModuleShape }), 'change');
+  const corners = h('label', {}, 'Forma de las esquinas',
+    h('select', { name: 'qrCorners' },
+      h('option', { value: 'square' }, 'Cuadradas'),
+      h('option', { value: 'rounded' }, 'Redondeadas'),
+      h('option', { value: 'circular' }, 'Circulares')));
+  bind(corners, 'qrCorners', (v) => set({ cornerShape: v as QrCornerShape }), 'change');
   return [
     text,
     colour('Color del código', 'qrColor', (c) => set({ color: c })),
     colour('Fondo del código', 'qrBackground', (c) => set({ background: c }), { transparent: true }),
+    modules,
+    corners,
   ];
 }
 

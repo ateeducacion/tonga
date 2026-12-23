@@ -1,6 +1,7 @@
 // QR codes: a light square (the quiet zone included) under one path with the dark modules,
 // grouped so the code moves and scales as a single object. The encoded text travels in the
-// group's `qr` property, so the code can be regenerated with another link or colours.
+// group's `qr` property, and the module and corner shapes in `qrModules` and `qrCorners`, so the
+// code can be regenerated with another link, colours or shape.
 import { Group, Path, Rect } from 'fabric';
 import { encode } from 'uqr';
 import { UserError } from '../errors';
@@ -8,19 +9,89 @@ import { UserError } from '../errors';
 /** Light modules around the code, as the QR standard asks. */
 export const QR_QUIET_ZONE = 4;
 export const QR_MAX_LENGTH = 1000;
+/** Each of the three position (finder) patterns is a 7 × 7 block in a corner of the matrix. */
+const FINDER = 7;
+
+/** The shape of the small modules that carry the data. */
+export type QrModuleShape = 'square' | 'rounded' | 'dots';
+/** The shape of the three position patterns in the corners. */
+export type QrCornerShape = 'square' | 'rounded' | 'circular';
+export const QR_MODULE_SHAPES: readonly QrModuleShape[] = ['square', 'rounded', 'dots'];
+export const QR_CORNER_SHAPES: readonly QrCornerShape[] = ['square', 'rounded', 'circular'];
 
 export interface QrStyle {
   text: string;
   color: string;
   /** '' or 'transparent' leaves the light modules see-through. */
   background: string;
+  /** Defaults to 'square' (as before this option existed). */
+  moduleShape?: QrModuleShape;
+  /** Defaults to 'square'. */
+  cornerShape?: QrCornerShape;
 }
 
-/** SVG path data for the dark modules, one module per unit, each row's runs merged. */
-export function qrPathData(text: string): { d: string; size: number } {
+/** Short numbers in the path data: integers as they are, the rest to three decimals. */
+function n(v: number): string {
+  return Number.isInteger(v) ? String(v) : Number(v.toFixed(3)).toString();
+}
+
+/** A full module as a square. */
+function square(x: number, y: number): string {
+  return `M${n(x)} ${n(y)}h1v1h-1z`;
+}
+/** A rounded rectangle, clockwise, radius `r`. */
+function roundRect(x: number, y: number, w: number, h: number, r: number): string {
+  const a = `a${n(r)} ${n(r)} 0 0 1 `;
+  return (
+    `M${n(x + r)} ${n(y)}h${n(w - 2 * r)}${a}${n(r)} ${n(r)}` +
+    `v${n(h - 2 * r)}${a}${n(-r)} ${n(r)}h${n(-(w - 2 * r))}${a}${n(-r)} ${n(-r)}` +
+    `v${n(-(h - 2 * r))}${a}${n(r)} ${n(-r)}z`
+  );
+}
+/** A circle centred on (cx, cy). */
+function circle(cx: number, cy: number, r: number): string {
+  return `M${n(cx - r)} ${n(cy)}a${n(r)} ${n(r)} 0 1 0 ${n(2 * r)} 0a${n(r)} ${n(r)} 0 1 0 ${n(-2 * r)} 0z`;
+}
+
+/** A single data module at grid (x, y), already shifted into the quiet zone. */
+function moduleAt(x: number, y: number, shape: QrModuleShape): string {
+  if (shape === 'dots') return circle(x + 0.5, y + 0.5, 0.5);
+  if (shape === 'rounded') return roundRect(x, y, 1, 1, 0.3);
+  return square(x, y);
+}
+
+/**
+ * One position pattern: the 7 × 7 block with its top-left corner at (x, y). Three rings nested
+ * inside each other; with fill-rule evenodd the middle one is cut out, leaving the dark frame and
+ * the dark centre the standard asks for.
+ */
+function eye(x: number, y: number, shape: QrCornerShape): string {
+  if (shape === 'circular') {
+    const cx = x + 3.5;
+    const cy = y + 3.5;
+    return circle(cx, cy, 3.5) + circle(cx, cy, 2.5) + circle(cx, cy, 1.5);
+  }
+  if (shape === 'rounded') {
+    return roundRect(x, y, 7, 7, 2) + roundRect(x + 1, y + 1, 5, 5, 1.5) + roundRect(x + 2, y + 2, 3, 3, 1);
+  }
+  return `M${n(x)} ${n(y)}h7v7h-7z` + `M${n(x + 1)} ${n(y + 1)}h5v5h-5z` + `M${n(x + 2)} ${n(y + 2)}h3v3h-3z`;
+}
+
+/** Is (x, y) inside one of the three finder patterns? */
+function inFinder(x: number, y: number, size: number): boolean {
+  return (x < FINDER && y < FINDER) || (x >= size - FINDER && y < FINDER) || (x < FINDER && y >= size - FINDER);
+}
+
+/** The encoded matrix, or a UserError the person can read. */
+function matrix(text: string): { data: readonly (readonly boolean[])[]; size: number } {
   if (!text.trim()) throw new UserError('Escribe el enlace o el texto del código QR.');
   if (text.length > QR_MAX_LENGTH) throw new UserError(`El texto del código QR no puede pasar de ${QR_MAX_LENGTH} caracteres.`);
-  const { data, size } = encode(text, { ecc: 'M', border: 0 });
+  return encode(text, { ecc: 'M', border: 0 });
+}
+
+/** SVG path data for square modules, one module per unit, each row's runs merged. */
+export function qrPathData(text: string): { d: string; size: number } {
+  const { data, size } = matrix(text);
   const runs: string[] = [];
   data.forEach((row, y) => {
     for (let x = 0; x < size; x++) {
@@ -33,23 +104,64 @@ export function qrPathData(text: string): { d: string; size: number } {
   return { d: runs.join(''), size: size + 2 * QR_QUIET_ZONE };
 }
 
+/**
+ * SVG path data for a shaped code: the data modules in `moduleShape`, the three position patterns
+ * drawn whole in `cornerShape`. The path must be filled with fill-rule evenodd. Square data modules
+ * are still merged into runs; the position patterns are always skipped there and drawn as eyes, so
+ * the error correction never has to recover a deformed corner.
+ */
+export function qrStyledPathData(text: string, moduleShape: QrModuleShape, cornerShape: QrCornerShape): { d: string; size: number } {
+  const { data, size } = matrix(text);
+  const Q = QR_QUIET_ZONE;
+  const parts: string[] = [];
+  data.forEach((row, y) => {
+    for (let x = 0; x < size; x++) {
+      if (!row[x] || inFinder(x, y, size)) continue;
+      if (moduleShape === 'square') {
+        const start = x;
+        while (row[x + 1] && !inFinder(x + 1, y, size)) x++;
+        parts.push(`M${start + Q} ${y + Q}h${x - start + 1}v1h${start - x - 1}z`);
+      } else {
+        parts.push(moduleAt(x + Q, y + Q, moduleShape));
+      }
+    }
+  });
+  const corners: readonly [number, number][] = [
+    [0, 0],
+    [size - FINDER, 0],
+    [0, size - FINDER],
+  ];
+  for (const [ox, oy] of corners) {
+    parts.push(eye(ox + Q, oy + Q, cornerShape));
+  }
+  return { d: parts.join(''), size: size + 2 * Q };
+}
+
 /** A QR code `side` px wide, centred on the origin. */
-export function makeQr({ text, color, background }: QrStyle, side: number): Group {
-  const { d, size } = qrPathData(text);
+export function makeQr({ text, color, background, moduleShape = 'square', cornerShape = 'square' }: QrStyle, side: number): Group {
+  const styled = moduleShape !== 'square' || cornerShape !== 'square';
+  const { d, size } = styled ? qrStyledPathData(text, moduleShape, cornerShape) : qrPathData(text);
   const scale = side / size;
   // A path sits on the centre of its own bounding box (pathOffset), not on the module grid's.
-  const modules = new Path(d, { fill: color, stroke: null, strokeWidth: 0 });
+  const modules = new Path(d, { fill: color, stroke: null, strokeWidth: 0, fillRule: styled ? 'evenodd' : 'nonzero' });
   const offset = modules.pathOffset;
   modules.set({ left: (offset.x - size / 2) * scale, top: (offset.y - size / 2) * scale, scaleX: scale, scaleY: scale });
   const light = new Rect({ width: size * scale, height: size * scale, fill: background || 'transparent', strokeWidth: 0 });
   const group = new Group([light, modules]);
-  group.set({ qr: text });
+  group.set({ qr: text, qrModules: moduleShape, qrCorners: cornerShape });
   return group;
 }
 
-/** The text and colours of a QR group, or null for any other object. */
+/** The text, colours and shapes of a QR group, or null for any other object. */
 export function readQr(o: unknown): QrStyle | null {
   if (!(o instanceof Group) || typeof o.qr !== 'string') return null;
   const [light, modules] = o.getObjects() as [Rect, Path];
-  return { text: o.qr, color: String(modules.fill), background: String(light.fill) };
+  const g = o as Group & { qrModules?: QrModuleShape; qrCorners?: QrCornerShape };
+  return {
+    text: o.qr,
+    color: String(modules.fill),
+    background: String(light.fill),
+    moduleShape: g.qrModules ?? 'square',
+    cornerShape: g.qrCorners ?? 'square',
+  };
 }

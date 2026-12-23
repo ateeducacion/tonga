@@ -28,7 +28,7 @@ describe('makeQr / readQr', () => {
     const qr = makeQr({ text: 'https://example.org', color: '#2563eb', background: '#ffffff' }, 200);
     expect(qr.width).toBeCloseTo(200);
     expect(qr.height).toBeCloseTo(200);
-    expect(readQr(qr)).toEqual({ text: 'https://example.org', color: '#2563eb', background: '#ffffff' });
+    expect(readQr(qr)).toEqual({ text: 'https://example.org', color: '#2563eb', background: '#ffffff', moduleShape: 'square', cornerShape: 'square' });
   });
 
   it('leaves the background see-through when asked', () => {
@@ -66,7 +66,7 @@ describe('Editor QR codes', () => {
     editor.setQr({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#e11d48', background: 'transparent' });
     const info = editor.inspect();
     expect(info).toMatchObject({ ids: [id], name: 'Código QR 1', x: 120, y: 140, angle: 30, width: 300, height: 300 });
-    expect(info?.qr).toEqual({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#e11d48', background: 'transparent' });
+    expect(info?.qr).toEqual({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#e11d48', background: 'transparent', moduleShape: 'square', cornerShape: 'square' });
     expect(editor.layers()[0]?.id).toBe(id); // still on top
     editor.setQr({ color: '#16a34a' });
     expect(editor.inspect()?.qr).toMatchObject({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#16a34a' });
@@ -91,5 +91,17 @@ describe('Editor QR codes', () => {
     await editor.open(project);
     editor.select([project.layers[0]?.id ?? '']);
     expect(editor.inspect()?.qr?.text).toBe('https://example.org');
+  });
+
+  it('changes the module and corner shapes and keeps them through save and open', async () => {
+    editor.addQr('https://example.org');
+    editor.select([editor.layers()[0]?.id ?? '']);
+    editor.setQr({ moduleShape: 'dots', cornerShape: 'circular' });
+    expect(editor.inspect()?.qr).toMatchObject({ moduleShape: 'dots', cornerShape: 'circular' });
+    const project = parseProject(serializeProject(editor.toProject()));
+    expect(project.layers[0]).toMatchObject({ object: { qrModules: 'dots', qrCorners: 'circular' } });
+    await editor.open(project);
+    editor.select([project.layers[0]?.id ?? '']);
+    expect(editor.inspect()?.qr).toMatchObject({ moduleShape: 'dots', cornerShape: 'circular' });
   });
 });

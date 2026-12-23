@@ -592,7 +592,7 @@ test('classroom fonts load from the app itself and travel inside an exported SVG
   expect(svg).toMatch(/@font-face \{ font-family: 'Andika'; font-weight: 400; src: url\('data:font\/woff2;base64,/);
 });
 
-test('generates a QR code from a link, then changes its link and colours from the inspector', async ({ page }) => {
+test('generates a QR code from a link, then changes its link, colours and shapes from the inspector', async ({ page }) => {
   await newDrawing(page);
   await page.getByRole('button', { name: 'Añadir código QR' }).click();
   const dialog = page.getByRole('dialog', { name: 'Generar código QR' });
@@ -613,5 +613,10 @@ test('generates a QR code from a link, then changes its link and colours from th
   await expect(link).toHaveValue('https://www.gobiernodecanarias.org/educacion/');
   await expect(inspector(page).getByRole('group', { name: 'Color del código' }).getByRole('button', { name: 'Azul' })).toHaveAttribute('aria-pressed', 'true');
   await expect(inspector(page).getByRole('group', { name: 'Fondo del código' }).getByRole('button', { name: 'Transparente' })).toHaveAttribute('aria-pressed', 'true');
+
+  await inspector(page).getByLabel('Forma de los módulos').selectOption('dots');
+  await inspector(page).getByLabel('Forma de las esquinas').selectOption('circular');
+  await expect(inspector(page).getByLabel('Forma de los módulos')).toHaveValue('dots');
+  await expect(inspector(page).getByLabel('Forma de las esquinas')).toHaveValue('circular');
   await expect(page.locator('#layers-count')).toHaveText('1');
 });

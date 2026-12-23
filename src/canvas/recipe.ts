@@ -12,7 +12,7 @@ import {
 } from '../project/schema';
 import { readProject, type SourceResolver } from './document';
 import { makeConnector } from './links';
-import { makeQr } from './qr';
+import { makeQr, QR_CORNER_SHAPES, QR_MODULE_SHAPES, type QrCornerShape, type QrModuleShape } from './qr';
 import { SHAPES, type ShapeDef, type ShapeKind } from './shapes';
 import {
   DEFAULT_STROKE, dashFor, defaultShapeDimensions, makeGradient, makeShape, makeText,
@@ -101,6 +101,8 @@ export interface RecipeQrItem extends RecipeBaseItem {
   size?: number;
   color?: string;
   background?: string;
+  modules?: QrModuleShape;
+  corners?: QrCornerShape;
 }
 
 export interface RecipeDiagramItem {
@@ -179,7 +181,7 @@ const ITEM_KEYS: Record<RecipeItem['kind'], ReadonlySet<string>> = {
   text: new Set([...BASE_KEYS, 'text', 'x', 'y', 'width', 'fontSize', 'fontFamily', 'fill', 'bold', 'italic', 'underline', 'textAlign']),
   shape: new Set([...BASE_KEYS, 'shape', 'x', 'y', 'width', 'height', 'fill', 'stroke', 'strokeWidth', 'lineStyle', 'text', 'textColor', 'fontFamily', 'fontSize']),
   image: new Set([...BASE_KEYS, 'src', 'x', 'y', 'width', 'height']),
-  qr: new Set([...BASE_KEYS, 'text', 'x', 'y', 'size', 'color', 'background']),
+  qr: new Set([...BASE_KEYS, 'text', 'x', 'y', 'size', 'color', 'background', 'modules', 'corners']),
   diagram: new Set(['kind', 'diagram', 'x', 'y', 'width', 'height', 'visible', 'locked', 'opacity']),
   connector: new Set(['id', 'kind', 'name', 'visible', 'locked', 'opacity', 'from', 'to', 'arrow', 'stroke', 'strokeWidth', 'lineStyle']),
   svg: new Set([...BASE_KEYS, 'svg', 'x', 'y', 'width', 'height']),
@@ -223,6 +225,23 @@ function parseLineStyle(v: unknown): LineStyle {
     throw new RecipeError('El estilo de línea debe ser solid, dashed o dotted.');
   }
   return v as LineStyle;
+}
+
+const MODULE_SHAPES = new Set<QrModuleShape>(QR_MODULE_SHAPES);
+const CORNER_SHAPES = new Set<QrCornerShape>(QR_CORNER_SHAPES);
+function parseModuleShape(v: unknown): QrModuleShape {
+  if (v === undefined) return 'square';
+  if (typeof v !== 'string' || !MODULE_SHAPES.has(v as QrModuleShape)) {
+    throw new RecipeError('La forma de los módulos debe ser square, rounded o dots.');
+  }
+  return v as QrModuleShape;
+}
+function parseCornerShape(v: unknown): QrCornerShape {
+  if (v === undefined) return 'square';
+  if (typeof v !== 'string' || !CORNER_SHAPES.has(v as QrCornerShape)) {
+    throw new RecipeError('La forma de las esquinas debe ser square, rounded o circular.');
+  }
+  return v as QrCornerShape;
 }
 
 function parseTextAlign(v: unknown): 'left' | 'center' | 'right' {
@@ -478,7 +497,7 @@ export async function buildRecipe(
         const bg = item.background === '' || item.background === 'transparent'
           ? 'transparent'
           : parseColor(item.background, '#ffffff', 'fondo QR');
-        const qr = makeQr({ text: item.text.trim(), color, background: bg }, size);
+        const qr = makeQr({ text: item.text.trim(), color, background: bg, moduleShape: parseModuleShape(item.modules), cornerShape: parseCornerShape(item.corners) }, size);
         qr.set({ left: x, top: y });
         canvas.add(register(qr, id, item, 'Código QR'));
       } else if (kind === 'diagram') {
