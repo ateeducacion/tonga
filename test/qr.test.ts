@@ -35,7 +35,7 @@ describe('makeQr / readQr', () => {
     expect(readQr(makeQr({ text: 'a', color: '#000000', background: '' }, 100))?.background).toBe('transparent');
   });
 
-  it('embeds a centre image, remembers its source and holds it to 12 % of the area', () => {
+  it('embeds a centre image, remembers its source and holds it to 10 % of the area', () => {
     const el = document.createElement('canvas');
     el.width = 64;
     el.height = 64;
@@ -47,7 +47,7 @@ describe('makeQr / readQr', () => {
     expect(objects[3]).toBe(photo);
     expect(readQr(qr)?.image).toBe(src);
     const backing = objects[2];
-    expect((backing?.width ?? 0) * (backing?.height ?? 0)).toBeLessThanOrEqual(200 * 200 * 0.12 + 1);
+    expect((backing?.width ?? 0) * (backing?.height ?? 0)).toBeLessThanOrEqual(200 * 200 * 0.1 + 1);
     expect((qr.toObject() as { qrImage?: string }).qrImage).toBe(src);
   });
 
@@ -155,5 +155,27 @@ describe('Editor QR codes', () => {
     await editor.open(project);
     editor.select([project.layers[0]?.id ?? '']);
     expect(editor.inspect()?.qr?.image).toBe(url);
+  });
+
+  it('serialises overlapping image changes into one QR with the last change', async () => {
+    editor.addQr('https://example.org');
+    editor.select([editor.layers()[0]?.id ?? '']);
+    const first = dataUrl();
+    const other = document.createElement('canvas');
+    other.width = 24;
+    other.height = 24;
+    const last = other.toDataURL('image/png'); // a different data URL from dataUrl()
+    await Promise.all([editor.setQr({ image: first }), editor.setQr({ image: last })]);
+    expect(editor.layers()).toHaveLength(1); // one layer, never two
+    expect(editor.inspect()?.qr?.image).toBe(last); // and it keeps the last change
+  });
+
+  it('does not reinsert a QR deleted while its image is loading', async () => {
+    editor.addQr('https://example.org');
+    editor.select([editor.layers()[0]?.id ?? '']);
+    const pending = editor.setQr({ image: dataUrl() });
+    editor.removeSelected(); // delete the code before its image finishes loading
+    await pending;
+    expect(editor.layers()).toHaveLength(0); // it stays deleted
   });
 });

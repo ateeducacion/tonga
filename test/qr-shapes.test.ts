@@ -9,6 +9,8 @@ import {
   QR_CORNER_SHAPES,
   QR_MODULE_SHAPES,
   QR_QUIET_ZONE,
+  QR_MAX_IMAGE_AREA,
+  FINDER,
   qrPathData,
   qrStyledPathData,
   readQr,
@@ -83,8 +85,12 @@ describe('makeQr shapes', () => {
   });
 });
 
-/** Like decodePng, but paints a solid block over the centre 12 %-area square, as a centre image would. */
-function decodeCovered(d: string, size: number, rule: 'nonzero' | 'evenodd'): string | null {
+/**
+ * Like decodePng, but paints a solid block over the centre, as a centre image would. The block's side
+ * is centrePieces' own (the smaller of the QR_MAX_IMAGE_AREA square and the space clear of the finders),
+ * and `cover` is its colour: a light block on a light code is the hardest case for the decoder.
+ */
+function decodeCovered(d: string, size: number, rule: 'nonzero' | 'evenodd', cover: string): string | null {
   const px = size * SCALE;
   const canvas = createCanvas(px, px);
   const ctx = canvas.getContext('2d');
@@ -94,22 +100,30 @@ function decodeCovered(d: string, size: number, rule: 'nonzero' | 'evenodd'): st
   ctx.scale(SCALE, SCALE);
   ctx.fillStyle = '#000000';
   ctx.fill(new Path2D(d), rule);
-  const cover = Math.sqrt(0.12) * size; // the 12 %-area square, centred
-  ctx.fillRect((size - cover) / 2, (size - cover) / 2, cover, cover);
+  const side = Math.min(Math.sqrt(QR_MAX_IMAGE_AREA) * size, size - 2 * (QR_QUIET_ZONE + FINDER));
+  ctx.fillStyle = cover;
+  ctx.fillRect((size - side) / 2, (size - side) / 2, side, side);
   ctx.restore();
   const { data } = ctx.getImageData(0, 0, px, px);
   return jsQR(data, px, px)?.data ?? null;
 }
 
 describe('a centre image (#121)', () => {
-  it('still scans at level H with the centre 12 % covered', () => {
-    const { d, size } = qrPathData(TEXT, 'H');
-    expect(decodeCovered(d, size, 'nonzero')).toBe(TEXT);
-  });
+  // Short links make the smallest codes (fewest modules), the hardest case for a centre block; a light
+  // block on a light code is harder than a dark one. Both must still decode at level H.
+  const LINKS = { corto: 'https://example.org', largo: `${TEXT}recurso/${'x'.repeat(60)}` };
+  for (const [name, link] of Object.entries(LINKS)) {
+    for (const cover of ['#ffffff', '#000000']) {
+      it(`still scans with a ${cover === '#ffffff' ? 'light' : 'dark'} centre block (${name} link)`, () => {
+        const { d, size } = qrPathData(link, 'H');
+        expect(decodeCovered(d, size, 'nonzero', cover)).toBe(link);
+      });
+    }
+  }
 
-  it('also scans with shaped modules and the centre covered', () => {
+  it('also scans with shaped modules and a light centre block', () => {
     const { d, size } = qrStyledPathData(TEXT, 'dots', 'circular', 'H');
-    expect(decodeCovered(d, size, 'evenodd')).toBe(TEXT);
+    expect(decodeCovered(d, size, 'evenodd', '#ffffff')).toBe(TEXT);
   });
 });
 
