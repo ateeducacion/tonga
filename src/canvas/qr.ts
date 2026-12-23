@@ -20,15 +20,19 @@ export type QrCornerShape = 'square' | 'rounded' | 'circular';
 export const QR_MODULE_SHAPES: readonly QrModuleShape[] = ['square', 'rounded', 'dots'];
 export const QR_CORNER_SHAPES: readonly QrCornerShape[] = ['square', 'rounded', 'circular'];
 
-/** A tactile locator mark around the code, to find it by touch (ONCE Comisión Braille). 'angle' is pending. */
-export type QrMark = 'none' | 'frame-solid' | 'frame-dotted';
-export const QR_MARKS: readonly QrMark[] = ['none', 'frame-solid', 'frame-dotted'];
+/**
+ * A tactile locator mark that lets a blind person find the code by touch (ONCE Comisión Braille):
+ * a continuous or dotted frame all around it, or a right angle at one corner.
+ */
+export type QrMark = 'none' | 'frame-solid' | 'frame-dotted' | 'angle';
+export const QR_MARKS: readonly QrMark[] = ['none', 'frame-solid', 'frame-dotted', 'angle'];
 /**
  * Measurements of the tactile mark in millimetres, from the Comisión Braille Española technical document
  * V 3 «Marcas táctiles para la correcta localización de los códigos QR». They are physical sizes: the
  * drawing is printed fit to A4, so the mark keeps them on paper whatever size the code has on screen.
+ * `angleArm` is the length of each of the angle's two arms (the document asks for 6 mm, 5 mm at least).
  */
-export const QR_MARK_MM = { gap: 2, thickness: 1.5, dotDiameter: 1.5, dotMaxGap: 2.75 } as const;
+export const QR_MARK_MM = { gap: 2, thickness: 1.5, dotDiameter: 1.5, dotMaxGap: 2.75, angleArm: 6 } as const;
 
 export interface QrStyle {
   text: string;
@@ -205,6 +209,19 @@ function markPieces(mark: QrMark, side: number, color: string, pxPerMm: number):
     for (let i = 0; i < perSide; i++) { dot(-r + i * step, -r); dot(-r + i * step, r); } // top and bottom edges
     for (let i = 1; i < perSide - 1; i++) { dot(-r, -r + i * step); dot(r, -r + i * step); } // sides, corners already placed
     return dots;
+  }
+  if (mark === 'angle') {
+    const t = QR_MARK_MM.thickness * pxPerMm;
+    const L = QR_MARK_MM.angleArm * pxPerMm;
+    // A right angle hugging the bottom-left corner: the inner faces of the two arms are a `gap` beyond
+    // the code (±side/2), and the arms overlap in the t × t corner square. Each arm is `L` long.
+    const off = side / 2 + gap; // origin → inner face of an arm
+    const bar = (w: number, h: number, left: number, top: number) =>
+      new Rect({ width: w, height: h, left, top, originX: 'center', originY: 'center', fill: color, strokeWidth: 0 });
+    return [
+      bar(L, t, -(off + t) + L / 2, off + t / 2), // horizontal arm, along the bottom edge
+      bar(t, L, -off - t / 2, off + t - L / 2), // vertical arm, along the left edge
+    ];
   }
   return [];
 }

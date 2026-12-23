@@ -193,6 +193,9 @@ describe('Editor QR codes', () => {
     await editor.open(project);
     editor.select([project.layers[0]?.id ?? '']);
     expect(editor.inspect()?.qr?.mark).toBe('frame-solid');
+    await editor.setQr({ mark: 'angle' });
+    expect(editor.inspect()?.qr?.mark).toBe('angle');
+    expect(editor.inspect()?.width ?? 0).toBeGreaterThan(plainWidth); // the angle grows the group too
     await editor.setQr({ mark: 'none' });
     expect(editor.inspect()?.qr?.mark).toBe('none');
     expect(editor.inspect()?.width ?? 0).toBeCloseTo(plainWidth, 0); // back to the bare code
