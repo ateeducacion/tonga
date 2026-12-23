@@ -156,4 +156,26 @@ describe('Editor QR codes', () => {
     editor.select([project.layers[0]?.id ?? '']);
     expect(editor.inspect()?.qr?.image).toBe(url);
   });
+
+  it('serialises overlapping image changes into one QR with the last change', async () => {
+    editor.addQr('https://example.org');
+    editor.select([editor.layers()[0]?.id ?? '']);
+    const first = dataUrl();
+    const other = document.createElement('canvas');
+    other.width = 24;
+    other.height = 24;
+    const last = other.toDataURL('image/png'); // a different data URL from dataUrl()
+    await Promise.all([editor.setQr({ image: first }), editor.setQr({ image: last })]);
+    expect(editor.layers()).toHaveLength(1); // one layer, never two
+    expect(editor.inspect()?.qr?.image).toBe(last); // and it keeps the last change
+  });
+
+  it('does not reinsert a QR deleted while its image is loading', async () => {
+    editor.addQr('https://example.org');
+    editor.select([editor.layers()[0]?.id ?? '']);
+    const pending = editor.setQr({ image: dataUrl() });
+    editor.removeSelected(); // delete the code before its image finishes loading
+    await pending;
+    expect(editor.layers()).toHaveLength(0); // it stays deleted
+  });
 });
