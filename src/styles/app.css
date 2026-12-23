@@ -75,6 +75,11 @@ h3 {
   font-size: var(--font-size-sm);
 }
 
+.notice {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
 .spacer {
   flex: 1;
 }

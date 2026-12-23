@@ -6,6 +6,7 @@ Todos los cambios relevantes se documentan aquí, con el formato de [Keep a Chan
 
 ### Añadido
 
+- **Aviso de tamaño del código QR al exportar a PDF**: antes de descargar, el diálogo de exportación avisa si algún código QR se imprimirá en A4 por debajo de 2 cm, tamaño en el que cuesta escanearlo (#122).
 - **Texto alternativo del código QR al exportar**: al exportar a SVG y a eXeLearning (`.elpx`), cada código QR lleva un nombre y una descripción accesibles (`role="img"` con `<title>` y `<desc>`), para que los lectores de pantalla digan qué es y a dónde lleva (#122).
 - **Texto bajo el código QR**: se puede mostrar debajo del código (fuera de la zona de silencio) el enlace o una breve descripción, como alternativa para quien no pueda escanearlo. Se guarda con el código y se exporta con él (#122).
 - **Aviso de contraste del código QR**: el inspector avisa cuando el código y el fondo contrastan menos de 3:1 ([WCAG 2.1, 1.4.11](https://www.w3.org/WAI/WCAG21/Understanding/non-text-contrast.html)) o están invertidos (claro sobre oscuro), que algunos lectores de QR no leen; solo avisa, no impide el cambio (#122).
