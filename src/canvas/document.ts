@@ -33,7 +33,7 @@ declare module 'fabric' {
 }
 
 // Serialized with every object (Fabric's documented custom-property hook).
-FabricObject.customProperties = ['id', 'name', 'assetSrc', 'connectFrom', 'connectTo', 'connectArrow', 'attachedTo', 'qr', 'qrModules', 'qrCorners', 'qrImage'];
+FabricObject.customProperties = ['id', 'name', 'assetSrc', 'connectFrom', 'connectTo', 'connectArrow', 'attachedTo', 'qr', 'qrModules', 'qrCorners', 'qrImage', 'qrCaption'];
 // Fabric 7 default, stated explicitly: every position in Tonga is the object's centre.
 FabricObject.ownDefaults.originX = 'center';
 FabricObject.ownDefaults.originY = 'center';

@@ -88,7 +88,7 @@ function syncValues(form: HTMLFormElement, info: SelectionInfo | null, editor: E
         name: info.name, x: String(info.x), y: String(info.y), width: String(info.width), height: String(info.height),
         angle: String(info.angle), opacity: String(Math.round(info.opacity * 100)),
         strokeWidth: String(info.strokeWidth ?? 0),
-        qrtext: info.qr?.text ?? '',
+        qrtext: info.qr?.text ?? '', qrcaption: info.qr?.caption ?? '',
         qrModules: info.qr?.moduleShape ?? 'square', qrCorners: info.qr?.cornerShape ?? 'square',
         text: info.text?.text ?? '', fontFamily: info.text?.fontFamily ?? '', fontSize: String(info.text?.fontSize ?? ''), textAlign: info.text?.textAlign ?? '',
       }
@@ -441,6 +441,9 @@ function qrFields(editor: Editor, info: SelectionInfo, actions: InspectorActions
   const hasImage = Boolean(info.qr?.image);
   const text = h('label', {}, 'Enlace o texto', h('input', { type: 'text', name: 'qrtext', inputmode: 'url', maxlength: 1000 }));
   bind(text, 'qrtext', (v) => set({ text: v }), 'change');
+  const caption = h('label', {}, 'Texto bajo el código',
+    h('input', { type: 'text', name: 'qrcaption', maxlength: 200, placeholder: 'El enlace o una descripción' }));
+  bind(caption, 'qrcaption', (v) => set({ caption: v }), 'change');
   // A centre image is imposed only on a square code, so the shapes are locked while there is one.
   const modSel = h('select', { name: 'qrModules', ...(hasImage ? { disabled: 'disabled' } : {}) },
     h('option', { value: 'square' }, 'Cuadrados'),
@@ -481,6 +484,7 @@ function qrFields(editor: Editor, info: SelectionInfo, actions: InspectorActions
       : 'Elige un logo de la biblioteca o sube el tuyo. El código pasará a módulos cuadrados para que se siga leyendo.'));
   return [
     text,
+    caption,
     colour('Color del código', 'qrColor', (c) => set({ color: c })),
     colour('Fondo del código', 'qrBackground', (c) => set({ background: c }), { transparent: true }),
     h('p', { class: 'muted qr-warn', 'data-qr-warn': '', role: 'status', hidden: 'hidden' }),
