@@ -3,7 +3,7 @@
 // group's `qr` property, the module and corner shapes in `qrModules` and `qrCorners`, and a centre
 // image's source in `qrImage` and a caption's text in `qrCaption`, so the code can be regenerated
 // with another link, colours or shape.
-import { FabricImage, Group, Path, Rect, Textbox, type FabricObject } from 'fabric';
+import { Circle, FabricImage, Group, Path, Rect, Textbox, type FabricObject } from 'fabric';
 import { encode } from 'uqr';
 import { UserError } from '../errors';
 
@@ -20,6 +20,16 @@ export type QrCornerShape = 'square' | 'rounded' | 'circular';
 export const QR_MODULE_SHAPES: readonly QrModuleShape[] = ['square', 'rounded', 'dots'];
 export const QR_CORNER_SHAPES: readonly QrCornerShape[] = ['square', 'rounded', 'circular'];
 
+/** A tactile locator mark around the code, to find it by touch (ONCE Comisión Braille). 'angle' is pending. */
+export type QrMark = 'none' | 'frame-solid' | 'frame-dotted';
+export const QR_MARKS: readonly QrMark[] = ['none', 'frame-solid', 'frame-dotted'];
+/**
+ * Measurements of the tactile mark in millimetres, from the Comisión Braille Española technical document
+ * V 3 «Marcas táctiles para la correcta localización de los códigos QR». They are physical sizes: the
+ * drawing is printed fit to A4, so the mark keeps them on paper whatever size the code has on screen.
+ */
+export const QR_MARK_MM = { gap: 2, thickness: 1.5, dotDiameter: 1.5, dotMaxGap: 2.75 } as const;
+
 export interface QrStyle {
   text: string;
   color: string;
@@ -33,6 +43,8 @@ export interface QrStyle {
   image?: string | null;
   /** A legible caption shown under the code (the link or a short description); absent or '' for none. */
   caption?: string;
+  /** A tactile locator mark around the code; 'none' or absent for none. */
+  mark?: QrMark;
 }
 
 /** Error correction: M by default; H (recovers ~30 %) when a centre image hides part of the code. */
@@ -163,11 +175,49 @@ function centrePieces(image: FabricImage, size: number, scale: number, backgroun
   return [backing, image];
 }
 
-/** A QR code `side` px wide, centred on the origin. Pass `centreImage` whenever `style.image` is set. */
+/**
+ * The tactile locator mark around a code `side` px wide, centred on the origin. `pxPerMm` turns the
+ * document's millimetres into pixels, so on the printed A4 the mark has its real size. It sits outside
+ * the code and its quiet zone (a `gap` beyond ±side/2), so it never touches the code or its decoding.
+ */
+function markPieces(mark: QrMark, side: number, color: string, pxPerMm: number): FabricObject[] {
+  const gap = QR_MARK_MM.gap * pxPerMm;
+  if (mark === 'frame-solid') {
+    const thickness = QR_MARK_MM.thickness * pxPerMm;
+    // The stroke straddles the rect's edges; this box puts its inner edge a `gap` beyond the code
+    // (±side/2) and its outer edge a `thickness` further out.
+    const box = side + 2 * gap + thickness;
+    return [new Rect({
+      width: box, height: box, left: 0, top: 0, originX: 'center', originY: 'center',
+      fill: 'transparent', stroke: color, strokeWidth: thickness,
+    })];
+  }
+  if (mark === 'frame-dotted') {
+    const d = QR_MARK_MM.dotDiameter * pxPerMm;
+    const r = side / 2 + gap + d / 2; // dot centres: their inner edge is a gap beyond the code
+    const span = 2 * r;
+    const maxPitch = d + QR_MARK_MM.dotMaxGap * pxPerMm; // ≤ 2.75 mm edge-to-edge between dots
+    const perSide = Math.max(2, Math.ceil(span / maxPitch) + 1);
+    const step = span / (perSide - 1);
+    const dots: FabricObject[] = [];
+    const dot = (x: number, y: number) =>
+      dots.push(new Circle({ radius: d / 2, left: x, top: y, originX: 'center', originY: 'center', fill: color, strokeWidth: 0 }));
+    for (let i = 0; i < perSide; i++) { dot(-r + i * step, -r); dot(-r + i * step, r); } // top and bottom edges
+    for (let i = 1; i < perSide - 1; i++) { dot(-r, -r + i * step); dot(r, -r + i * step); } // sides, corners already placed
+    return dots;
+  }
+  return [];
+}
+
+/**
+ * A QR code `side` px wide, centred on the origin. Pass `centreImage` whenever `style.image` is set, and
+ * `pxPerMm` (the document's pixels per millimetre) whenever the code may carry a tactile mark.
+ */
 export function makeQr(
-  { text, color, background, moduleShape = 'square', cornerShape = 'square', image = null, caption = '' }: QrStyle,
+  { text, color, background, moduleShape = 'square', cornerShape = 'square', image = null, caption = '', mark = 'none' }: QrStyle,
   side: number,
   centreImage?: FabricImage | null,
+  pxPerMm?: number,
 ): Group {
   const ecc: QrEcc = image ? 'H' : 'M';
   const styled = moduleShape !== 'square' || cornerShape !== 'square';
@@ -188,8 +238,12 @@ export function makeQr(
     label.set({ left: 0, top: side / 2 + pad + label.height / 2 });
     objects.push(label);
   }
+  if (mark !== 'none' && pxPerMm) objects.push(...markPieces(mark, side, color, pxPerMm));
   const group = new Group(objects);
-  group.set({ qr: text, qrModules: moduleShape, qrCorners: cornerShape, qrImage: image ?? undefined, qrCaption: caption || undefined });
+  group.set({
+    qr: text, qrModules: moduleShape, qrCorners: cornerShape,
+    qrImage: image ?? undefined, qrCaption: caption || undefined, qrMark: mark !== 'none' ? mark : undefined,
+  });
   return group;
 }
 
@@ -197,7 +251,7 @@ export function makeQr(
 export function readQr(o: unknown): QrStyle | null {
   if (!(o instanceof Group) || typeof o.qr !== 'string') return null;
   const [light, modules] = o.getObjects() as [Rect, Path];
-  const g = o as Group & { qrModules?: QrModuleShape; qrCorners?: QrCornerShape; qrImage?: string; qrCaption?: string };
+  const g = o as Group & { qrModules?: QrModuleShape; qrCorners?: QrCornerShape; qrImage?: string; qrCaption?: string; qrMark?: QrMark };
   return {
     text: o.qr,
     color: String(modules.fill),
@@ -206,6 +260,7 @@ export function readQr(o: unknown): QrStyle | null {
     cornerShape: g.qrCorners ?? 'square',
     image: g.qrImage ?? null,
     caption: g.qrCaption,
+    mark: g.qrMark ?? 'none',
   };
 }
 

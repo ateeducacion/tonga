@@ -11,6 +11,7 @@ import {
   applyBackground, layerType, prepareBackground, prepareLayers, prepareProject, putBackground, putProject, readProject, setLocked, type SourceResolver,
 } from './document';
 import './controls';
+import { a4Layout } from '../export/pdf';
 import { loadFonts } from './fonts';
 import { makeQr, readQr, type QrStyle } from './qr';
 import type { ShapeKind } from './shapes';
@@ -698,9 +699,20 @@ export class Editor {
     return shadow === undefined ? rest : { ...rest, shadow: shadow ? new Shadow(shadow as ShadowStyle) : null };
   }
 
+  /**
+   * Pixels per millimetre on the printed A4 page. The drawing is printed fit to A4 with a uniform
+   * scale, so one canvas pixel is the same physical size in both axes, independent of any object's
+   * size; this lets a tactile mark keep its real millimetres on paper whatever size the code has.
+   */
+  private pxPerMm(): number {
+    const { box } = a4Layout(this.width, this.height);
+    const ptPerPx = box[2] / this.width; // the uniform fit scale, in points per canvas pixel
+    return 72 / 25.4 / ptPerPx; // (points per mm) / (points per px) = px per mm
+  }
+
   /** A QR code for a link (or any text), dark on white, at the centre of the canvas. */
   addQr(text: string): void {
-    this.place(makeQr({ text: text.trim(), color: DEFAULT_STROKE, background: '#ffffff' }, this.unit()), 'group', undefined, 'Código QR');
+    this.place(makeQr({ text: text.trim(), color: DEFAULT_STROKE, background: '#ffffff' }, this.unit(), undefined, this.pxPerMm()), 'group', undefined, 'Código QR');
   }
 
   /** Regenerates the selected QR code with another text or colours, keeping its place and size. */
@@ -716,7 +728,7 @@ export class Editor {
       centre = await FabricImage.fromURL(await this.resolve(style.image));
       centre.set({ assetSrc: style.image });
     }
-    const qr = makeQr(style, old.width, centre);
+    const qr = makeQr(style, old.width, centre, this.pxPerMm());
     const { id, name, left, top, angle, scaleX, scaleY, flipX, flipY, opacity, shadow } = old;
     qr.set({ id, name, left, top, angle, scaleX, scaleY, flipX, flipY, opacity, shadow });
     qr.setCoords();

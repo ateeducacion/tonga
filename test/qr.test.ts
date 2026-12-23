@@ -28,7 +28,7 @@ describe('makeQr / readQr', () => {
     const qr = makeQr({ text: 'https://example.org', color: '#2563eb', background: '#ffffff' }, 200);
     expect(qr.width).toBeCloseTo(200);
     expect(qr.height).toBeCloseTo(200);
-    expect(readQr(qr)).toEqual({ text: 'https://example.org', color: '#2563eb', background: '#ffffff', moduleShape: 'square', cornerShape: 'square', image: null });
+    expect(readQr(qr)).toEqual({ text: 'https://example.org', color: '#2563eb', background: '#ffffff', moduleShape: 'square', cornerShape: 'square', image: null, mark: 'none' });
   });
 
   it('leaves the background see-through when asked', () => {
@@ -95,7 +95,7 @@ describe('Editor QR codes', () => {
     await editor.setQr({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#e11d48', background: 'transparent' });
     const info = editor.inspect();
     expect(info).toMatchObject({ ids: [id], name: 'Código QR 1', x: 120, y: 140, angle: 30, width: 300, height: 300 });
-    expect(info?.qr).toEqual({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#e11d48', background: 'transparent', moduleShape: 'square', cornerShape: 'square', image: null });
+    expect(info?.qr).toEqual({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#e11d48', background: 'transparent', moduleShape: 'square', cornerShape: 'square', image: null, mark: 'none' });
     expect(editor.layers()[0]?.id).toBe(id); // still on top
     await editor.setQr({ color: '#16a34a' });
     expect(editor.inspect()?.qr).toMatchObject({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#16a34a' });
@@ -179,5 +179,22 @@ describe('Editor QR codes', () => {
     expect(editor.inspect()?.qr?.caption).toBe(CAP);
     await editor.setQr({ caption: '' });
     expect(editor.inspect()?.qr?.caption).toBeUndefined();
+  });
+
+  it('adds a tactile mark, keeps it through save and open, and removes it', async () => {
+    editor.addQr('https://example.org');
+    editor.select([editor.layers()[0]?.id ?? '']);
+    const plainWidth = editor.inspect()?.width ?? 0;
+    await editor.setQr({ mark: 'frame-solid' });
+    expect(editor.inspect()?.qr?.mark).toBe('frame-solid');
+    expect(editor.inspect()?.width ?? 0).toBeGreaterThan(plainWidth); // the frame grows the group
+    const project = parseProject(serializeProject(editor.toProject()));
+    expect(project.layers[0]).toMatchObject({ object: { qrMark: 'frame-solid' } });
+    await editor.open(project);
+    editor.select([project.layers[0]?.id ?? '']);
+    expect(editor.inspect()?.qr?.mark).toBe('frame-solid');
+    await editor.setQr({ mark: 'none' });
+    expect(editor.inspect()?.qr?.mark).toBe('none');
+    expect(editor.inspect()?.width ?? 0).toBeCloseTo(plainWidth, 0); // back to the bare code
   });
 });

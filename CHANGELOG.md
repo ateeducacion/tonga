@@ -6,6 +6,7 @@ Todos los cambios relevantes se documentan aquí, con el formato de [Keep a Chan
 
 ### Añadido
 
+- **Marca táctil del código QR (marco)**: en el inspector, «Marca táctil» permite rodear el código con un marco continuo o de puntos para localizarlo al tacto, según el documento técnico V 3 de la Comisión Braille Española. Las medidas son reales en milímetros (separación de 2 mm al código, grosor de 1,5 mm, puntos de 1,5 mm) y se mantienen al imprimir en A4 aunque cambie el tamaño del código; la marca queda fuera de la zona de silencio, así que el código se sigue leyendo. Se guarda con el código ([docs/PROJECT-FORMAT.md](docs/PROJECT-FORMAT.md)). El ángulo en una esquina llegará después (#123).
 - **Aviso de tamaño del código QR al exportar a PDF**: antes de descargar, el diálogo de exportación avisa si algún código QR se imprimirá en A4 por debajo de 2 cm, tamaño en el que cuesta escanearlo (#122).
 - **Texto alternativo del código QR al exportar**: al exportar a SVG y a eXeLearning (`.elpx`), cada código QR lleva un nombre y una descripción accesibles (`role="img"` con `<title>` y `<desc>`), para que los lectores de pantalla digan qué es y a dónde lleva (#122).
 - **Texto bajo el código QR**: se puede mostrar debajo del código (fuera de la zona de silencio) el enlace o una breve descripción, como alternativa para quien no pueda escanearlo. Se guarda con el código y se exporta con él (#122).
