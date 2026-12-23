@@ -6,6 +6,7 @@ Todos los cambios relevantes se documentan aquí, con el formato de [Keep a Chan
 
 ### Añadido
 
+- **Formas del código QR**: en el inspector del código QR se puede elegir la forma de los módulos (cuadrados, redondeados o puntos) y de las esquinas (cuadradas, redondeadas o circulares). El valor por defecto sigue siendo cuadrado y los patrones de posición se dibujan siempre completos, de modo que el código se sigue leyendo; cada combinación se comprueba decodificándola en PNG y en SVG. El estilo se guarda con el código ([docs/PROJECT-FORMAT.md](docs/PROJECT-FORMAT.md)) y se admite en las recetas ([docs/RECIPE-FORMAT.md](docs/RECIPE-FORMAT.md)) (#120).
 - **Sellos de licencia en la biblioteca**: nueva sección «Licencias» con los sellos oficiales de Creative Commons (CC BY, BY-SA, BY-NC, BY-NC-SA, BY-ND y BY-NC-ND 4.0, y CC0 1.0 para el dominio público), para marcar una obra con su licencia sin salir de Tonga. Son marcas registradas de Creative Commons y se incluyen sin modificar (#103).
 - **Recetas para asistentes de IA** (experimental): un asistente puede describir un dibujo en un JSON compacto, `tonga-recipe` ([docs/RECIPE-FORMAT.md](docs/RECIPE-FORMAT.md)), con textos, formas, imágenes, códigos QR, esquemas y conectores, y Tonga lo convierte en un dibujo editable. De momento se aplica desde la API `window.tonga`, pensada para agentes que manejan el navegador, que puede cambiar sin aviso ([ADR 0011](docs/adr/0011-ai-agent-webmcp-interface.md)) (#97).
 

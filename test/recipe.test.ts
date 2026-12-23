@@ -498,6 +498,13 @@ describe('what a recipe compiles to', () => {
     expect(layers[1]?.object.fontFamily).toBe('f'.repeat(80));
   });
 
+  it('builds a QR code with the chosen module and corner shapes, and refuses an unknown one', async () => {
+    const layers = (await build([{ kind: 'qr', text: 'Hola', modules: 'dots', corners: 'circular' }])).layers;
+    expect(layers[0]?.object).toMatchObject({ qrModules: 'dots', qrCorners: 'circular' });
+    await expect(build([{ kind: 'qr', text: 'Hola', modules: 'triangles' }])).rejects.toThrow(/forma de los módulos/);
+    await expect(build([{ kind: 'qr', text: 'Hola', corners: 'stars' }])).rejects.toThrow(/forma de las esquinas/);
+  });
+
   it('says when a recipe is not valid JSON', async () => {
     await expect(buildRecipe('{bad', (s) => s)).rejects.toThrow(/no es un JSON válido/);
   });
