@@ -64,6 +64,17 @@ describe('makeQr / readQr', () => {
     expect(readQr(withCaption)?.caption).toBe('Escanea para ver el vídeo');
   });
 
+  it('wraps a long caption with no spaces so the group never widens, even across regenerations', () => {
+    const plain = makeQr({ text: 'https://example.org', color: '#000000', background: '#ffffff' }, 200);
+    const long = `https://ejemplo.org/recursos/${'a'.repeat(80)}`; // a long link with no spaces
+    let side = 200;
+    for (let i = 0; i < 3; i++) {
+      const qr = makeQr({ text: 'https://example.org', color: '#000000', background: '#ffffff', caption: long }, side);
+      expect(Math.abs(qr.width - plain.width)).toBeLessThanOrEqual(2); // wraps, never overflows the code's width
+      side = qr.width; // the next regeneration uses the current width, as setQr does — it must not creep
+    }
+  });
+
   it('is null for anything that is not a QR code', () => {
     expect(readQr(new Group([]))).toBeNull();
     expect(readQr(undefined)).toBeNull();
