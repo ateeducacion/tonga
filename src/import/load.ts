@@ -82,3 +82,34 @@ export async function importFile(file: File, editor: Editor): Promise<ImportResu
   await editor.addImage(await putAsset(blob), baseName(file.name));
   return { kind: 'image', name: baseName(file.name) };
 }
+
+/**
+ * Validates an uploaded image the same way importFile does — type and byte limit (sniff), decode and
+ * dimensions for rasters (checkImageSize), sanitising for SVG — and only then stores it, returning its
+ * asset src. Throws a UserError with a message for a toast when the file is not a usable image, so a
+ * damaged, oversized or non-image file is never written to the store (e.g. as a QR centre logo).
+ */
+export async function importImageAsset(file: File): Promise<string> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const kind = sniff(bytes, file.name, file.size);
+  if (kind === 'svg') {
+    const clean = sanitizeSvg(new TextDecoder().decode(bytes));
+    return putAsset(new Blob([clean.svg], { type: 'image/svg+xml' }));
+  }
+  if (kind !== 'png' && kind !== 'jpeg' && kind !== 'webp') {
+    throw new ImportError('Elige una imagen PNG, JPEG, WebP o SVG.');
+  }
+  const blob = new Blob([bytes], { type: RASTER_MIME[kind] });
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(blob);
+  } catch {
+    throw new ImportError('La imagen está dañada o el navegador no puede leerla.');
+  }
+  try {
+    checkImageSize(bitmap.width, bitmap.height);
+  } finally {
+    bitmap.close();
+  }
+  return putAsset(blob);
+}
