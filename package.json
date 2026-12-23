@@ -54,5 +54,15 @@
   "allowScripts": {
     "canvas": true,
     "fsevents": false
+  },
+  "overrides": {
+    "fabric": {
+      "jsdom": {
+        "parse5": "8.1.1"
+      }
+    },
+    "@stryker-mutator/core": {
+      "minimatch": "11.0.10"
+    }
   }
 }
