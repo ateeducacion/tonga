@@ -505,6 +505,17 @@ describe('what a recipe compiles to', () => {
     await expect(build([{ kind: 'qr', text: 'Hola', corners: 'stars' }])).rejects.toThrow(/forma de las esquinas/);
   });
 
+  it('embeds a centre image in a QR code and refuses an unsafe source', async () => {
+    const c = document.createElement('canvas');
+    c.width = 16;
+    c.height = 16;
+    const url = c.toDataURL('image/png');
+    const [layer] = (await build([{ kind: 'qr', text: 'Hola', image: url }])).layers;
+    expect(layer?.object.qrImage).toBe(url);
+    expect((layer?.object as { objects?: unknown[] }).objects).toHaveLength(4); // light, modules, backing, image
+    await expect(build([{ kind: 'qr', text: 'Hola', image: 'https://tracker.invalid/x.png' }])).rejects.toThrow(/origen no permitido/);
+  });
+
   it('says when a recipe is not valid JSON', async () => {
     await expect(buildRecipe('{bad', (s) => s)).rejects.toThrow(/no es un JSON válido/);
   });

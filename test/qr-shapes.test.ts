@@ -83,6 +83,36 @@ describe('makeQr shapes', () => {
   });
 });
 
+/** Like decodePng, but paints a solid block over the centre 12 %-area square, as a centre image would. */
+function decodeCovered(d: string, size: number, rule: 'nonzero' | 'evenodd'): string | null {
+  const px = size * SCALE;
+  const canvas = createCanvas(px, px);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, px, px);
+  ctx.save();
+  ctx.scale(SCALE, SCALE);
+  ctx.fillStyle = '#000000';
+  ctx.fill(new Path2D(d), rule);
+  const cover = Math.sqrt(0.12) * size; // the 12 %-area square, centred
+  ctx.fillRect((size - cover) / 2, (size - cover) / 2, cover, cover);
+  ctx.restore();
+  const { data } = ctx.getImageData(0, 0, px, px);
+  return jsQR(data, px, px)?.data ?? null;
+}
+
+describe('a centre image (#121)', () => {
+  it('still scans at level H with the centre 12 % covered', () => {
+    const { d, size } = qrPathData(TEXT, 'H');
+    expect(decodeCovered(d, size, 'nonzero')).toBe(TEXT);
+  });
+
+  it('also scans with shaped modules and the centre covered', () => {
+    const { d, size } = qrStyledPathData(TEXT, 'dots', 'circular', 'H');
+    expect(decodeCovered(d, size, 'evenodd')).toBe(TEXT);
+  });
+});
+
 describe('every shape combination still scans', () => {
   for (const mod of QR_MODULE_SHAPES) {
     for (const cor of QR_CORNER_SHAPES) {
