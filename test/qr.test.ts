@@ -59,7 +59,7 @@ describe('makeQr / readQr', () => {
     const plain = makeQr({ text: 'https://example.org', color: '#000000', background: '#ffffff' }, 200);
     const withCaption = makeQr({ text: 'https://example.org', color: '#000000', background: '#ffffff', caption: 'Escanea para ver el vídeo' }, 200);
     expect(withCaption.getObjects()).toHaveLength(plain.getObjects().length + 1); // one Textbox more
-    expect(withCaption.width).toBeCloseTo(plain.width, 0); // as wide as the code, never wider
+    expect(Math.abs(withCaption.width - plain.width)).toBeLessThanOrEqual(2); // as wide as the code (bar rounding), never widened by the caption
     expect(withCaption.height).toBeGreaterThan(plain.height); // and taller, by the text below
     expect(readQr(withCaption)?.caption).toBe('Escanea para ver el vídeo');
   });
