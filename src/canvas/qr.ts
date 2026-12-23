@@ -184,7 +184,16 @@ export function makeQr(
   // the group (long links wrap); the quiet zone keeps it clear of the modules.
   if (caption) {
     const pad = Math.max(6, side * 0.03);
-    const label = new Textbox(caption, { width: side, fontSize: Math.max(12, side * 0.055), fill: color, textAlign: 'center' });
+    // splitByGrapheme wraps a long link that has no spaces, so it never overflows the fixed width and
+    // widens the group; strokeWidth 0 keeps the text's bounds to its glyphs, like the other objects.
+    const label = new Textbox(caption, {
+      width: side,
+      fontSize: Math.max(12, side * 0.055),
+      fill: color,
+      textAlign: 'center',
+      splitByGrapheme: true,
+      strokeWidth: 0,
+    });
     label.set({ left: 0, top: side / 2 + pad + label.height / 2 });
     objects.push(label);
   }
