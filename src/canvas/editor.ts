@@ -704,12 +704,19 @@ export class Editor {
   }
 
   /** Regenerates the selected QR code with another text or colours, keeping its place and size. */
-  setQr(changes: Partial<QrStyle>): void {
+  async setQr(changes: Partial<QrStyle>): Promise<void> {
     const old = this.canvas.getActiveObject();
     const current = readQr(old);
     if (!old || !current) return;
     const style = { ...current, ...changes, text: (changes.text ?? current.text).trim() };
-    const qr = makeQr(style, old.width);
+    // A centre image is imposed only on a plain (square) code, where it still scans.
+    if (style.image) { style.moduleShape = 'square'; style.cornerShape = 'square'; }
+    let centre: FabricImage | undefined;
+    if (style.image) {
+      centre = await FabricImage.fromURL(await this.resolve(style.image));
+      centre.set({ assetSrc: style.image });
+    }
+    const qr = makeQr(style, old.width, centre);
     const { id, name, left, top, angle, scaleX, scaleY, flipX, flipY, opacity, shadow } = old;
     qr.set({ id, name, left, top, angle, scaleX, scaleY, flipX, flipY, opacity, shadow });
     qr.setCoords();

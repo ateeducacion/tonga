@@ -83,12 +83,12 @@ describe('Editor QR codes', () => {
     editor.setProps({ left: 120, top: 140, angle: 30 });
     editor.setSize(300, 300);
     const id = editor.inspect()?.ids[0];
-    editor.setQr({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#e11d48', background: 'transparent' });
+    await editor.setQr({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#e11d48', background: 'transparent' });
     const info = editor.inspect();
     expect(info).toMatchObject({ ids: [id], name: 'Código QR 1', x: 120, y: 140, angle: 30, width: 300, height: 300 });
     expect(info?.qr).toEqual({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#e11d48', background: 'transparent', moduleShape: 'square', cornerShape: 'square', image: null });
     expect(editor.layers()[0]?.id).toBe(id); // still on top
-    editor.setQr({ color: '#16a34a' });
+    await editor.setQr({ color: '#16a34a' });
     expect(editor.inspect()?.qr).toMatchObject({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#16a34a' });
     await editor.undo();
     await editor.undo();
@@ -116,12 +116,44 @@ describe('Editor QR codes', () => {
   it('changes the module and corner shapes and keeps them through save and open', async () => {
     editor.addQr('https://example.org');
     editor.select([editor.layers()[0]?.id ?? '']);
-    editor.setQr({ moduleShape: 'dots', cornerShape: 'circular' });
+    await editor.setQr({ moduleShape: 'dots', cornerShape: 'circular' });
     expect(editor.inspect()?.qr).toMatchObject({ moduleShape: 'dots', cornerShape: 'circular' });
     const project = parseProject(serializeProject(editor.toProject()));
     expect(project.layers[0]).toMatchObject({ object: { qrModules: 'dots', qrCorners: 'circular' } });
     await editor.open(project);
     editor.select([project.layers[0]?.id ?? '']);
     expect(editor.inspect()?.qr).toMatchObject({ moduleShape: 'dots', cornerShape: 'circular' });
+  });
+
+  const dataUrl = () => {
+    const c = document.createElement('canvas');
+    c.width = 16;
+    c.height = 16;
+    return c.toDataURL('image/png');
+  };
+
+  it('puts a centre image, imposes square modules, keeps it when regenerating, and removes it', async () => {
+    editor.addQr('https://example.org');
+    editor.select([editor.layers()[0]?.id ?? '']);
+    await editor.setQr({ moduleShape: 'dots', cornerShape: 'circular' });
+    const url = dataUrl();
+    await editor.setQr({ image: url });
+    expect(editor.inspect()?.qr).toMatchObject({ image: url, moduleShape: 'square', cornerShape: 'square' });
+    await editor.setQr({ color: '#111827' }); // regenerating keeps the image
+    expect(editor.inspect()?.qr?.image).toBe(url);
+    await editor.setQr({ image: null });
+    expect(editor.inspect()?.qr?.image).toBeNull();
+  });
+
+  it('keeps the centre image through saving and opening', async () => {
+    editor.addQr('https://example.org');
+    editor.select([editor.layers()[0]?.id ?? '']);
+    const url = dataUrl();
+    await editor.setQr({ image: url });
+    const project = parseProject(serializeProject(editor.toProject()));
+    expect(project.layers[0]).toMatchObject({ object: { qrImage: url } });
+    await editor.open(project);
+    editor.select([project.layers[0]?.id ?? '']);
+    expect(editor.inspect()?.qr?.image).toBe(url);
   });
 });

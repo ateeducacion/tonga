@@ -26,6 +26,8 @@ let shadowOpen = false;
 export interface InspectorActions {
   resizeCanvas(width: number, height: number): void;
   setBackground(color: string | null): void;
+  /** Opens the library so the person can pick an image for the selected QR; resolves its source, or null if cancelled. */
+  pickQrImage(): Promise<string | null>;
 }
 
 let signature = '';
@@ -39,13 +41,13 @@ export function renderInspector(editor: Editor, actions: InspectorActions, force
     return;
   }
   const pencil = !info && editor.isDrawing;
-  const sig = info ? `${info.type}:${info.ids.join(',')}` : pencil ? 'pencil' : `canvas:${editor.size.width}x${editor.size.height}:${JSON.stringify(editor.currentBackground)}`;
+  const sig = info ? `${info.type}:${info.ids.join(',')}${info.qr?.image ? ':qrimg' : ''}` : pencil ? 'pencil' : `canvas:${editor.size.width}x${editor.size.height}:${JSON.stringify(editor.currentBackground)}`;
   if (sig === signature && !force) {
     syncValues(form, info, editor);
     return;
   }
   signature = sig;
-  form.replaceChildren(...(info ? selectionFields(editor, info) : pencil ? pencilFields(editor) : canvasFields(editor, actions)));
+  form.replaceChildren(...(info ? selectionFields(editor, info, actions) : pencil ? pencilFields(editor) : canvasFields(editor, actions)));
   syncValues(form, info, editor);
 }
 
@@ -302,7 +304,7 @@ function bind(form: HTMLElement, name: string, fn: (value: string, el: HTMLInput
   form.querySelector<HTMLInputElement>(`[name="${name}"]`)?.addEventListener(event, (e) => fn((e.target as HTMLInputElement).value, e.target as HTMLInputElement));
 }
 
-function selectionFields(editor: Editor, info: SelectionInfo): HTMLElement[] {
+function selectionFields(editor: Editor, info: SelectionInfo, actions: InspectorActions): HTMLElement[] {
   const key = (p: string) => `${p}:${info.ids.join(',')}`;
   const multi = info.type === 'selection';
   const parts: HTMLElement[] = [];
@@ -332,7 +334,7 @@ function selectionFields(editor: Editor, info: SelectionInfo): HTMLElement[] {
     parts.push(widths, lineStyles(editor));
   }
   if (info.image) parts.push(imageFields(editor, key));
-  if (info.qr) parts.push(...qrFields(editor));
+  if (info.qr) parts.push(...qrFields(editor, info, actions));
   if (info.connector) {
     const arrow = action('arrowRight', 'Punta de flecha', () => editor.setConnectorArrow(!editor.inspect()?.connector?.arrow));
     arrow.setAttribute('aria-pressed', String(info.connector.arrow));
@@ -407,34 +409,48 @@ function selectionFields(editor: Editor, info: SelectionInfo): HTMLElement[] {
 }
 
 /** A QR code: what it encodes and its two colours. Each change draws the code again. */
-function qrFields(editor: Editor): HTMLElement[] {
+function qrFields(editor: Editor, info: SelectionInfo, actions: InspectorActions): HTMLElement[] {
   const set = (changes: Parameters<Editor['setQr']>[0]) => {
-    try {
-      editor.setQr(changes);
-    } catch (err) {
-      toast((err as Error).message, 'error');
-    }
+    void editor.setQr(changes).catch((err) => toast((err as Error).message, 'error'));
   };
+  const hasImage = Boolean(info.qr?.image);
   const text = h('label', {}, 'Enlace o texto', h('input', { type: 'text', name: 'qrtext', inputmode: 'url', maxlength: 1000 }));
   bind(text, 'qrtext', (v) => set({ text: v }), 'change');
-  const modules = h('label', {}, 'Forma de los módulos',
-    h('select', { name: 'qrModules' },
-      h('option', { value: 'square' }, 'Cuadrados'),
-      h('option', { value: 'rounded' }, 'Redondeados'),
-      h('option', { value: 'dots' }, 'Puntos')));
+  // A centre image is imposed only on a square code, so the shapes are locked while there is one.
+  const modSel = h('select', { name: 'qrModules', ...(hasImage ? { disabled: 'disabled' } : {}) },
+    h('option', { value: 'square' }, 'Cuadrados'),
+    h('option', { value: 'rounded' }, 'Redondeados'),
+    h('option', { value: 'dots' }, 'Puntos'));
+  const corSel = h('select', { name: 'qrCorners', ...(hasImage ? { disabled: 'disabled' } : {}) },
+    h('option', { value: 'square' }, 'Cuadradas'),
+    h('option', { value: 'rounded' }, 'Redondeadas'),
+    h('option', { value: 'circular' }, 'Circulares'));
+  const modules = h('label', {}, 'Forma de los módulos', modSel);
+  const corners = h('label', {}, 'Forma de las esquinas', corSel);
   bind(modules, 'qrModules', (v) => set({ moduleShape: v as QrModuleShape }), 'change');
-  const corners = h('label', {}, 'Forma de las esquinas',
-    h('select', { name: 'qrCorners' },
-      h('option', { value: 'square' }, 'Cuadradas'),
-      h('option', { value: 'rounded' }, 'Redondeadas'),
-      h('option', { value: 'circular' }, 'Circulares')));
   bind(corners, 'qrCorners', (v) => set({ cornerShape: v as QrCornerShape }), 'change');
+  // Centre image (logo): choose one from the library, or remove it.
+  const choose = h('button', { type: 'button', class: 'btn' }, hasImage ? 'Cambiar la imagen' : 'Elegir de la biblioteca');
+  choose.addEventListener('click', () => void actions.pickQrImage().then((src) => { if (src) set({ image: src }); }));
+  const buttons = h('div', { class: 'dialog-actions' }, choose);
+  if (hasImage) {
+    const remove = h('button', { type: 'button', class: 'btn' }, 'Quitar');
+    remove.addEventListener('click', () => set({ image: null }));
+    buttons.append(remove);
+  }
+  const image = h('div', { class: 'field' },
+    h('span', { class: 'field-label' }, 'Imagen central (logo)'),
+    buttons,
+    h('p', { class: 'muted' }, hasImage
+      ? 'Con una imagen central el código va en cuadrados y sube a nivel H, para que se siga leyendo.'
+      : 'Pon un logo en el centro. El código pasará a módulos cuadrados para que se siga leyendo.'));
   return [
     text,
     colour('Color del código', 'qrColor', (c) => set({ color: c })),
     colour('Fondo del código', 'qrBackground', (c) => set({ background: c }), { transparent: true }),
     modules,
     corners,
+    image,
   ];
 }
 

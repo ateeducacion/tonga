@@ -123,6 +123,7 @@ export class App {
     renderInspector(this.editor, {
       resizeCanvas: (w, h) => void this.editor.resizeCanvas(w, h).then(() => this.fitIfNeeded()),
       setBackground: (c) => void this.setBackground(c ? { kind: 'color', color: c } : { kind: 'transparent' }),
+      pickQrImage: () => this.pickQrImage(),
     });
     byId<HTMLButtonElement>('workspace').classList.toggle('hand', this.tool === 'hand');
     (document.querySelector('[data-action="undo"]') as HTMLButtonElement).disabled = !this.editor.canUndo;
@@ -246,6 +247,12 @@ export class App {
     } catch (err) {
       this.fail(err, `No se pudo cargar «${asset.title}».`);
     }
+  }
+
+  /** Lets the person pick a library image for the selected QR; returns its source, or null if cancelled. */
+  private async pickQrImage(): Promise<string | null> {
+    const asset = await this.library.pick();
+    return asset ? asset.file : null;
   }
 
   private async backgroundFromLibrary(asset: CatalogAsset): Promise<void> {
