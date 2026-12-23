@@ -35,7 +35,7 @@ describe('makeQr / readQr', () => {
     expect(readQr(makeQr({ text: 'a', color: '#000000', background: '' }, 100))?.background).toBe('transparent');
   });
 
-  it('embeds a centre image, remembers its source and holds it to 12 % of the area', () => {
+  it('embeds a centre image, remembers its source and holds it to 10 % of the area', () => {
     const el = document.createElement('canvas');
     el.width = 64;
     el.height = 64;
@@ -47,7 +47,7 @@ describe('makeQr / readQr', () => {
     expect(objects[3]).toBe(photo);
     expect(readQr(qr)?.image).toBe(src);
     const backing = objects[2];
-    expect((backing?.width ?? 0) * (backing?.height ?? 0)).toBeLessThanOrEqual(200 * 200 * 0.12 + 1);
+    expect((backing?.width ?? 0) * (backing?.height ?? 0)).toBeLessThanOrEqual(200 * 200 * 0.1 + 1);
     expect((qr.toObject() as { qrImage?: string }).qrImage).toBe(src);
   });
 
