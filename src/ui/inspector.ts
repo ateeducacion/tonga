@@ -9,6 +9,7 @@ import { contrastRatio, relativeLuminance } from '../canvas/contrast';
 import { NO_ADJUSTMENTS, NO_CROP, type ImageAdjustments, type ImageCrop } from '../canvas/image';
 import { HEX_COLOR } from '../project/schema';
 import { putAsset } from '../persistence/store';
+import { importImageAsset } from '../import/load';
 import { announce, byId, h, iconButton, toast } from './dom';
 import { icon, type IconName } from './icons';
 
@@ -477,8 +478,8 @@ function qrFields(editor: Editor, info: SelectionInfo, actions: InspectorActions
     const chosen = file.files?.[0];
     file.value = '';
     if (!chosen) return;
-    if (!chosen.type.startsWith('image/')) { toast('Elige un archivo de imagen.', 'error'); return; }
-    void putAsset(chosen).then((src) => set({ image: src })).catch((err) => toast((err as Error).message, 'error'));
+    // Validate (type, byte and pixel limits, SVG sanitising) before storing, so a bad file is never kept.
+    void importImageAsset(chosen).then((src) => set({ image: src })).catch((err) => toast((err as Error).message, 'error'));
   });
   const buttons = h('div', { class: 'dialog-actions' }, choose, upload, file);
   if (hasImage) {

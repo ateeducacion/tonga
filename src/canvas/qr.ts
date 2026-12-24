@@ -11,7 +11,9 @@ import { UserError } from '../errors';
 export const QR_QUIET_ZONE = 4;
 export const QR_MAX_LENGTH = 1000;
 /** Each of the three position (finder) patterns is a 7 × 7 block in a corner of the matrix. */
-const FINDER = 7;
+export const FINDER = 7;
+/** A centre image covers at most this share of the code's area: more and short codes (the hardest case) stop decoding. */
+export const QR_MAX_IMAGE_AREA = 0.1;
 
 /** The shape of the small modules that carry the data. */
 export type QrModuleShape = 'square' | 'rounded' | 'dots';
@@ -159,14 +161,15 @@ export function qrStyledPathData(text: string, moduleShape: QrModuleShape, corne
 
 /**
  * The centre image: a backing square of the code's background colour with the image on top, both
- * centred on the origin. Its side is the smaller of 12 % of the code's area and the space that keeps
- * clear of the three position patterns, so the error correction (level H) recovers the modules it
- * hides and the corners are never covered. The 12 % cap is well under the error correction's headroom
- * because a solid central block is the hardest case for it; bigger images risk an unreadable code.
+ * centred on the origin. Its side is the smaller of 10 % of the code's area (QR_MAX_IMAGE_AREA) and the
+ * space that keeps clear of the three position patterns, so the error correction (level H) recovers the
+ * modules it hides and the corners are never covered. The 10 % cap keeps even short codes decodable: they
+ * have fewer modules, so a central block costs them more, and a solid block (light or dark) is the hardest
+ * case. Bigger images stop short codes scanning.
  * `size` is the drawing grid in modules (quiet zone included) and `scale` turns module units into pixels.
  */
 function centrePieces(image: FabricImage, size: number, scale: number, background: string): FabricObject[] {
-  const byArea = (Math.sqrt(0.12) / 2) * size;
+  const byArea = (Math.sqrt(QR_MAX_IMAGE_AREA) / 2) * size;
   const clearOfFinders = size / 2 - (QR_QUIET_ZONE + FINDER);
   const box = 2 * Math.min(byArea, clearOfFinders) * scale;
   const backing = new Rect({ width: box, height: box, fill: background || '#ffffff', strokeWidth: 0 });
@@ -234,7 +237,16 @@ export function makeQr(
   // the group (long links wrap); the quiet zone keeps it clear of the modules.
   if (caption) {
     const pad = Math.max(6, side * 0.03);
-    const label = new Textbox(caption, { width: side, fontSize: Math.max(12, side * 0.055), fill: color, textAlign: 'center' });
+    // splitByGrapheme wraps a long link that has no spaces, so it never overflows the fixed width and
+    // widens the group; strokeWidth 0 keeps the text's bounds to its glyphs, like the other objects.
+    const label = new Textbox(caption, {
+      width: side,
+      fontSize: Math.max(12, side * 0.055),
+      fill: color,
+      textAlign: 'center',
+      splitByGrapheme: true,
+      strokeWidth: 0,
+    });
     label.set({ left: 0, top: side / 2 + pad + label.height / 2 });
     objects.push(label);
   }

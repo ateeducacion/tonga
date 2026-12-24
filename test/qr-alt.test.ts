@@ -43,4 +43,16 @@ describe('annotateQrSvg', () => {
   it('is a no-op when the QR group is not in the SVG (e.g. a QR ungrouped for .elpx)', () => {
     expect(annotateQrSvg(svg, [layer('L9', { qr: 'https://ej.org', id: 'L9' })])).toBe(svg);
   });
+
+  it('annotates a QR nested inside a user group, found by its own id', () => {
+    const grouped =
+      '<svg><g id="G1" ><g transform="matrix(1 0 0 1 0 0)" id="QR1" ><path d="M0 0"/></g><rect id="R1"/></g></svg>';
+    const group = layer('G1', { id: 'G1', objects: [{ qr: 'https://ej.org', id: 'QR1' }, { id: 'R1' }] });
+    const out = annotateQrSvg(grouped, [group]);
+    expect(out).toContain('id="QR1" role="img"'); // injected on the nested QR's own <g>, not the group's
+    expect(out).toContain('aria-labelledby="QR1-qr-title"');
+    expect(out).toContain('<title id="QR1-qr-title">Código QR</title>');
+    expect(out).toContain('<desc id="QR1-qr-desc">Enlace o texto codificado: https://ej.org</desc>');
+    expect(out).not.toContain('G1-qr'); // the surrounding group is not a QR, so it is left alone
+  });
 });
