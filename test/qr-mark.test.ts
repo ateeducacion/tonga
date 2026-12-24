@@ -5,7 +5,7 @@
 // this runs under bun.
 import { Circle, Rect } from 'fabric';
 import { describe, expect, it } from 'vitest';
-import { QR_MARK_MM, makeQr, readQr } from '../src/canvas/qr';
+import { QR_MARK_MM, makeQr, readQr, type QrMark } from '../src/canvas/qr';
 
 const TEXT = 'https://example.org';
 const PX_PER_MM = 4; // a round document scale for the sums below
@@ -21,6 +21,13 @@ describe('tactile mark (#123)', () => {
     expect(makeQr({ ...base, mark: 'none' }, 200, undefined, PX_PER_MM).width).toBe(plain.width);
     expect(makeQr({ ...base, mark: 'frame-solid' }, 200).width).toBe(plain.width); // no pxPerMm → no mark
     expect(makeQr({ ...base, mark: 'angle' }, 200).width).toBe(plain.width);
+  });
+
+  it('draws nothing for a mark it does not know, such as one from a newer Tonga', () => {
+    const plain = makeQr(base, 200);
+    const qr = makeQr({ ...base, mark: 'hexagon' as QrMark }, 200, undefined, PX_PER_MM);
+    expect(qr.getObjects()).toHaveLength(plain.getObjects().length);
+    expect(qr.width).toBe(plain.width);
   });
 
   it('a continuous frame sits a gap beyond the code, with real-mm thickness', () => {
