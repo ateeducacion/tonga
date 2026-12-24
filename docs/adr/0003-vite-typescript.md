@@ -1,6 +1,6 @@
 # 0003: Vite 8 y TypeScript 6
 
-Estado: aceptada (2026-10-02)
+Estado: aceptada (2026-10-02). La parte de TypeScript 6 y `tsc` la sustituye el [ADR 0012](0012-bun-lint-check.md); Vite sigue igual.
 
 ## Contexto
 

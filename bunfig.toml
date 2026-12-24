@@ -1,0 +1,21 @@
+# Linter and type checker: see docs/adr/0012-bun-lint-check.md. Bun does not run the app or its tests.
+[lint]
+# Everything in .gitignore is already skipped.
+ignorePatterns = [".agents/", ".claude/", "analysis/", "vendor/"]
+
+[lint.rules]
+# Fabric is only reached through the public API: no underscore-prefixed members.
+"no-restricted-syntax" = ["error", { selector = "MemberExpression[property.name=/^_/]", message = "Private (_-prefixed) members are not allowed." }]
+
+[[lint.overrides]]
+files = ["src/**/*.ts"]
+rules = { "no-console" = ["error", { allow = ["warn", "error"] }] }
+
+[[lint.overrides]]
+files = ["src/**/*.ts"]
+excludeFiles = ["src/canvas/**", "src/export/**", "src/import/**"]
+rules = { "no-restricted-imports" = ["error", { paths = [{ name = "fabric", message = "Only src/canvas/, src/export/ and src/import/ import fabric." }] }] }
+
+[[lint.overrides]]
+files = ["src/sw.js"]
+globals = { __PRECACHE__ = "readonly" }
