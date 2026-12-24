@@ -13,5 +13,6 @@
 | [0009](0009-ai-background-removal.md) | Propuesta: quitar el fondo de fotos con un modelo de segmentación |
 | [0010](0010-qr-uqr.md) | Códigos QR con `uqr` |
 | [0011](0011-ai-agent-webmcp-interface.md) | Recetas declarativas y API experimental para agentes de IA (WebMCP en observación) |
+| [0012](0012-bun-lint-check.md) | `bun lint` y `bun check` en lugar de ESLint y `tsc` |
 
 Formato: contexto, decisión, alternativas y consecuencias. Las versiones y licencias se comprobaron el 2026-10-02 en npm, en la documentación oficial, en Context7 y en GitHub Advisories.

@@ -33,7 +33,7 @@ La cobertura dice qué líneas se ejecutan, no si los tests fallarían si esas l
 
 - El informe queda en `reports/mutation/mutation.html`, con los supervivientes marcados sobre el código.
 - La primera ejecución es lenta (cada mutante vuelve a ejecutar sus tests). Es incremental: las siguientes reutilizan `reports/stryker-incremental.json` y solo prueban lo que ha cambiado. Para trabajar sobre un fichero: `npx stryker run --mutate src/import/sniff.ts`. El modo incremental puede reutilizar un resultado viejo cuando cambian los datos de un test sin cambiar su nombre (un `it.each`, por ejemplo); en ese caso, añade `--force`.
-- El comprobador de TypeScript descarta los mutantes que no compilan.
+- Stryker no comprueba tipos, así que también ejecuta los mutantes que no compilarían. Casi siempre los matan los tests; si sobrevive uno que no compila, no hace falta perseguirlo.
 - Algunos supervivientes son **equivalentes**: el cambio no altera el comportamiento y ningún test puede detectarlo. No hace falta perseguirlos. Por eso la puntuación no tiene umbral y la mutación no forma parte del CI: sirve para orientar, no para bloquear. El gate de calidad de los tests sigue siendo `codecov/patch`.
 
 Uso habitual: tras escribir los tests de un cambio, ejecutar `make mutation`, revisar los supervivientes de los ficheros tocados y reforzar las aserciones que falten.

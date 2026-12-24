@@ -1,6 +1,6 @@
 # Avisos de terceros
 
-Componentes de terceros que **se distribuyen** con Tonga (están dentro de `dist/`). Las herramientas de desarrollo (Vite, TypeScript, Vitest, Playwright, ESLint, axe-core…) no se distribuyen; su inventario lo da `npm run licenses`.
+Componentes de terceros que **se distribuyen** con Tonga (están dentro de `dist/`). Las herramientas de desarrollo (Vite, Vitest, Playwright, Bun, axe-core…) no se distribuyen; su inventario lo da `npm run licenses`.
 
 | Componente | Versión | Uso | Licencia | Origen |
 |---|---|---|---|---|
