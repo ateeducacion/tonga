@@ -5,6 +5,7 @@ import { GRID_SIZE, type AlignEdge, type Editor, type SelectionInfo } from '../c
 import { DEFAULT_SHADOW, type GradientDirection, type LineStyle, type ShadowStyle } from '../canvas/styles';
 import { CLASSROOM_FONTS, SYSTEM_FONTS } from '../canvas/fonts';
 import type { QrCornerShape, QrModuleShape } from '../canvas/qr';
+import { contrastRatio, relativeLuminance } from '../canvas/contrast';
 import { NO_ADJUSTMENTS, NO_CROP, type ImageAdjustments, type ImageCrop } from '../canvas/image';
 import { HEX_COLOR } from '../project/schema';
 import { putAsset } from '../persistence/store';
@@ -126,6 +127,14 @@ function syncValues(form: HTMLFormElement, info: SelectionInfo | null, editor: E
     for (const b of form.querySelectorAll<HTMLButtonElement>('[data-line]')) b.setAttribute('aria-pressed', String(b.dataset.line === info.lineStyle));
     const out = form.querySelector('[data-output="opacity"]');
     if (out) out.textContent = `${Math.round(info.opacity * 100)} %`;
+    if (info.qr) {
+      const warn = form.querySelector<HTMLElement>('[data-qr-warn]');
+      if (warn) {
+        const msg = qrColourWarning(info.qr.color, info.qr.background);
+        warn.textContent = msg ?? '';
+        warn.hidden = !msg;
+      }
+    }
   }
   if (info?.image) {
     const { adjustments: a, crop: c } = info.image;
@@ -409,6 +418,22 @@ function selectionFields(editor: Editor, info: SelectionInfo, actions: Inspector
   return parts;
 }
 
+/**
+ * A warning when the QR colours would be hard to scan, or null when they are fine. A transparent
+ * background is checked against white, the usual paper or screen behind the code.
+ */
+function qrColourWarning(color: string, background: string): string | null {
+  const bg = !background || background === 'transparent' ? '#ffffff' : background;
+  if (relativeLuminance(color) > relativeLuminance(bg)) {
+    return 'Colores invertidos (claro sobre oscuro): algunos lectores de QR no lo leen. Pon el código oscuro sobre fondo claro.';
+  }
+  const ratio = contrastRatio(color, bg);
+  if (ratio < 3) {
+    return `Contraste bajo (${ratio.toFixed(1)}:1). Para que se lea bien, el código y el fondo deberían contrastar al menos 3:1.`;
+  }
+  return null;
+}
+
 /** A QR code: what it encodes and its two colours. Each change draws the code again. */
 function qrFields(editor: Editor, info: SelectionInfo, actions: InspectorActions): HTMLElement[] {
   const set = (changes: Parameters<Editor['setQr']>[0]) => {
@@ -459,6 +484,7 @@ function qrFields(editor: Editor, info: SelectionInfo, actions: InspectorActions
     text,
     colour('Color del código', 'qrColor', (c) => set({ color: c })),
     colour('Fondo del código', 'qrBackground', (c) => set({ background: c }), { transparent: true }),
+    h('p', { class: 'muted qr-warn', 'data-qr-warn': '', role: 'status', hidden: 'hidden' }),
     modules,
     corners,
     image,
