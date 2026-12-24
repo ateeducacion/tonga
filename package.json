@@ -35,7 +35,6 @@
     "@napi-rs/canvas": "1.2.1",
     "@playwright/test": "1.66.0",
     "@stryker-mutator/core": "10.2.0",
-    "@stryker-mutator/typescript-checker": "10.2.0",
     "@stryker-mutator/vitest-runner": "10.2.0",
     "@types/node": "24.19.5",
     "@vitest/coverage-v8": "5.1.2",
