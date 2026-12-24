@@ -55,6 +55,26 @@ describe('makeQr / readQr', () => {
     expect(readQr(makeQr({ text: 'a', color: '#000000', background: '#fff' }, 100))?.image).toBeNull();
   });
 
+  it('adds a caption under the code without widening the group, and remembers it', () => {
+    const plain = makeQr({ text: 'https://example.org', color: '#000000', background: '#ffffff' }, 200);
+    const withCaption = makeQr({ text: 'https://example.org', color: '#000000', background: '#ffffff', caption: 'Escanea para ver el vídeo' }, 200);
+    expect(withCaption.getObjects()).toHaveLength(plain.getObjects().length + 1); // one Textbox more
+    expect(Math.abs(withCaption.width - plain.width)).toBeLessThanOrEqual(2); // as wide as the code (bar rounding), never widened by the caption
+    expect(withCaption.height).toBeGreaterThan(plain.height); // and taller, by the text below
+    expect(readQr(withCaption)?.caption).toBe('Escanea para ver el vídeo');
+  });
+
+  it('wraps a long caption with no spaces so the group never widens, even across regenerations', () => {
+    const plain = makeQr({ text: 'https://example.org', color: '#000000', background: '#ffffff' }, 200);
+    const long = `https://ejemplo.org/recursos/${'a'.repeat(80)}`; // a long link with no spaces
+    let side = 200;
+    for (let i = 0; i < 3; i++) {
+      const qr = makeQr({ text: 'https://example.org', color: '#000000', background: '#ffffff', caption: long }, side);
+      expect(Math.abs(qr.width - plain.width)).toBeLessThanOrEqual(2); // wraps, never overflows the code's width
+      side = qr.width; // the next regeneration uses the current width, as setQr does — it must not creep
+    }
+  });
+
   it('is null for anything that is not a QR code', () => {
     expect(readQr(new Group([]))).toBeNull();
     expect(readQr(undefined)).toBeNull();
@@ -177,5 +197,20 @@ describe('Editor QR codes', () => {
     editor.removeSelected(); // delete the code before its image finishes loading
     await pending;
     expect(editor.layers()).toHaveLength(0); // it stays deleted
+  });
+
+  it('shows a caption under the code, keeps it through save and open, and removes it', async () => {
+    const CAP = 'Escanea para ver el vídeo del volcán';
+    editor.addQr('https://example.org');
+    editor.select([editor.layers()[0]?.id ?? '']);
+    await editor.setQr({ caption: CAP });
+    expect(editor.inspect()?.qr?.caption).toBe(CAP);
+    const project = parseProject(serializeProject(editor.toProject()));
+    expect(project.layers[0]).toMatchObject({ object: { qrCaption: CAP } });
+    await editor.open(project);
+    editor.select([project.layers[0]?.id ?? '']);
+    expect(editor.inspect()?.qr?.caption).toBe(CAP);
+    await editor.setQr({ caption: '' });
+    expect(editor.inspect()?.qr?.caption).toBeUndefined();
   });
 });

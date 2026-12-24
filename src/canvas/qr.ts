@@ -1,8 +1,9 @@
 // QR codes: a light square (the quiet zone included) under one path with the dark modules,
 // grouped so the code moves and scales as a single object. The encoded text travels in the
 // group's `qr` property, the module and corner shapes in `qrModules` and `qrCorners`, and a centre
-// image's source in `qrImage`, so the code can be regenerated with another link, colours or shape.
-import { FabricImage, Group, Path, Rect, type FabricObject } from 'fabric';
+// image's source in `qrImage` and a caption's text in `qrCaption`, so the code can be regenerated
+// with another link, colours or shape.
+import { FabricImage, Group, Path, Rect, Textbox, type FabricObject } from 'fabric';
 import { encode } from 'uqr';
 import { UserError } from '../errors';
 
@@ -32,6 +33,8 @@ export interface QrStyle {
   cornerShape?: QrCornerShape;
   /** A canonical image source (`asset:…` or `repositorios/…`) centred on the code, or null/absent for none. */
   image?: string | null;
+  /** A legible caption shown under the code (the link or a short description); absent or '' for none. */
+  caption?: string;
 }
 
 /** Error correction: M by default; H (recovers ~30 %) when a centre image hides part of the code. */
@@ -165,7 +168,7 @@ function centrePieces(image: FabricImage, size: number, scale: number, backgroun
 
 /** A QR code `side` px wide, centred on the origin. Pass `centreImage` whenever `style.image` is set. */
 export function makeQr(
-  { text, color, background, moduleShape = 'square', cornerShape = 'square', image = null }: QrStyle,
+  { text, color, background, moduleShape = 'square', cornerShape = 'square', image = null, caption = '' }: QrStyle,
   side: number,
   centreImage?: FabricImage | null,
 ): Group {
@@ -180,8 +183,25 @@ export function makeQr(
   const light = new Rect({ width: size * scale, height: size * scale, fill: background || 'transparent', strokeWidth: 0 });
   const objects: FabricObject[] = [light, modules];
   if (image && centreImage) objects.push(...centrePieces(centreImage, size, scale, background));
+  // The caption sits under the code, outside the quiet zone, as wide as the code so it never widens
+  // the group (long links wrap); the quiet zone keeps it clear of the modules.
+  if (caption) {
+    const pad = Math.max(6, side * 0.03);
+    // splitByGrapheme wraps a long link that has no spaces, so it never overflows the fixed width and
+    // widens the group; strokeWidth 0 keeps the text's bounds to its glyphs, like the other objects.
+    const label = new Textbox(caption, {
+      width: side,
+      fontSize: Math.max(12, side * 0.055),
+      fill: color,
+      textAlign: 'center',
+      splitByGrapheme: true,
+      strokeWidth: 0,
+    });
+    label.set({ left: 0, top: side / 2 + pad + label.height / 2 });
+    objects.push(label);
+  }
   const group = new Group(objects);
-  group.set({ qr: text, qrModules: moduleShape, qrCorners: cornerShape, qrImage: image ?? undefined });
+  group.set({ qr: text, qrModules: moduleShape, qrCorners: cornerShape, qrImage: image ?? undefined, qrCaption: caption || undefined });
   return group;
 }
 
@@ -189,7 +209,7 @@ export function makeQr(
 export function readQr(o: unknown): QrStyle | null {
   if (!(o instanceof Group) || typeof o.qr !== 'string') return null;
   const [light, modules] = o.getObjects() as [Rect, Path];
-  const g = o as Group & { qrModules?: QrModuleShape; qrCorners?: QrCornerShape; qrImage?: string };
+  const g = o as Group & { qrModules?: QrModuleShape; qrCorners?: QrCornerShape; qrImage?: string; qrCaption?: string };
   return {
     text: o.qr,
     color: String(modules.fill),
@@ -197,5 +217,6 @@ export function readQr(o: unknown): QrStyle | null {
     moduleShape: g.qrModules ?? 'square',
     cornerShape: g.qrCorners ?? 'square',
     image: g.qrImage ?? null,
+    caption: g.qrCaption,
   };
 }
