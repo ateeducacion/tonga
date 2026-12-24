@@ -103,6 +103,8 @@ export interface RecipeQrItem extends RecipeBaseItem {
   background?: string;
   modules?: QrModuleShape;
   corners?: QrCornerShape;
+  /** A canonical image source centred on the code; raises the error correction to level H. */
+  image?: string;
 }
 
 export interface RecipeDiagramItem {
@@ -181,7 +183,7 @@ const ITEM_KEYS: Record<RecipeItem['kind'], ReadonlySet<string>> = {
   text: new Set([...BASE_KEYS, 'text', 'x', 'y', 'width', 'fontSize', 'fontFamily', 'fill', 'bold', 'italic', 'underline', 'textAlign']),
   shape: new Set([...BASE_KEYS, 'shape', 'x', 'y', 'width', 'height', 'fill', 'stroke', 'strokeWidth', 'lineStyle', 'text', 'textColor', 'fontFamily', 'fontSize']),
   image: new Set([...BASE_KEYS, 'src', 'x', 'y', 'width', 'height']),
-  qr: new Set([...BASE_KEYS, 'text', 'x', 'y', 'size', 'color', 'background', 'modules', 'corners']),
+  qr: new Set([...BASE_KEYS, 'text', 'x', 'y', 'size', 'color', 'background', 'modules', 'corners', 'image']),
   diagram: new Set(['kind', 'diagram', 'x', 'y', 'width', 'height', 'visible', 'locked', 'opacity']),
   connector: new Set(['id', 'kind', 'name', 'visible', 'locked', 'opacity', 'from', 'to', 'arrow', 'stroke', 'strokeWidth', 'lineStyle']),
   svg: new Set([...BASE_KEYS, 'svg', 'x', 'y', 'width', 'height']),
@@ -497,7 +499,18 @@ export async function buildRecipe(
         const bg = item.background === '' || item.background === 'transparent'
           ? 'transparent'
           : parseColor(item.background, '#ffffff', 'fondo QR');
-        const qr = makeQr({ text: item.text.trim(), color, background: bg, moduleShape: parseModuleShape(item.modules), cornerShape: parseCornerShape(item.corners) }, size);
+        let image: string | null = null;
+        let centre: FabricImage | undefined;
+        if (item.image !== undefined && item.image !== '') {
+          if (typeof item.image !== 'string' || !isSafeImageSrc(item.image)) {
+            throw new RecipeError(`El código QR ${i + 1} tiene una imagen con un origen no permitido.`);
+          }
+          centre = await FabricImage.fromURL(await resolve(item.image));
+          checkImageSize(centre.width, centre.height);
+          centre.set({ assetSrc: item.image });
+          image = item.image;
+        }
+        const qr = makeQr({ text: item.text.trim(), color, background: bg, moduleShape: parseModuleShape(item.modules), cornerShape: parseCornerShape(item.corners), image }, size, centre);
         qr.set({ left: x, top: y });
         canvas.add(register(qr, id, item, 'Código QR'));
       } else if (kind === 'diagram') {

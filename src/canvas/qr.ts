@@ -1,8 +1,8 @@
 // QR codes: a light square (the quiet zone included) under one path with the dark modules,
 // grouped so the code moves and scales as a single object. The encoded text travels in the
-// group's `qr` property, and the module and corner shapes in `qrModules` and `qrCorners`, so the
-// code can be regenerated with another link, colours or shape.
-import { Group, Path, Rect } from 'fabric';
+// group's `qr` property, the module and corner shapes in `qrModules` and `qrCorners`, and a centre
+// image's source in `qrImage`, so the code can be regenerated with another link, colours or shape.
+import { FabricImage, Group, Path, Rect, type FabricObject } from 'fabric';
 import { encode } from 'uqr';
 import { UserError } from '../errors';
 
@@ -10,7 +10,9 @@ import { UserError } from '../errors';
 export const QR_QUIET_ZONE = 4;
 export const QR_MAX_LENGTH = 1000;
 /** Each of the three position (finder) patterns is a 7 × 7 block in a corner of the matrix. */
-const FINDER = 7;
+export const FINDER = 7;
+/** A centre image covers at most this share of the code's area: more and short codes (the hardest case) stop decoding. */
+export const QR_MAX_IMAGE_AREA = 0.1;
 
 /** The shape of the small modules that carry the data. */
 export type QrModuleShape = 'square' | 'rounded' | 'dots';
@@ -28,7 +30,12 @@ export interface QrStyle {
   moduleShape?: QrModuleShape;
   /** Defaults to 'square'. */
   cornerShape?: QrCornerShape;
+  /** A canonical image source (`asset:…` or `repositorios/…`) centred on the code, or null/absent for none. */
+  image?: string | null;
 }
+
+/** Error correction: M by default; H (recovers ~30 %) when a centre image hides part of the code. */
+export type QrEcc = 'M' | 'H';
 
 /** Short numbers in the path data: integers as they are, the rest to three decimals. */
 function n(v: number): string {
@@ -83,15 +90,15 @@ function inFinder(x: number, y: number, size: number): boolean {
 }
 
 /** The encoded matrix, or a UserError the person can read. */
-function matrix(text: string): { data: readonly (readonly boolean[])[]; size: number } {
+function matrix(text: string, ecc: QrEcc): { data: readonly (readonly boolean[])[]; size: number } {
   if (!text.trim()) throw new UserError('Escribe el enlace o el texto del código QR.');
   if (text.length > QR_MAX_LENGTH) throw new UserError(`El texto del código QR no puede pasar de ${QR_MAX_LENGTH} caracteres.`);
-  return encode(text, { ecc: 'M', border: 0 });
+  return encode(text, { ecc, border: 0 });
 }
 
 /** SVG path data for square modules, one module per unit, each row's runs merged. */
-export function qrPathData(text: string): { d: string; size: number } {
-  const { data, size } = matrix(text);
+export function qrPathData(text: string, ecc: QrEcc = 'M'): { d: string; size: number } {
+  const { data, size } = matrix(text, ecc);
   const runs: string[] = [];
   data.forEach((row, y) => {
     for (let x = 0; x < size; x++) {
@@ -110,8 +117,8 @@ export function qrPathData(text: string): { d: string; size: number } {
  * are still merged into runs; the position patterns are always skipped there and drawn as eyes, so
  * the error correction never has to recover a deformed corner.
  */
-export function qrStyledPathData(text: string, moduleShape: QrModuleShape, cornerShape: QrCornerShape): { d: string; size: number } {
-  const { data, size } = matrix(text);
+export function qrStyledPathData(text: string, moduleShape: QrModuleShape, cornerShape: QrCornerShape, ecc: QrEcc = 'M'): { d: string; size: number } {
+  const { data, size } = matrix(text, ecc);
   const Q = QR_QUIET_ZONE;
   const parts: string[] = [];
   data.forEach((row, y) => {
@@ -137,18 +144,44 @@ export function qrStyledPathData(text: string, moduleShape: QrModuleShape, corne
   return { d: parts.join(''), size: size + 2 * Q };
 }
 
-/** A QR code `side` px wide, centred on the origin. */
-export function makeQr({ text, color, background, moduleShape = 'square', cornerShape = 'square' }: QrStyle, side: number): Group {
+/**
+ * The centre image: a backing square of the code's background colour with the image on top, both
+ * centred on the origin. Its side is the smaller of 10 % of the code's area (QR_MAX_IMAGE_AREA) and the
+ * space that keeps clear of the three position patterns, so the error correction (level H) recovers the
+ * modules it hides and the corners are never covered. The 10 % cap keeps even short codes decodable: they
+ * have fewer modules, so a central block costs them more, and a solid block (light or dark) is the hardest
+ * case. Bigger images stop short codes scanning.
+ * `size` is the drawing grid in modules (quiet zone included) and `scale` turns module units into pixels.
+ */
+function centrePieces(image: FabricImage, size: number, scale: number, background: string): FabricObject[] {
+  const byArea = (Math.sqrt(QR_MAX_IMAGE_AREA) / 2) * size;
+  const clearOfFinders = size / 2 - (QR_QUIET_ZONE + FINDER);
+  const box = 2 * Math.min(byArea, clearOfFinders) * scale;
+  const backing = new Rect({ width: box, height: box, fill: background || '#ffffff', strokeWidth: 0 });
+  const fit = box / Math.max(image.width || box, image.height || box);
+  image.set({ left: 0, top: 0, scaleX: fit, scaleY: fit });
+  return [backing, image];
+}
+
+/** A QR code `side` px wide, centred on the origin. Pass `centreImage` whenever `style.image` is set. */
+export function makeQr(
+  { text, color, background, moduleShape = 'square', cornerShape = 'square', image = null }: QrStyle,
+  side: number,
+  centreImage?: FabricImage | null,
+): Group {
+  const ecc: QrEcc = image ? 'H' : 'M';
   const styled = moduleShape !== 'square' || cornerShape !== 'square';
-  const { d, size } = styled ? qrStyledPathData(text, moduleShape, cornerShape) : qrPathData(text);
+  const { d, size } = styled ? qrStyledPathData(text, moduleShape, cornerShape, ecc) : qrPathData(text, ecc);
   const scale = side / size;
   // A path sits on the centre of its own bounding box (pathOffset), not on the module grid's.
   const modules = new Path(d, { fill: color, stroke: null, strokeWidth: 0, fillRule: styled ? 'evenodd' : 'nonzero' });
   const offset = modules.pathOffset;
   modules.set({ left: (offset.x - size / 2) * scale, top: (offset.y - size / 2) * scale, scaleX: scale, scaleY: scale });
   const light = new Rect({ width: size * scale, height: size * scale, fill: background || 'transparent', strokeWidth: 0 });
-  const group = new Group([light, modules]);
-  group.set({ qr: text, qrModules: moduleShape, qrCorners: cornerShape });
+  const objects: FabricObject[] = [light, modules];
+  if (image && centreImage) objects.push(...centrePieces(centreImage, size, scale, background));
+  const group = new Group(objects);
+  group.set({ qr: text, qrModules: moduleShape, qrCorners: cornerShape, qrImage: image ?? undefined });
   return group;
 }
 
@@ -156,12 +189,13 @@ export function makeQr({ text, color, background, moduleShape = 'square', corner
 export function readQr(o: unknown): QrStyle | null {
   if (!(o instanceof Group) || typeof o.qr !== 'string') return null;
   const [light, modules] = o.getObjects() as [Rect, Path];
-  const g = o as Group & { qrModules?: QrModuleShape; qrCorners?: QrCornerShape };
+  const g = o as Group & { qrModules?: QrModuleShape; qrCorners?: QrCornerShape; qrImage?: string };
   return {
     text: o.qr,
     color: String(modules.fill),
     background: String(light.fill),
     moduleShape: g.qrModules ?? 'square',
     cornerShape: g.qrCorners ?? 'square',
+    image: g.qrImage ?? null,
   };
 }

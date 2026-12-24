@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { Group } from 'fabric';
+import { FabricImage, Group } from 'fabric';
 import { Editor } from '../src/canvas/editor';
 import { makeQr, QR_MAX_LENGTH, QR_QUIET_ZONE, qrPathData, readQr } from '../src/canvas/qr';
 import { UserError } from '../src/errors';
@@ -28,11 +28,31 @@ describe('makeQr / readQr', () => {
     const qr = makeQr({ text: 'https://example.org', color: '#2563eb', background: '#ffffff' }, 200);
     expect(qr.width).toBeCloseTo(200);
     expect(qr.height).toBeCloseTo(200);
-    expect(readQr(qr)).toEqual({ text: 'https://example.org', color: '#2563eb', background: '#ffffff', moduleShape: 'square', cornerShape: 'square' });
+    expect(readQr(qr)).toEqual({ text: 'https://example.org', color: '#2563eb', background: '#ffffff', moduleShape: 'square', cornerShape: 'square', image: null });
   });
 
   it('leaves the background see-through when asked', () => {
     expect(readQr(makeQr({ text: 'a', color: '#000000', background: '' }, 100))?.background).toBe('transparent');
+  });
+
+  it('embeds a centre image, remembers its source and holds it to 10 % of the area', () => {
+    const el = document.createElement('canvas');
+    el.width = 64;
+    el.height = 64;
+    const photo = new FabricImage(el);
+    const src = 'asset:0123456789abcdef';
+    const qr = makeQr({ text: 'https://example.org', color: '#000000', background: '#ffffff', image: src }, 200, photo);
+    const objects = qr.getObjects(); // light, modules, backing, image
+    expect(objects).toHaveLength(4);
+    expect(objects[3]).toBe(photo);
+    expect(readQr(qr)?.image).toBe(src);
+    const backing = objects[2];
+    expect((backing?.width ?? 0) * (backing?.height ?? 0)).toBeLessThanOrEqual(200 * 200 * 0.1 + 1);
+    expect((qr.toObject() as { qrImage?: string }).qrImage).toBe(src);
+  });
+
+  it('has no centre image by default', () => {
+    expect(readQr(makeQr({ text: 'a', color: '#000000', background: '#fff' }, 100))?.image).toBeNull();
   });
 
   it('is null for anything that is not a QR code', () => {
@@ -66,7 +86,7 @@ describe('Editor QR codes', () => {
     editor.setQr({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#e11d48', background: 'transparent' });
     const info = editor.inspect();
     expect(info).toMatchObject({ ids: [id], name: 'Código QR 1', x: 120, y: 140, angle: 30, width: 300, height: 300 });
-    expect(info?.qr).toEqual({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#e11d48', background: 'transparent', moduleShape: 'square', cornerShape: 'square' });
+    expect(info?.qr).toEqual({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#e11d48', background: 'transparent', moduleShape: 'square', cornerShape: 'square', image: null });
     expect(editor.layers()[0]?.id).toBe(id); // still on top
     editor.setQr({ color: '#16a34a' });
     expect(editor.inspect()?.qr).toMatchObject({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#16a34a' });
