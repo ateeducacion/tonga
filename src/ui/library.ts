@@ -24,6 +24,7 @@ export class Library {
   private readonly selected = byId('library-selected');
   private readonly addBtn = byId<HTMLButtonElement>('library-add');
   private readonly bgBtn = byId<HTMLButtonElement>('library-as-bg');
+  private pickResolver: ((asset: CatalogAsset | null) => void) | null = null;
 
   constructor(
     private readonly catalogUrl: string,
@@ -153,9 +154,32 @@ export class Library {
   }
 
   /** 'default' (double-click, Enter) follows the catalogue: background items become the background (RULE-112). */
+  /** Opens the library to pick one image (for a QR centre, say); resolves the chosen asset, or null if cancelled. */
+  pick(): Promise<CatalogAsset | null> {
+    return new Promise((resolve) => {
+      const addText = this.addBtn.textContent;
+      this.pickResolver = resolve;
+      this.addBtn.textContent = 'Usar en el código QR';
+      this.bgBtn.hidden = true;
+      this.dialog.addEventListener('close', () => {
+        this.addBtn.textContent = addText;
+        this.bgBtn.hidden = false;
+        if (this.pickResolver) { this.pickResolver = null; resolve(null); }
+      }, { once: true });
+      void this.open();
+    });
+  }
+
   private async commit(kind: 'add' | 'background' | 'default'): Promise<void> {
     const a = this.results[this.active];
     if (!a) return;
+    if (this.pickResolver) {
+      const resolve = this.pickResolver;
+      this.pickResolver = null;
+      this.dialog.close();
+      resolve(a);
+      return;
+    }
     this.dialog.close();
     const asBackground = kind === 'background' || (kind === 'default' && a.background);
     await (asBackground ? this.actions.setBackground(a) : this.actions.add(a));

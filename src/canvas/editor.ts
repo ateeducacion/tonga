@@ -703,17 +703,37 @@ export class Editor {
     this.place(makeQr({ text: text.trim(), color: DEFAULT_STROKE, background: '#ffffff' }, this.unit()), 'group', undefined, 'Código QR');
   }
 
+  // Changes to a QR run one at a time: each awaits the previous, so two quick edits (an image loads
+  // between them) never both capture the same code and leave two layers.
+  private qrWork: Promise<void> = Promise.resolve();
+
   /** Regenerates the selected QR code with another text or colours, keeping its place and size. */
-  setQr(changes: Partial<QrStyle>): void {
+  setQr(changes: Partial<QrStyle>): Promise<void> {
+    const run = this.qrWork.then(() => this.applyQr(changes));
+    this.qrWork = run.catch(() => undefined);
+    return run;
+  }
+
+  private async applyQr(changes: Partial<QrStyle>): Promise<void> {
     const old = this.canvas.getActiveObject();
     const current = readQr(old);
     if (!old || !current) return;
     const style = { ...current, ...changes, text: (changes.text ?? current.text).trim() };
-    const qr = makeQr(style, old.width);
+    // A centre image is imposed only on a plain (square) code, where it still scans.
+    if (style.image) { style.moduleShape = 'square'; style.cornerShape = 'square'; }
+    let centre: FabricImage | undefined;
+    if (style.image) {
+      centre = await FabricImage.fromURL(await this.resolve(style.image));
+      centre.set({ assetSrc: style.image });
+    }
+    // While the image loaded the code may have been deleted or replaced by a later change; if it is no
+    // longer on the canvas, drop this change instead of reinserting a stale copy.
+    const index = this.canvas.getObjects().indexOf(old);
+    if (index < 0) return;
+    const qr = makeQr(style, old.width, centre);
     const { id, name, left, top, angle, scaleX, scaleY, flipX, flipY, opacity, shadow } = old;
     qr.set({ id, name, left, top, angle, scaleX, scaleY, flipX, flipY, opacity, shadow });
     qr.setCoords();
-    const index = this.canvas.getObjects().indexOf(old);
     this.canvas.remove(old);
     this.canvas.insertAt(index, qr);
     this.canvas.setActiveObject(qr);
