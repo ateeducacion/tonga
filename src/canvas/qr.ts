@@ -220,3 +220,11 @@ export function readQr(o: unknown): QrStyle | null {
     caption: g.qrCaption,
   };
 }
+
+/** Accessible text for a QR code: a short name and a longer description of where it leads, for screen readers. */
+export function qrAltText({ text, caption }: Pick<QrStyle, 'text' | 'caption'>): { label: string; desc: string } {
+  return {
+    label: caption ? `Código QR: ${caption}` : 'Código QR',
+    desc: `Enlace o texto codificado: ${text}`,
+  };
+}
