@@ -7,6 +7,7 @@ import { resolveSource, resolveToDataUrl, setRevisions } from '../assets/sources
 import { APP_BUILD, APP_VERSION } from '../config';
 import { UserError } from '../errors';
 import { defaultFileName, exportFileName, exportProject, type ExportFormat } from '../export/export';
+import { pdfQrSizeWarning } from '../export/pdf-size';
 import { slideToProject } from '../import/exe';
 import { importFile } from '../import/load';
 import { createTongaApi, installTongaApi, type TongaApi } from '../agent/api';
@@ -470,6 +471,10 @@ export class App {
         : format === 'elpx' ? 'Proyecto de eXeLearning: una página con el dibujo en una diapositiva editable.'
         : format === 'svg' ? `Vectorial, ${width} × ${height} px, con las imágenes incluidas.`
           : `${Math.round(width * scale)} × ${Math.round(height * scale)} px.`;
+    const warn = byId('export-warning');
+    const msg = format === 'pdf' ? pdfQrSizeWarning(this.editor.toProject()) : null;
+    warn.textContent = msg ?? '';
+    warn.hidden = !msg;
   }
 
   private async doExport(form: HTMLFormElement): Promise<void> {
