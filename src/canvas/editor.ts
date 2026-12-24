@@ -13,7 +13,7 @@ import {
 import './controls';
 import { a4Layout } from '../export/pdf';
 import { loadFonts } from './fonts';
-import { makeQr, readQr, type QrStyle } from './qr';
+import { makeQr, qrSide, readQr, type QrStyle } from './qr';
 import type { ShapeKind } from './shapes';
 import {
   DEFAULT_SHADOW, DEFAULT_STROKE, dashFor, defaultShapeDimensions, isOpenShape, lineStyleOf, makeGradient, makeShape, makeText, readGradient,
@@ -742,7 +742,9 @@ export class Editor {
     // longer on the canvas, drop this change instead of reinserting a stale copy.
     const index = this.canvas.getObjects().indexOf(old);
     if (index < 0) return;
-    const qr = makeQr(style, old.width, centre, this.pxPerMm());
+    // `old.width` would include any tactile mark around the code, so regenerating from it grows the
+    // code on every edit; its light square keeps the true side, mark or not.
+    const qr = makeQr(style, qrSide(old as Group), centre, this.pxPerMm());
     const { id, name, left, top, angle, scaleX, scaleY, flipX, flipY, opacity, shadow } = old;
     qr.set({ id, name, left, top, angle, scaleX, scaleY, flipX, flipY, opacity, shadow });
     qr.setCoords();
