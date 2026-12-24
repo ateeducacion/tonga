@@ -41,7 +41,7 @@ flowchart TD
 ## Decisiones clave
 
 - **Sin framework SPA** ([ADR 0001](adr/0001-no-spa-framework.md)). La UI son unas pocas vistas que se repintan con funciones `render*` a partir del estado del editor.
-- **Fabric.js 7 directamente**, sin TOAST UI Image Editor ([ADR 0002](adr/0002-fabric-7.md)). Solo APIs públicas: ESLint rechaza `obj._algo` y limita los imports de `fabric` a `src/canvas`, `src/export` y `src/import`.
+- **Fabric.js 7 directamente**, sin TOAST UI Image Editor ([ADR 0002](adr/0002-fabric-7.md)). Solo APIs públicas: el linter rechaza `obj._algo` y limita los imports de `fabric` a `src/canvas`, `src/export` y `src/import`.
 - **Origen `center`** para todas las posiciones (valor por defecto de Fabric 7), declarado de forma explícita. La geometría usa `getCenterPoint`, `setPositionByOrigin` y `getBoundingRect`, nunca cálculos a mano sobre `left`/`top`.
 - **Formato propio** `.tonga`: el documento de Tonga contiene el `toObject()` de cada objeto, pero el orden, los nombres, la visibilidad y el bloqueo pertenecen a Tonga ([docs/PROJECT-FORMAT.md](PROJECT-FORMAT.md)).
 - **Imágenes por contenido.** Una imagen importada se guarda una vez con su SHA-256, y el documento y el historial solo guardan `asset:<hash>`. Así el historial y el autoguardado siguen siendo pequeños aunque haya fotos grandes.

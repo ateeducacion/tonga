@@ -62,7 +62,7 @@ Métricas: [MODERNIZATION-REPORT.md](MODERNIZATION-REPORT.md) (generado por `scr
 7. ~~**Lighthouse CI**~~ → **resuelto**: `lighthouse.yml` audita la web publicada tras cada despliegue. Es informativo: deja un resumen y avisa si baja del nivel medido, pero no bloquea.
 8. **Capturas visuales** no bloqueantes: no hay comparación automática de píxeles.
 9. ~~**Rama `gh-pages`**~~ → **borrada** (Pages se despliega con artifacts).
-10. ~~**Pull requests de Dependabot anteriores**~~ → **cerrados**, con su explicación. Dependabot ya no propone TypeScript ≥ 6.1 (incompatible con typescript-eslint) ni versiones mayores de `@types/node` (Tonga apunta a Node 24 LTS).
+10. ~~**Pull requests de Dependabot anteriores**~~ → **cerrados**, con su explicación. Dependabot no propone versiones mayores de `@types/node` (Tonga apunta a Node 24 LTS).
 11. **Imágenes grandes**: 31 imágenes de la biblioteca miden más de 2.048 px. Funcionan, pero se podrían generar derivados más ligeros en el build.
 12. **El PDF es una imagen** (texto no seleccionable).
 13. **Memoria con imágenes muy grandes**: el límite de 8.192 px por lado protege, pero una foto de 8.192² ocupa unos 256 MB decodificada.

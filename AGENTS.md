@@ -13,7 +13,7 @@ Tonga es una aplicación de dibujo estática para el aula: TypeScript, HTML y CS
 
 ## Tecnologías permitidas
 
-TypeScript, HTML semántico, CSS con custom properties, Fabric.js y `uqr` (las únicas dependencias de runtime; ver ADR 0010), Vite, Vitest, Playwright y ESLint.
+TypeScript, HTML semántico, CSS con custom properties, Fabric.js y `uqr` (las únicas dependencias de runtime; ver ADR 0010), Vite, Vitest, Playwright y Bun (solo como linter y comprobador de tipos; ver ADR 0012).
 
 No se introduce React, Vue, Angular, Svelte, Redux ni otro framework sin un ADR en `docs/adr/` que demuestre que simplifica el producto. Tampoco jQuery, axios, lodash, moment, Bootstrap JS ni fuentes de iconos completas. Una dependencia nueva tiene que quitar más complejidad de la que añade; antes de añadirla se consulta su documentación oficial (y Context7), su licencia, su mantenimiento y sus advisories.
 
@@ -23,8 +23,8 @@ No se introduce React, Vue, Angular, Svelte, Redux ni otro framework sin un ADR 
 UI (src/ui, src/app) → Editor (src/canvas/editor.ts) → Documento (src/project) → Fabric.js
 ```
 
-- Solo `src/canvas/`, `src/export/` y `src/import/` importan `fabric` (ESLint lo impone).
-- **Nunca se usan miembros privados** de Fabric (`obj._algo`); ESLint rechaza cualquier acceso a propiedades que empiecen por `_`.
+- Solo `src/canvas/`, `src/export/` y `src/import/` importan `fabric` (el linter lo impone).
+- **Nunca se usan miembros privados** de Fabric (`obj._algo`); el linter rechaza cualquier acceso a propiedades que empiecen por `_`.
 - El documento es el formato `.tonga` ([docs/PROJECT-FORMAT.md](docs/PROJECT-FORMAT.md)), nunca un volcado del canvas de Fabric. Un cambio de formato sube `version` y añade una migración en `src/project/schema.ts` con su test.
 - Las posiciones usan el origen `center` (valor por defecto de Fabric 7).
 - Las imágenes del usuario se guardan por contenido (`asset:<sha256>`) en IndexedDB; las de la biblioteca, por su ruta `repositorios/…`.
@@ -37,8 +37,8 @@ Detalle en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ```bash
 npm ci
 npm run dev          # desarrollo
-npm run lint         # ESLint
-npm run typecheck    # tsc
+npm run lint         # bun lint (reglas en bunfig.toml)
+npm run typecheck    # bun check (lee tsconfig.json)
 npm test             # Vitest (unitarios)
 npm run coverage     # con umbrales de cobertura (los exige el CI)
 make mutation        # mutation testing con Stryker (local, no bloquea; ver docs/TESTING.md)
