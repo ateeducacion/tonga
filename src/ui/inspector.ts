@@ -8,6 +8,7 @@ import type { QrCornerShape, QrModuleShape } from '../canvas/qr';
 import { NO_ADJUSTMENTS, NO_CROP, type ImageAdjustments, type ImageCrop } from '../canvas/image';
 import { HEX_COLOR } from '../project/schema';
 import { putAsset } from '../persistence/store';
+import { importImageAsset } from '../import/load';
 import { announce, byId, h, iconButton, toast } from './dom';
 import { icon, type IconName } from './icons';
 
@@ -429,10 +430,20 @@ function qrFields(editor: Editor, info: SelectionInfo, actions: InspectorActions
   const corners = h('label', {}, 'Forma de las esquinas', corSel);
   bind(modules, 'qrModules', (v) => set({ moduleShape: v as QrModuleShape }), 'change');
   bind(corners, 'qrCorners', (v) => set({ cornerShape: v as QrCornerShape }), 'change');
-  // Centre image (logo): choose one from the library, or remove it.
+  // Centre image (logo): choose one from the library, upload your own, or remove it.
   const choose = h('button', { type: 'button', class: 'btn' }, hasImage ? 'Cambiar la imagen' : 'Elegir de la biblioteca');
   choose.addEventListener('click', () => void actions.pickQrImage().then((src) => { if (src) set({ image: src }); }));
-  const buttons = h('div', { class: 'dialog-actions' }, choose);
+  const file = h('input', { type: 'file', accept: 'image/*', hidden: 'hidden' }) as HTMLInputElement;
+  const upload = h('button', { type: 'button', class: 'btn' }, 'Subir imagen');
+  upload.addEventListener('click', () => file.click());
+  file.addEventListener('change', () => {
+    const chosen = file.files?.[0];
+    file.value = '';
+    if (!chosen) return;
+    // Validate (type, byte and pixel limits, SVG sanitising) before storing, so a bad file is never kept.
+    void importImageAsset(chosen).then((src) => set({ image: src })).catch((err) => toast((err as Error).message, 'error'));
+  });
+  const buttons = h('div', { class: 'dialog-actions' }, choose, upload, file);
   if (hasImage) {
     const remove = h('button', { type: 'button', class: 'btn' }, 'Quitar');
     remove.addEventListener('click', () => set({ image: null }));
@@ -443,7 +454,7 @@ function qrFields(editor: Editor, info: SelectionInfo, actions: InspectorActions
     buttons,
     h('p', { class: 'muted' }, hasImage
       ? 'Con una imagen central el código va en cuadrados y sube a nivel H, para que se siga leyendo.'
-      : 'Pon un logo en el centro. El código pasará a módulos cuadrados para que se siga leyendo.'));
+      : 'Elige un logo de la biblioteca o sube el tuyo. El código pasará a módulos cuadrados para que se siga leyendo.'));
   return [
     text,
     colour('Color del código', 'qrColor', (c) => set({ color: c })),
