@@ -276,6 +276,16 @@ export function readQr(o: unknown): QrStyle | null {
   };
 }
 
+/**
+ * The code's side in px: the light square under the modules, which keeps the true size whatever
+ * tactile mark surrounds it. Regenerating from the group's own `width` would fold a frame's extra
+ * width into the next code and grow it on every edit.
+ */
+export function qrSide(o: Group): number {
+  const [light] = o.getObjects() as [Rect];
+  return light.width;
+}
+
 /** Accessible text for a QR code: a short name and a longer description of where it leads, for screen readers. */
 export function qrAltText({ text, caption }: Pick<QrStyle, 'text' | 'caption'>): { label: string; desc: string } {
   return {

@@ -230,4 +230,16 @@ describe('Editor QR codes', () => {
     expect(editor.inspect()?.qr?.mark).toBe('none');
     expect(editor.inspect()?.width ?? 0).toBeCloseTo(plainWidth, 0); // back to the bare code
   });
+
+  it('keeps a framed code the same size through repeated colour changes', async () => {
+    editor.addQr('https://example.org');
+    editor.select([editor.layers()[0]?.id ?? '']);
+    await editor.setQr({ mark: 'frame-solid' });
+    const framedWidth = editor.inspect()?.width ?? 0;
+    await editor.setQr({ color: '#e11d48' });
+    await editor.setQr({ color: '#16a34a' });
+    await editor.setQr({ color: '#2563eb' });
+    expect(editor.inspect()?.qr?.mark).toBe('frame-solid'); // still framed
+    expect(editor.inspect()?.width ?? 0).toBeCloseTo(framedWidth, 0); // and no bigger than the first frame
+  });
 });
