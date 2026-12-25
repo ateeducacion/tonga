@@ -495,6 +495,7 @@ export class Editor {
     this.width = width;
     this.height = height;
     this.applySize();
+    this.regenerateQrMarks(); // the A4 fit (and px-per-mm) just changed: keep each code's mark at its real mm
     await applyBackground(this.canvas, { width, height, background: this.background }, this.resolve);
     this.commit();
   }
@@ -782,10 +783,21 @@ export class Editor {
    * keystroke in the size field) coalesce into a single undo step.
    */
   private rebakeQr(old: Group, side: number, key: string | null = null): void {
+    if (!this.replaceQr(old, side)) return;
+    this.canvas.requestRenderAll();
+    this.commit(key);
+  }
+
+  /**
+   * Swaps a QR group for a fresh one `side` px wide at the current px-per-mm, in place and selected as
+   * before, without committing. `rebakeQr` wraps one swap in an undo step; a canvas resize swaps every
+   * code at once and commits a single step afterwards. Returns the new group, or null if it is gone.
+   */
+  private replaceQr(old: Group, side: number): Group | null {
     const style = readQr(old);
-    if (!style) return;
+    if (!style) return null;
     const index = this.canvas.getObjects().indexOf(old);
-    if (index < 0) return;
+    if (index < 0) return null;
     const centre = style.image ? (old.getObjects().find((o) => o instanceof FabricImage) as FabricImage | undefined) : undefined;
     const wasActive = this.canvas.getActiveObject() === old;
     const qr = makeQr(style, side, centre, this.pxPerMm());
@@ -795,8 +807,19 @@ export class Editor {
     this.canvas.remove(old);
     this.canvas.insertAt(index, qr);
     if (wasActive) this.canvas.setActiveObject(qr);
-    this.canvas.requestRenderAll();
-    this.commit(key);
+    return qr;
+  }
+
+  /**
+   * The A4 fit, and so px-per-mm, changes with the canvas size, so a code's tactile mark (built in px for
+   * the old fit) would print at the wrong millimetres. Rebuild every code at the new px-per-mm, keeping its
+   * own pixel side, so the mark keeps its real millimetres. The caller commits the single resulting step.
+   */
+  private regenerateQrMarks(): void {
+    // Iterate a snapshot: replaceQr removes and re-inserts in the live object list as it swaps each code.
+    for (const o of [...this.canvas.getObjects()]) {
+      if (o instanceof Group && readQr(o)) this.replaceQr(o, Math.max(1, qrSide(o) * Math.abs(o.scaleX || 1)));
+    }
   }
 
   /** A gradient fill on every selected shape; null turns it back into its first colour. */

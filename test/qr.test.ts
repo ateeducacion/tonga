@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Circle, FabricImage, Group, Rect } from 'fabric';
 import { Editor } from '../src/canvas/editor';
-import { makeQr, QR_MAX_LENGTH, QR_QUIET_ZONE, qrPathData, qrSide, readQr } from '../src/canvas/qr';
+import { makeQr, QR_MARK_MM, QR_MAX_LENGTH, QR_QUIET_ZONE, qrPathData, qrSide, readQr } from '../src/canvas/qr';
+import { a4Layout } from '../src/export/pdf';
 import { UserError } from '../src/errors';
 import { newProject, parseProject, serializeProject, type Project } from '../src/project/schema';
 import { smallestQrPrintCm, pdfQrSizeWarning } from '../src/export/pdf-size';
@@ -321,6 +322,28 @@ describe('Editor QR codes', () => {
         expect(readQr(group)?.mark).toBe(mark);
         editor.removeSelected();
       }
+    }
+  });
+
+  it('keeps the tactile mark at its real millimetres when the canvas is resized (#123)', async () => {
+    const pxPerMm = (w: number, h: number) => 72 / 25.4 / (a4Layout(w, h).box[2] / w);
+    const nominalMm = { 'frame-solid': QR_MARK_MM.thickness, 'frame-dotted': QR_MARK_MM.dotDiameter } as const;
+    for (const mark of ['frame-solid', 'frame-dotted'] as const) {
+      editor.addQr('https://example.org');
+      editor.select([editor.layers()[0]?.id ?? '']);
+      await editor.setQr({ mark });
+      let group = editor.canvas.getActiveObject() as Group;
+      const sideBefore = qrSide(group);
+      const mmBefore = markSizePx(group, mark) / pxPerMm(editor.size.width, editor.size.height);
+      expect(mmBefore).toBeCloseTo(nominalMm[mark], 2); // the mark starts at its nominal 1.5 mm
+
+      await editor.resizeCanvas(600, 600); // a bigger canvas changes the A4 fit, so px-per-mm changes
+
+      group = editor.canvas.getObjects().find((o) => o instanceof Group && readQr(o)) as Group;
+      expect(qrSide(group)).toBeCloseTo(sideBefore, 6); // the code keeps its own pixel side
+      const mmAfter = markSizePx(group, mark) / pxPerMm(editor.size.width, editor.size.height);
+      expect(mmAfter).toBeCloseTo(nominalMm[mark], 2); // and the mark still measures its real millimetres
+      editor.removeSelected();
     }
   });
 
