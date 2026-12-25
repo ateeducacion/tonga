@@ -3,7 +3,7 @@ import { Circle, FabricImage, Group, Rect } from 'fabric';
 import { Editor } from '../src/canvas/editor';
 import { makeQr, QR_MAX_LENGTH, QR_QUIET_ZONE, qrPathData, qrSide, readQr } from '../src/canvas/qr';
 import { UserError } from '../src/errors';
-import { newProject, parseProject, serializeProject } from '../src/project/schema';
+import { newProject, parseProject, serializeProject, type Project } from '../src/project/schema';
 import { smallestQrPrintCm, pdfQrSizeWarning } from '../src/export/pdf-size';
 
 describe('qrPathData', () => {
@@ -291,5 +291,40 @@ describe('Editor QR codes', () => {
 
       editor.removeSelected();
     }
+  });
+
+  it('keeps the centre image when a QR with one is resized in Properties (#123)', async () => {
+    editor.addQr('https://example.org');
+    editor.select([editor.layers()[0]?.id ?? '']);
+    const url = dataUrl();
+    await editor.setQr({ image: url });
+    const width = editor.inspect()?.width ?? 0;
+
+    editor.setSize(width / 2, width / 2); // resize from the Properties size field
+
+    const group = editor.canvas.getActiveObject() as Group;
+    expect(group.scaleX).toBeCloseTo(1, 6); // size baked into the code, not a group scale
+    expect(editor.inspect()?.qr?.image).toBe(url); // the centre image survives the resize
+    expect(group.getObjects().some((o) => o instanceof FabricImage)).toBe(true);
+  });
+});
+
+describe('smallestQrPrintCm edge cases', () => {
+  const qrProject = (object: Record<string, unknown>, w = 800, h = 600): Project =>
+    ({
+      format: 'tonga', version: 1, title: '',
+      canvas: { width: w, height: h, background: { kind: 'transparent' } },
+      layers: [{ id: 'a', type: 'group', name: 'QR', visible: true, locked: false, object }],
+    }) as unknown as Project;
+
+  it('falls back to the group width when the code has no background square', () => {
+    // No `objects` array means no light square to read, so it uses the group width instead.
+    const cm = smallestQrPrintCm(qrProject({ qr: 'https://example.org', width: 120, scaleX: 1 }));
+    expect(cm).not.toBeNull();
+    expect(cm as number).toBeGreaterThan(0);
+  });
+
+  it('returns null when the canvas has no size', () => {
+    expect(smallestQrPrintCm(qrProject({ qr: 'x', width: 120 }, 0, 0))).toBeNull();
   });
 });
