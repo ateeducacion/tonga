@@ -4,7 +4,7 @@
 import { GRID_SIZE, type AlignEdge, type Editor, type SelectionInfo } from '../canvas/editor';
 import { DEFAULT_SHADOW, type GradientDirection, type LineStyle, type ShadowStyle } from '../canvas/styles';
 import { CLASSROOM_FONTS, SYSTEM_FONTS } from '../canvas/fonts';
-import type { QrCornerShape, QrModuleShape } from '../canvas/qr';
+import type { QrCornerShape, QrMark, QrModuleShape } from '../canvas/qr';
 import { contrastRatio, relativeLuminance } from '../canvas/contrast';
 import { NO_ADJUSTMENTS, NO_CROP, type ImageAdjustments, type ImageCrop } from '../canvas/image';
 import { HEX_COLOR } from '../project/schema';
@@ -91,6 +91,7 @@ function syncValues(form: HTMLFormElement, info: SelectionInfo | null, editor: E
         strokeWidth: String(info.strokeWidth ?? 0),
         qrtext: info.qr?.text ?? '', qrcaption: info.qr?.caption ?? '',
         qrModules: info.qr?.moduleShape ?? 'square', qrCorners: info.qr?.cornerShape ?? 'square',
+        qrMark: info.qr?.mark ?? 'none',
         text: info.text?.text ?? '', fontFamily: info.text?.fontFamily ?? '', fontSize: String(info.text?.fontSize ?? ''), textAlign: info.text?.textAlign ?? '',
       }
     : { cw: String(editor.size.width), ch: String(editor.size.height), pencilWidth: String(editor.pencil.width) };
@@ -458,6 +459,15 @@ function qrFields(editor: Editor, info: SelectionInfo, actions: InspectorActions
   const corners = h('label', {}, 'Forma de las esquinas', corSel);
   bind(modules, 'qrModules', (v) => set({ moduleShape: v as QrModuleShape }), 'change');
   bind(corners, 'qrCorners', (v) => set({ cornerShape: v as QrCornerShape }), 'change');
+  // Tactile locator mark (ONCE Comisión Braille): a frame around the code to find it by touch.
+  const markSel = h('select', { name: 'qrMark' },
+    h('option', { value: 'none' }, 'Ninguna'),
+    h('option', { value: 'frame-solid' }, 'Marco continuo'),
+    h('option', { value: 'frame-dotted' }, 'Marco de puntos'));
+  const mark = h('div', { class: 'field' },
+    h('label', {}, 'Marca táctil', markSel),
+    h('p', { class: 'muted' }, 'Una marca alrededor del código, con medidas reales, para localizarlo al tacto. Se imprime en plano; sirve de guía para darle relieve.'));
+  bind(mark, 'qrMark', (v) => set({ mark: v as QrMark }), 'change');
   // Centre image (logo): choose one from the library, upload your own, or remove it.
   const choose = h('button', { type: 'button', class: 'btn' }, hasImage ? 'Cambiar la imagen' : 'Elegir de la biblioteca');
   choose.addEventListener('click', () => void actions.pickQrImage().then((src) => { if (src) set({ image: src }); }));
@@ -491,6 +501,7 @@ function qrFields(editor: Editor, info: SelectionInfo, actions: InspectorActions
     h('p', { class: 'muted qr-warn', 'data-qr-warn': '', role: 'status', hidden: 'hidden' }),
     modules,
     corners,
+    mark,
     image,
   ];
 }

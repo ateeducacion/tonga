@@ -11,8 +11,9 @@ import {
   applyBackground, layerType, prepareBackground, prepareLayers, prepareProject, putBackground, putProject, readProject, setLocked, type SourceResolver,
 } from './document';
 import './controls';
+import { a4Layout } from '../export/pdf';
 import { loadFonts } from './fonts';
-import { makeQr, readQr, type QrStyle } from './qr';
+import { makeQr, qrSide, readQr, type QrStyle } from './qr';
 import type { ShapeKind } from './shapes';
 import {
   DEFAULT_SHADOW, DEFAULT_STROKE, dashFor, defaultShapeDimensions, isOpenShape, lineStyleOf, makeGradient, makeShape, makeText, readGradient,
@@ -698,9 +699,20 @@ export class Editor {
     return shadow === undefined ? rest : { ...rest, shadow: shadow ? new Shadow(shadow as ShadowStyle) : null };
   }
 
+  /**
+   * Pixels per millimetre on the printed A4 page. The drawing is printed fit to A4 with a uniform
+   * scale, so one canvas pixel is the same physical size in both axes, independent of any object's
+   * size; this lets a tactile mark keep its real millimetres on paper whatever size the code has.
+   */
+  private pxPerMm(): number {
+    const { box } = a4Layout(this.width, this.height);
+    const ptPerPx = box[2] / this.width; // the uniform fit scale, in points per canvas pixel
+    return 72 / 25.4 / ptPerPx; // (points per mm) / (points per px) = px per mm
+  }
+
   /** A QR code for a link (or any text), dark on white, at the centre of the canvas. */
   addQr(text: string): void {
-    this.place(makeQr({ text: text.trim(), color: DEFAULT_STROKE, background: '#ffffff' }, this.unit()), 'group', undefined, 'Código QR');
+    this.place(makeQr({ text: text.trim(), color: DEFAULT_STROKE, background: '#ffffff' }, this.unit(), undefined, this.pxPerMm()), 'group', undefined, 'Código QR');
   }
 
   // Changes to a QR run one at a time: each awaits the previous, so two quick edits (an image loads
@@ -730,7 +742,9 @@ export class Editor {
     // longer on the canvas, drop this change instead of reinserting a stale copy.
     const index = this.canvas.getObjects().indexOf(old);
     if (index < 0) return;
-    const qr = makeQr(style, old.width, centre);
+    // `old.width` would include any tactile mark around the code, so regenerating from it grows the
+    // code on every edit; its light square keeps the true side, mark or not.
+    const qr = makeQr(style, qrSide(old as Group), centre, this.pxPerMm());
     const { id, name, left, top, angle, scaleX, scaleY, flipX, flipY, opacity, shadow } = old;
     qr.set({ id, name, left, top, angle, scaleX, scaleY, flipX, flipY, opacity, shadow });
     qr.setCoords();
@@ -739,6 +753,30 @@ export class Editor {
     this.canvas.setActiveObject(qr);
     this.canvas.requestRenderAll();
     this.commit();
+  }
+
+  /**
+   * Replaces a QR group with a fresh one `side` px wide, with no group scale (scaleX/scaleY = 1), so its
+   * tactile mark keeps its real millimetres whatever the code's size. Keeps place, angle, flip and layer,
+   * and reuses the centre image already in the group. Commits under `key`, so repeated resizes (one per
+   * keystroke in the size field) coalesce into a single undo step.
+   */
+  private rebakeQr(old: Group, side: number, key: string | null = null): void {
+    const style = readQr(old);
+    if (!style) return;
+    const index = this.canvas.getObjects().indexOf(old);
+    if (index < 0) return;
+    const centre = style.image ? (old.getObjects().find((o) => o instanceof FabricImage) as FabricImage | undefined) : undefined;
+    const wasActive = this.canvas.getActiveObject() === old;
+    const qr = makeQr(style, side, centre, this.pxPerMm());
+    const { id, name, left, top, angle, flipX, flipY, opacity, shadow } = old;
+    qr.set({ id, name, left, top, angle, flipX, flipY, opacity, shadow });
+    qr.setCoords();
+    this.canvas.remove(old);
+    this.canvas.insertAt(index, qr);
+    if (wasActive) this.canvas.setActiveObject(qr);
+    this.canvas.requestRenderAll();
+    this.commit(key);
   }
 
   /** A gradient fill on every selected shape; null turns it back into its first colour. */
@@ -1086,6 +1124,14 @@ export class Editor {
   setSize(width: number, height: number, key: string | null = null): void {
     const o = this.canvas.getActiveObject();
     if (!o || width <= 0 || height <= 0) return;
+    // A QR code resizes by its code side, not by scaling the group: the tactile mark is a child, so
+    // scaling the group would shrink the mark too and lose its real millimetres on the printed page.
+    // Regenerating keeps the mark at its physical size and the code square (its width sets the side).
+    if (o instanceof Group && readQr(o)) {
+      const ratio = width / (o.getScaledWidth() || 1);
+      this.rebakeQr(o, Math.max(1, qrSide(o) * (o.scaleX || 1) * ratio), key);
+      return;
+    }
     // A uniform stroke keeps its width when the object scales, so only the rest is scaled.
     const sw = o.strokeUniform ? o.strokeWidth : 0;
     const baseW = (o.getScaledWidth() - sw) / o.scaleX;
