@@ -17,7 +17,12 @@ export function smallestQrPrintCm(project: Project): number | null {
   const visit = (o: Record<string, unknown>, scale: number): void => {
     if (o.visible === false) return;
     if (typeof o.qr === 'string') {
-      const side = Number(o.width ?? 0) * Number(o.scaleX ?? 1) * scale; // the code is square; its width is its side
+      // `o.width` is the group's width, which a tactile mark widens; the light square under the
+      // modules keeps the code's true side, mark or not (as `qrSide` does in the editor). Fall back
+      // to the group width when the background square is missing.
+      const bg = Array.isArray(o.objects) && isRecord(o.objects[0]) ? o.objects[0] : null;
+      const codeWidth = bg && typeof bg.width === 'number' ? bg.width * Number(bg.scaleX ?? 1) : Number(o.width ?? 0);
+      const side = codeWidth * Number(o.scaleX ?? 1) * scale; // the code is square; its width is its side
       if (side > 0) smallest = Math.min(smallest, side * fit * PT_TO_CM);
       return;
     }
