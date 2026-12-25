@@ -36,6 +36,7 @@ describe('library search', () => {
 describe('catalogue builder (RULE-105/044/112)', () => {
   it('tolerates BOM, CRLF and blank lines', () => {
     expect(parseLines('\uFEFFa.png|A\r\n\r\nb.png|B|tongaappfondo\r\n')).toEqual([['a.png', 'A'], null, ['b.png', 'B', 'tongaappfondo'], null]);
+    expect(parseLines('a.png|A||Una descripción')).toEqual([['a.png', 'A', '', 'Una descripción']]);
   });
 
   it('builds the real catalogue without errors: sections, collections, background flag and rights', () => {
@@ -46,6 +47,29 @@ describe('catalogue builder (RULE-105/044/112)', () => {
     const bg = real.assets.find((a: { id: string }) => a.id === 'escenarios/Auditorio_fondo.png');
     expect(bg).toMatchObject({ title: 'Auditorio', background: true, license: 'CC-BY-SA-4.0', creator: 'Gobierno de Canarias' });
     expect(new Set(real.assets.map((a: { id: string }) => a.id)).size).toBe(real.assets.length);
+  });
+
+  it('reads an optional description from the fourth field, with or without the background flag (#138)', () => {
+    const root = mkdtempSync(join(tmpdir(), 'catalog-'));
+    writeFileSync(join(root, 'lista.txt'), 'tongaappcabecera|Fauna\naves|Aves\n');
+    mkdirSync(join(root, 'aves', 'thumbnails'), { recursive: true });
+    writeFileSync(
+      join(root, 'aves', 'lista.txt'),
+      'aguila.svg|Águila||Un águila real planea sobre el risco\n' +
+        'cielo.svg|Cielo|tongaappfondo|Un cielo azul despejado\n' +
+        'canario.svg|Canario\n',
+    );
+    for (const f of ['aguila.svg', 'cielo.svg', 'canario.svg']) {
+      writeFileSync(join(root, 'aves', f), '<svg/>');
+      writeFileSync(join(root, 'aves', 'thumbnails', f), '<svg/>');
+    }
+    const { catalog: real, errors } = buildCatalog(root);
+    expect(errors).toEqual([]);
+    const get = (id: string) => real.assets.find((a: { id: string }) => a.id === id);
+    expect(get('aves/aguila.svg')).toMatchObject({ description: 'Un águila real planea sobre el risco', background: false });
+    expect(get('aves/cielo.svg')).toMatchObject({ description: 'Un cielo azul despejado', background: true });
+    expect(get('aves/canario.svg').description).toBeUndefined();
+    rmSync(root, { recursive: true });
   });
 
   it('credits each icon to Lucide (ISC) through its collection’s rights.json', () => {

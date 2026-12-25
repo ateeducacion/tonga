@@ -81,7 +81,7 @@ export function buildCatalog(root = ROOT) {
     parseLines(readFileSync(join(dir, 'lista.txt'), 'utf8')).forEach((f, i) => {
       if (!f) return;
       const where = `${dir}/lista.txt:${i + 1}`;
-      const [file, tooltip, flag] = f;
+      const [file, tooltip, flag, description] = f;
       if (!file || !IMAGE.test(file) || file.includes('/') || file.includes('..')) return void errors.push(`${where}: invalid file name "${file}"`);
       if (flag && flag !== BACKGROUND) errors.push(`${where}: unknown flag "${flag}"`);
       const id = `${key}/${file}`;
@@ -94,6 +94,8 @@ export function buildCatalog(root = ROOT) {
       assets.push({
         id,
         title: tooltip || basename(file, extname(file)).replace(/[_-]+/g, ' '),
+        // Optional accessible description (the fourth field); the third stays the tongaappfondo flag.
+        ...(description ? { description } : {}),
         collection: key,
         category: category.id,
         file: path,
