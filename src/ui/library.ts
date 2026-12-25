@@ -22,6 +22,7 @@ export class Library {
   private readonly collection = byId<HTMLSelectElement>('library-collection');
   private readonly count = byId('library-count');
   private readonly selected = byId('library-selected');
+  private readonly desc = byId('library-desc');
   private readonly addBtn = byId<HTMLButtonElement>('library-add');
   private readonly bgBtn = byId<HTMLButtonElement>('library-as-bg');
   private pickResolver: ((asset: CatalogAsset | null) => void) | null = null;
@@ -132,6 +133,18 @@ export class Library {
     this.selected.textContent = a
       ? `${a.title} · ${this.catalog?.collections.find((c) => c.id === a.collection)?.title ?? ''} · ${a.creator}, ${a.license.replaceAll('-', ' ')}`
       : 'Elige una imagen.';
+    // The image's description (its accessible text): shown at the foot and tied to the active option
+    // with aria-describedby, so a screen reader reads it after the title. The thumbnail keeps alt=""
+    // and the option's name stays the title, so nothing is read twice.
+    this.grid.querySelector('[aria-describedby]')?.removeAttribute('aria-describedby');
+    if (a?.description) {
+      this.desc.textContent = a.description;
+      this.desc.hidden = false;
+      byId(`asset-${this.active}`).setAttribute('aria-describedby', 'library-desc');
+    } else {
+      this.desc.textContent = '';
+      this.desc.hidden = true;
+    }
   }
 
   private columns(): number {
