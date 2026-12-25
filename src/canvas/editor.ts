@@ -139,7 +139,7 @@ export class Editor {
     this.canvas.on('selection:updated', changed);
     this.canvas.on('selection:cleared', changed);
     // A drag, scale or rotation ends with one object:modified: one undo step.
-    this.canvas.on('object:modified', () => this.commit());
+    this.canvas.on('object:modified', ({ target }) => this.onModified(target));
     this.canvas.on('text:changed', ({ target }) => this.commit(`text:${target.id ?? ''}`));
     this.canvas.on('text:editing:exited', () => this.history.seal());
     // Right click selects what is under the pointer (keeping a multiple selection). The menu
@@ -752,6 +752,26 @@ export class Editor {
     this.canvas.insertAt(index, qr);
     this.canvas.setActiveObject(qr);
     this.canvas.requestRenderAll();
+    this.commit();
+  }
+
+  /**
+   * A resize handle scales the whole QR group, which would shrink its tactile mark along with the code.
+   * Bake that scale into the code's side (scaleX/scaleY back to 1) so the mark keeps its real millimetres,
+   * just as the Properties size field does. Any other change (a move, a rotation, a non-QR object) commits.
+   */
+  private onModified(target?: FabricObject): void {
+    if (target instanceof Group && readQr(target)) {
+      const sx = Math.abs(target.scaleX || 1);
+      const sy = Math.abs(target.scaleY || 1);
+      // A side handle scales a single axis, a corner handle both; take the axis that moved furthest from 1
+      // and rebuild the code square at that factor, so the mark keeps its millimetres on either handle.
+      const scale = Math.abs(sx - 1) >= Math.abs(sy - 1) ? sx : sy;
+      if (Math.abs(scale - 1) > 1e-6) {
+        this.rebakeQr(target, Math.max(1, qrSide(target) * scale));
+        return;
+      }
+    }
     this.commit();
   }
 

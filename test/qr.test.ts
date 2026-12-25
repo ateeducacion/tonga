@@ -293,6 +293,37 @@ describe('Editor QR codes', () => {
     }
   });
 
+  it('keeps the tactile mark at its real size when the code is resized with the drag handles (#123)', async () => {
+    const drags = [
+      { scaleX: 0.5, scaleY: 0.5 }, // corner handle: both axes
+      { scaleX: 0.5, scaleY: 1 }, // side handle: only the x axis
+      { scaleX: 1, scaleY: 0.5 }, // side handle: only the y axis
+    ];
+    for (const mark of ['frame-solid', 'frame-dotted'] as const) {
+      for (const drag of drags) {
+        editor.addQr('https://example.org');
+        editor.select([editor.layers()[0]?.id ?? '']);
+        await editor.setQr({ mark });
+        let group = editor.canvas.getActiveObject() as Group;
+        const markBefore = markSizePx(group, mark);
+        const codeBefore = qrSide(group) * group.scaleX;
+
+        // A drag handle scales the whole group; Fabric then fires object:modified on release.
+        group.set(drag);
+        editor.canvas.fire('object:modified', { target: group });
+
+        group = editor.canvas.getActiveObject() as Group;
+        expect(group.scaleX).toBeCloseTo(1, 6); // the size is baked into the code, not left as a group scale
+        expect(group.scaleY).toBeCloseTo(1, 6);
+        expect(group.width).toBeCloseTo(group.height, 6); // the code stays square, even from a side handle
+        expect(markSizePx(group, mark)).toBeCloseTo(markBefore, 3); // the mark keeps its real millimetres
+        expect(qrSide(group) * group.scaleX).toBeLessThan(codeBefore); // and the code itself did shrink
+        expect(readQr(group)?.mark).toBe(mark);
+        editor.removeSelected();
+      }
+    }
+  });
+
   it('keeps the centre image when a QR with one is resized in Properties (#123)', async () => {
     editor.addQr('https://example.org');
     editor.select([editor.layers()[0]?.id ?? '']);
