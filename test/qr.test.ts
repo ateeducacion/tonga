@@ -254,7 +254,7 @@ describe('Editor QR codes', () => {
     const cm = smallestQrPrintCm(editor.toProject());
     expect(cm).toBeCloseTo(1.925, 2);
     expect(pdfQrSizeWarning(editor.toProject())).not.toBeNull();
-    for (const mark of ['frame-solid', 'frame-dotted'] as const) {
+    for (const mark of ['frame-solid', 'frame-dotted', 'angle'] as const) {
       await editor.setQr({ mark });
       expect(smallestQrPrintCm(editor.toProject())).toBeCloseTo(cm!, 2);
       expect(pdfQrSizeWarning(editor.toProject())).not.toBeNull();
