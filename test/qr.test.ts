@@ -4,6 +4,7 @@ import { Editor } from '../src/canvas/editor';
 import { makeQr, QR_MAX_LENGTH, QR_QUIET_ZONE, qrPathData, readQr } from '../src/canvas/qr';
 import { UserError } from '../src/errors';
 import { newProject, parseProject, serializeProject } from '../src/project/schema';
+import { smallestQrPrintCm, pdfQrSizeWarning } from '../src/export/pdf-size';
 
 describe('qrPathData', () => {
   it('draws a version 1 code (21 modules) inside its quiet zone, finder pattern first', () => {
@@ -241,5 +242,19 @@ describe('Editor QR codes', () => {
     await editor.setQr({ color: '#2563eb' });
     expect(editor.inspect()?.qr?.mark).toBe('frame-solid'); // still framed
     expect(editor.inspect()?.width ?? 0).toBeCloseTo(framedWidth, 0); // and no bigger than the first frame
+  });
+
+  it('keeps the PDF size warning when a tactile frame is added', async () => {
+    editor.addQr('https://example.org');
+    editor.select([editor.layers()[0]?.id ?? '']);
+    editor.setSize(55, 55);
+    const cm = smallestQrPrintCm(editor.toProject());
+    expect(cm).toBeCloseTo(1.925, 2);
+    expect(pdfQrSizeWarning(editor.toProject())).not.toBeNull();
+    for (const mark of ['frame-solid', 'frame-dotted'] as const) {
+      await editor.setQr({ mark });
+      expect(smallestQrPrintCm(editor.toProject())).toBeCloseTo(cm!, 2);
+      expect(pdfQrSizeWarning(editor.toProject())).not.toBeNull();
+    }
   });
 });
