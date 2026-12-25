@@ -755,6 +755,30 @@ export class Editor {
     this.commit();
   }
 
+  /**
+   * Replaces a QR group with a fresh one `side` px wide, with no group scale (scaleX/scaleY = 1), so its
+   * tactile mark keeps its real millimetres whatever the code's size. Keeps place, angle, flip and layer,
+   * and reuses the centre image already in the group. Commits under `key`, so repeated resizes (one per
+   * keystroke in the size field) coalesce into a single undo step.
+   */
+  private rebakeQr(old: Group, side: number, key: string | null = null): void {
+    const style = readQr(old);
+    if (!style) return;
+    const index = this.canvas.getObjects().indexOf(old);
+    if (index < 0) return;
+    const centre = style.image ? (old.getObjects().find((o) => o instanceof FabricImage) as FabricImage | undefined) : undefined;
+    const wasActive = this.canvas.getActiveObject() === old;
+    const qr = makeQr(style, side, centre, this.pxPerMm());
+    const { id, name, left, top, angle, flipX, flipY, opacity, shadow } = old;
+    qr.set({ id, name, left, top, angle, flipX, flipY, opacity, shadow });
+    qr.setCoords();
+    this.canvas.remove(old);
+    this.canvas.insertAt(index, qr);
+    if (wasActive) this.canvas.setActiveObject(qr);
+    this.canvas.requestRenderAll();
+    this.commit(key);
+  }
+
   /** A gradient fill on every selected shape; null turns it back into its first colour. */
   setGradient(gradient: GradientFill | null): void {
     for (const o of this.selected()) {
@@ -1100,6 +1124,14 @@ export class Editor {
   setSize(width: number, height: number, key: string | null = null): void {
     const o = this.canvas.getActiveObject();
     if (!o || width <= 0 || height <= 0) return;
+    // A QR code resizes by its code side, not by scaling the group: the tactile mark is a child, so
+    // scaling the group would shrink the mark too and lose its real millimetres on the printed page.
+    // Regenerating keeps the mark at its physical size and the code square (its width sets the side).
+    if (o instanceof Group && readQr(o)) {
+      const ratio = width / (o.getScaledWidth() || 1);
+      this.rebakeQr(o, Math.max(1, qrSide(o) * (o.scaleX || 1) * ratio), key);
+      return;
+    }
     // A uniform stroke keeps its width when the object scales, so only the rest is scaled.
     const sw = o.strokeUniform ? o.strokeWidth : 0;
     const baseW = (o.getScaledWidth() - sw) / o.scaleX;

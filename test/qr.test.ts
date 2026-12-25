@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { FabricImage, Group } from 'fabric';
+import { Circle, FabricImage, Group, Rect } from 'fabric';
 import { Editor } from '../src/canvas/editor';
-import { makeQr, QR_MAX_LENGTH, QR_QUIET_ZONE, qrPathData, readQr } from '../src/canvas/qr';
+import { makeQr, QR_MAX_LENGTH, QR_QUIET_ZONE, qrPathData, qrSide, readQr } from '../src/canvas/qr';
 import { UserError } from '../src/errors';
 import { newProject, parseProject, serializeProject } from '../src/project/schema';
 import { smallestQrPrintCm, pdfQrSizeWarning } from '../src/export/pdf-size';
@@ -255,6 +255,41 @@ describe('Editor QR codes', () => {
       await editor.setQr({ mark });
       expect(smallestQrPrintCm(editor.toProject())).toBeCloseTo(cm!, 2);
       expect(pdfQrSizeWarning(editor.toProject())).not.toBeNull();
+    }
+  });
+
+  // The printed size of a mark piece: its own size times the group's scale. The mark must keep its real
+  // millimetres however the code is resized, so this must not change when the code shrinks.
+  const markSizePx = (g: Group, mark: 'frame-solid' | 'frame-dotted'): number => {
+    const objs = g.getObjects();
+    if (mark === 'frame-solid') {
+      const frame = objs.find((o) => o instanceof Rect && o.fill === 'transparent' && !!o.stroke) as Rect;
+      return frame.strokeWidth * g.scaleX;
+    }
+    const dot = objs.find((o) => o instanceof Circle) as Circle;
+    return 2 * dot.radius * g.scaleX;
+  };
+
+  it('keeps the tactile mark at its real size when the code is resized in Properties (#123)', async () => {
+    for (const mark of ['frame-solid', 'frame-dotted'] as const) {
+      editor.addQr('https://example.org');
+      editor.select([editor.layers()[0]?.id ?? '']);
+      await editor.setQr({ mark });
+      let group = editor.canvas.getActiveObject() as Group;
+      const markBefore = markSizePx(group, mark);
+      const codeBefore = qrSide(group) * group.scaleX;
+      const width = editor.inspect()?.width ?? 0;
+
+      editor.setSize(width / 2, width / 2); // halve it from the Properties size field
+
+      group = editor.canvas.getActiveObject() as Group;
+      expect(group.scaleX).toBeCloseTo(1, 6); // the size lives in the code's side, not a group scale
+      expect(group.scaleY).toBeCloseTo(1, 6);
+      expect(markSizePx(group, mark)).toBeCloseTo(markBefore, 3); // the mark keeps its real millimetres
+      expect(qrSide(group) * group.scaleX).toBeLessThan(codeBefore); // and the code itself did shrink
+      expect(editor.inspect()?.qr?.mark).toBe(mark); // still marked
+
+      editor.removeSelected();
     }
   });
 });
