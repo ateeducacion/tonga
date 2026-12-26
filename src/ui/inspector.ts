@@ -459,14 +459,15 @@ function qrFields(editor: Editor, info: SelectionInfo, actions: InspectorActions
   const corners = h('label', {}, 'Forma de las esquinas', corSel);
   bind(modules, 'qrModules', (v) => set({ moduleShape: v as QrModuleShape }), 'change');
   bind(corners, 'qrCorners', (v) => set({ cornerShape: v as QrCornerShape }), 'change');
-  // Tactile locator mark (ONCE Comisión Braille): a frame around the code to find it by touch.
+  // Tactile locator mark (ONCE Comisión Braille): a frame or a corner angle to find the code by touch.
   const markSel = h('select', { name: 'qrMark' },
     h('option', { value: 'none' }, 'Ninguna'),
     h('option', { value: 'frame-solid' }, 'Marco continuo'),
-    h('option', { value: 'frame-dotted' }, 'Marco de puntos'));
+    h('option', { value: 'frame-dotted' }, 'Marco de puntos'),
+    h('option', { value: 'angle' }, 'Ángulo'));
   const mark = h('div', { class: 'field' },
     h('label', {}, 'Marca táctil', markSel),
-    h('p', { class: 'muted' }, 'Una marca alrededor del código, con medidas reales, para localizarlo al tacto. Se imprime en plano; sirve de guía para darle relieve.'));
+    h('p', { class: 'muted' }, 'Una marca junto al código, con medidas reales, para localizarlo al tacto. Se imprime en plano; sirve de guía para darle relieve.'));
   bind(mark, 'qrMark', (v) => set({ mark: v as QrMark }), 'change');
   // Centre image (logo): choose one from the library, upload your own, or remove it.
   const choose = h('button', { type: 'button', class: 'btn' }, hasImage ? 'Cambiar la imagen' : 'Elegir de la biblioteca');

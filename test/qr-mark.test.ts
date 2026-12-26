@@ -1,10 +1,11 @@
 // @vitest-environment node
-// The tactile locator mark around a QR code (#123, part 1: frame). Measured in real millimetres
-// (ONCE Comisión Braille), turned into pixels with a document pxPerMm, and drawn outside the code's
-// quiet zone so the code still decodes. makeQr builds plain Fabric objects, so this runs under bun.
+// The tactile locator mark of a QR code (#123): a frame all around it, or a right angle at one corner.
+// Measured in real millimetres (ONCE Comisión Braille), turned into pixels with a document pxPerMm, and
+// drawn outside the code's quiet zone so the code still decodes. makeQr builds plain Fabric objects, so
+// this runs under bun.
 import { Circle, Rect } from 'fabric';
 import { describe, expect, it } from 'vitest';
-import { QR_MARK_MM, makeQr, readQr } from '../src/canvas/qr';
+import { QR_MARK_MM, makeQr, readQr, type QrMark } from '../src/canvas/qr';
 
 const TEXT = 'https://example.org';
 const PX_PER_MM = 4; // a round document scale for the sums below
@@ -19,6 +20,14 @@ describe('tactile mark (#123)', () => {
     expect(readQr(plain)?.mark).toBe('none');
     expect(makeQr({ ...base, mark: 'none' }, 200, undefined, PX_PER_MM).width).toBe(plain.width);
     expect(makeQr({ ...base, mark: 'frame-solid' }, 200).width).toBe(plain.width); // no pxPerMm → no mark
+    expect(makeQr({ ...base, mark: 'angle' }, 200).width).toBe(plain.width);
+  });
+
+  it('draws nothing for a mark it does not know, such as one from a newer Tonga', () => {
+    const plain = makeQr(base, 200);
+    const qr = makeQr({ ...base, mark: 'hexagon' as QrMark }, 200, undefined, PX_PER_MM);
+    expect(qr.getObjects()).toHaveLength(plain.getObjects().length);
+    expect(qr.width).toBe(plain.width);
   });
 
   it('a continuous frame sits a gap beyond the code, with real-mm thickness', () => {
@@ -54,5 +63,30 @@ describe('tactile mark (#123)', () => {
     const large = makeQr({ ...base, mark: 'frame-solid' }, 400, undefined, PX_PER_MM);
     expect(small.width - 120).toBeCloseTo(large.width - 400, 0);
     expect(small.width - 120).toBeCloseTo(2 * gap + 2 * thickness, 0);
+  });
+
+  it('an angle hugs one corner with two real-mm arms', () => {
+    const side = 200;
+    const qr = makeQr({ ...base, mark: 'angle' }, side, undefined, PX_PER_MM);
+    const arm = QR_MARK_MM.angleArm * PX_PER_MM;
+    // The angle reaches beyond the code on one corner only: a gap and a thickness on that side.
+    expect(qr.width).toBeCloseTo(side + gap + thickness, 0);
+    expect(qr.height).toBeCloseTo(side + gap + thickness, 0);
+    const arms = qr.getObjects().filter((o): o is Rect => o instanceof Rect && o.fill === '#000000' && (o.strokeWidth ?? 0) === 0);
+    expect(arms.length).toBe(2);
+    for (const a of arms) {
+      expect(Math.min(a.width ?? 0, a.height ?? 0)).toBeCloseTo(thickness, 5); // arm width
+      expect(Math.max(a.width ?? 0, a.height ?? 0)).toBeCloseTo(arm, 5); // arm length
+    }
+    expect(arms.some((a) => (a.width ?? 0) > (a.height ?? 0))).toBe(true); // one horizontal arm
+    expect(arms.some((a) => (a.height ?? 0) > (a.width ?? 0))).toBe(true); // one vertical arm
+    expect(readQr(qr)?.mark).toBe('angle');
+  });
+
+  it('keeps the angle at its real-mm size whatever size the code has', () => {
+    const small = makeQr({ ...base, mark: 'angle' }, 120, undefined, PX_PER_MM);
+    const large = makeQr({ ...base, mark: 'angle' }, 400, undefined, PX_PER_MM);
+    expect(small.width - 120).toBeCloseTo(large.width - 400, 0);
+    expect(small.width - 120).toBeCloseTo(gap + thickness, 0); // one corner only
   });
 });
