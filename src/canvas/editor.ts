@@ -139,7 +139,7 @@ export class Editor {
     this.canvas.on('selection:updated', changed);
     this.canvas.on('selection:cleared', changed);
     // A drag, scale or rotation ends with one object:modified: one undo step.
-    this.canvas.on('object:modified', () => this.commit());
+    this.canvas.on('object:modified', ({ target }) => this.onModified(target));
     this.canvas.on('text:changed', ({ target }) => this.commit(`text:${target.id ?? ''}`));
     this.canvas.on('text:editing:exited', () => this.history.seal());
     // Right click selects what is under the pointer (keeping a multiple selection). The menu
@@ -495,6 +495,7 @@ export class Editor {
     this.width = width;
     this.height = height;
     this.applySize();
+    this.regenerateQrMarks(); // the A4 fit (and px-per-mm) just changed: keep each code's mark at its real mm
     await applyBackground(this.canvas, { width, height, background: this.background }, this.resolve);
     this.commit();
   }
@@ -753,6 +754,72 @@ export class Editor {
     this.canvas.setActiveObject(qr);
     this.canvas.requestRenderAll();
     this.commit();
+  }
+
+  /**
+   * A resize handle scales the whole QR group, which would shrink its tactile mark along with the code.
+   * Bake that scale into the code's side (scaleX/scaleY back to 1) so the mark keeps its real millimetres,
+   * just as the Properties size field does. Any other change (a move, a rotation, a non-QR object) commits.
+   */
+  private onModified(target?: FabricObject): void {
+    if (target instanceof Group && readQr(target)) {
+      const sx = Math.abs(target.scaleX || 1);
+      const sy = Math.abs(target.scaleY || 1);
+      // A side handle scales a single axis, a corner handle both; take the axis that moved furthest from 1
+      // and rebuild the code square at that factor, so the mark keeps its millimetres on either handle.
+      const scale = Math.abs(sx - 1) >= Math.abs(sy - 1) ? sx : sy;
+      if (Math.abs(scale - 1) > 1e-6) {
+        this.rebakeQr(target, Math.max(1, qrSide(target) * scale));
+        return;
+      }
+    }
+    this.commit();
+  }
+
+  /**
+   * Replaces a QR group with a fresh one `side` px wide, with no group scale (scaleX/scaleY = 1), so its
+   * tactile mark keeps its real millimetres whatever the code's size. Keeps place, angle, flip and layer,
+   * and reuses the centre image already in the group. Commits under `key`, so repeated resizes (one per
+   * keystroke in the size field) coalesce into a single undo step.
+   */
+  private rebakeQr(old: Group, side: number, key: string | null = null): void {
+    if (!this.replaceQr(old, side)) return;
+    this.canvas.requestRenderAll();
+    this.commit(key);
+  }
+
+  /**
+   * Swaps a QR group for a fresh one `side` px wide at the current px-per-mm, in place and selected as
+   * before, without committing. `rebakeQr` wraps one swap in an undo step; a canvas resize swaps every
+   * code at once and commits a single step afterwards. Returns the new group, or null if it is gone.
+   */
+  private replaceQr(old: Group, side: number): Group | null {
+    const style = readQr(old);
+    if (!style) return null;
+    const index = this.canvas.getObjects().indexOf(old);
+    if (index < 0) return null;
+    const centre = style.image ? (old.getObjects().find((o) => o instanceof FabricImage) as FabricImage | undefined) : undefined;
+    const wasActive = this.canvas.getActiveObject() === old;
+    const qr = makeQr(style, side, centre, this.pxPerMm());
+    const { id, name, left, top, angle, flipX, flipY, opacity, shadow } = old;
+    qr.set({ id, name, left, top, angle, flipX, flipY, opacity, shadow });
+    qr.setCoords();
+    this.canvas.remove(old);
+    this.canvas.insertAt(index, qr);
+    if (wasActive) this.canvas.setActiveObject(qr);
+    return qr;
+  }
+
+  /**
+   * The A4 fit, and so px-per-mm, changes with the canvas size, so a code's tactile mark (built in px for
+   * the old fit) would print at the wrong millimetres. Rebuild every code at the new px-per-mm, keeping its
+   * own pixel side, so the mark keeps its real millimetres. The caller commits the single resulting step.
+   */
+  private regenerateQrMarks(): void {
+    // Iterate a snapshot: replaceQr removes and re-inserts in the live object list as it swaps each code.
+    for (const o of [...this.canvas.getObjects()]) {
+      if (o instanceof Group && readQr(o)) this.replaceQr(o, Math.max(1, qrSide(o) * Math.abs(o.scaleX || 1)));
+    }
   }
 
   /** A gradient fill on every selected shape; null turns it back into its first colour. */
@@ -1100,6 +1167,14 @@ export class Editor {
   setSize(width: number, height: number, key: string | null = null): void {
     const o = this.canvas.getActiveObject();
     if (!o || width <= 0 || height <= 0) return;
+    // A QR code resizes by its code side, not by scaling the group: the tactile mark is a child, so
+    // scaling the group would shrink the mark too and lose its real millimetres on the printed page.
+    // Regenerating keeps the mark at its physical size and the code square (its width sets the side).
+    if (o instanceof Group && readQr(o)) {
+      const ratio = width / (o.getScaledWidth() || 1);
+      this.rebakeQr(o, Math.max(1, qrSide(o) * (o.scaleX || 1) * ratio), key);
+      return;
+    }
     // A uniform stroke keeps its width when the object scales, so only the rest is scaled.
     const sw = o.strokeUniform ? o.strokeWidth : 0;
     const baseW = (o.getScaledWidth() - sw) / o.scaleX;

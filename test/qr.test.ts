@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { FabricImage, Group } from 'fabric';
+import { Circle, FabricImage, Group, Rect } from 'fabric';
 import { Editor } from '../src/canvas/editor';
-import { makeQr, QR_MAX_LENGTH, QR_QUIET_ZONE, qrPathData, readQr } from '../src/canvas/qr';
+import { makeQr, QR_MARK_MM, QR_MAX_LENGTH, QR_QUIET_ZONE, qrPathData, qrSide, readQr } from '../src/canvas/qr';
+import { a4Layout } from '../src/export/pdf';
 import { UserError } from '../src/errors';
-import { newProject, parseProject, serializeProject } from '../src/project/schema';
+import { newProject, parseProject, serializeProject, type Project } from '../src/project/schema';
 import { smallestQrPrintCm, pdfQrSizeWarning } from '../src/export/pdf-size';
 
 describe('qrPathData', () => {
@@ -259,5 +260,128 @@ describe('Editor QR codes', () => {
       expect(smallestQrPrintCm(editor.toProject())).toBeCloseTo(cm!, 2);
       expect(pdfQrSizeWarning(editor.toProject())).not.toBeNull();
     }
+  });
+
+  // The printed size of a mark piece: its own size times the group's scale. The mark must keep its real
+  // millimetres however the code is resized, so this must not change when the code shrinks.
+  const markSizePx = (g: Group, mark: 'frame-solid' | 'frame-dotted'): number => {
+    const objs = g.getObjects();
+    if (mark === 'frame-solid') {
+      const frame = objs.find((o) => o instanceof Rect && o.fill === 'transparent' && !!o.stroke) as Rect;
+      return frame.strokeWidth * g.scaleX;
+    }
+    const dot = objs.find((o) => o instanceof Circle) as Circle;
+    return 2 * dot.radius * g.scaleX;
+  };
+
+  it('keeps the tactile mark at its real size when the code is resized in Properties (#123)', async () => {
+    for (const mark of ['frame-solid', 'frame-dotted'] as const) {
+      editor.addQr('https://example.org');
+      editor.select([editor.layers()[0]?.id ?? '']);
+      await editor.setQr({ mark });
+      let group = editor.canvas.getActiveObject() as Group;
+      const markBefore = markSizePx(group, mark);
+      const codeBefore = qrSide(group) * group.scaleX;
+      const width = editor.inspect()?.width ?? 0;
+
+      editor.setSize(width / 2, width / 2); // halve it from the Properties size field
+
+      group = editor.canvas.getActiveObject() as Group;
+      expect(group.scaleX).toBeCloseTo(1, 6); // the size lives in the code's side, not a group scale
+      expect(group.scaleY).toBeCloseTo(1, 6);
+      expect(markSizePx(group, mark)).toBeCloseTo(markBefore, 3); // the mark keeps its real millimetres
+      expect(qrSide(group) * group.scaleX).toBeLessThan(codeBefore); // and the code itself did shrink
+      expect(editor.inspect()?.qr?.mark).toBe(mark); // still marked
+
+      editor.removeSelected();
+    }
+  });
+
+  it('keeps the tactile mark at its real size when the code is resized with the drag handles (#123)', async () => {
+    const drags = [
+      { scaleX: 0.5, scaleY: 0.5 }, // corner handle: both axes
+      { scaleX: 0.5, scaleY: 1 }, // side handle: only the x axis
+      { scaleX: 1, scaleY: 0.5 }, // side handle: only the y axis
+    ];
+    for (const mark of ['frame-solid', 'frame-dotted'] as const) {
+      for (const drag of drags) {
+        editor.addQr('https://example.org');
+        editor.select([editor.layers()[0]?.id ?? '']);
+        await editor.setQr({ mark });
+        let group = editor.canvas.getActiveObject() as Group;
+        const markBefore = markSizePx(group, mark);
+        const codeBefore = qrSide(group) * group.scaleX;
+
+        // A drag handle scales the whole group; Fabric then fires object:modified on release.
+        group.set(drag);
+        editor.canvas.fire('object:modified', { target: group });
+
+        group = editor.canvas.getActiveObject() as Group;
+        expect(group.scaleX).toBeCloseTo(1, 6); // the size is baked into the code, not left as a group scale
+        expect(group.scaleY).toBeCloseTo(1, 6);
+        expect(group.width).toBeCloseTo(group.height, 6); // the code stays square, even from a side handle
+        expect(markSizePx(group, mark)).toBeCloseTo(markBefore, 3); // the mark keeps its real millimetres
+        expect(qrSide(group) * group.scaleX).toBeLessThan(codeBefore); // and the code itself did shrink
+        expect(readQr(group)?.mark).toBe(mark);
+        editor.removeSelected();
+      }
+    }
+  });
+
+  it('keeps the tactile mark at its real millimetres when the canvas is resized (#123)', async () => {
+    const pxPerMm = (w: number, h: number) => 72 / 25.4 / (a4Layout(w, h).box[2] / w);
+    const nominalMm = { 'frame-solid': QR_MARK_MM.thickness, 'frame-dotted': QR_MARK_MM.dotDiameter } as const;
+    for (const mark of ['frame-solid', 'frame-dotted'] as const) {
+      editor.addQr('https://example.org');
+      editor.select([editor.layers()[0]?.id ?? '']);
+      await editor.setQr({ mark });
+      let group = editor.canvas.getActiveObject() as Group;
+      const sideBefore = qrSide(group);
+      const mmBefore = markSizePx(group, mark) / pxPerMm(editor.size.width, editor.size.height);
+      expect(mmBefore).toBeCloseTo(nominalMm[mark], 2); // the mark starts at its nominal 1.5 mm
+
+      await editor.resizeCanvas(600, 600); // a bigger canvas changes the A4 fit, so px-per-mm changes
+
+      group = editor.canvas.getObjects().find((o) => o instanceof Group && readQr(o)) as Group;
+      expect(qrSide(group)).toBeCloseTo(sideBefore, 6); // the code keeps its own pixel side
+      const mmAfter = markSizePx(group, mark) / pxPerMm(editor.size.width, editor.size.height);
+      expect(mmAfter).toBeCloseTo(nominalMm[mark], 2); // and the mark still measures its real millimetres
+      editor.removeSelected();
+    }
+  });
+
+  it('keeps the centre image when a QR with one is resized in Properties (#123)', async () => {
+    editor.addQr('https://example.org');
+    editor.select([editor.layers()[0]?.id ?? '']);
+    const url = dataUrl();
+    await editor.setQr({ image: url });
+    const width = editor.inspect()?.width ?? 0;
+
+    editor.setSize(width / 2, width / 2); // resize from the Properties size field
+
+    const group = editor.canvas.getActiveObject() as Group;
+    expect(group.scaleX).toBeCloseTo(1, 6); // size baked into the code, not a group scale
+    expect(editor.inspect()?.qr?.image).toBe(url); // the centre image survives the resize
+    expect(group.getObjects().some((o) => o instanceof FabricImage)).toBe(true);
+  });
+});
+
+describe('smallestQrPrintCm edge cases', () => {
+  const qrProject = (object: Record<string, unknown>, w = 800, h = 600): Project =>
+    ({
+      format: 'tonga', version: 1, title: '',
+      canvas: { width: w, height: h, background: { kind: 'transparent' } },
+      layers: [{ id: 'a', type: 'group', name: 'QR', visible: true, locked: false, object }],
+    }) as unknown as Project;
+
+  it('falls back to the group width when the code has no background square', () => {
+    // No `objects` array means no light square to read, so it uses the group width instead.
+    const cm = smallestQrPrintCm(qrProject({ qr: 'https://example.org', width: 120, scaleX: 1 }));
+    expect(cm).not.toBeNull();
+    expect(cm as number).toBeGreaterThan(0);
+  });
+
+  it('returns null when the canvas has no size', () => {
+    expect(smallestQrPrintCm(qrProject({ qr: 'x', width: 120 }, 0, 0))).toBeNull();
   });
 });

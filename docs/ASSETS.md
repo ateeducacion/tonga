@@ -23,11 +23,15 @@ faunamarina|Fauna Marina
 `repositorios/<colección>/lista.txt`:
 
 ```text
-Abubilla.png|Abubilla
-Auditorio_fondo.png|Auditorio|tongaappfondo     ← fondo: con doble clic se usa como fondo del lienzo
+Abubilla.png|Abubilla                                           ← fichero|título
+Cernícalo.png|Cernícalo||Un cernícalo posado sobre una rama     ← título + descripción (cuarto campo)
+Auditorio_fondo.png|Auditorio|tongaappfondo                     ← fondo (tercer campo); con doble clic se usa como fondo
+Playa_fondo.png|Playa|tongaappfondo|Una playa de arena al atardecer   ← fondo con descripción
 ```
 
 Se toleran BOM UTF-8, finales de línea CRLF y líneas vacías.
+
+El **cuarto campo** es una **descripción accesible** opcional: una frase que dice qué es la imagen, que leen los lectores de pantalla. El **tercer campo** sigue siendo la marca `tongaappfondo` (o vacío); para poner solo la descripción, sin que la imagen sea fondo, se deja el tercero vacío: `fichero|título||descripción`. Si una imagen no trae descripción, el campo se omite y no cambia nada.
 
 ### Colecciones de otros autores (`rights.json`)
 
@@ -47,6 +51,7 @@ Además, la carpeta necesita su anotación en `REUSE.toml` y su entrada en `THIR
 {
   "id": "aves/Abubilla.png",
   "title": "Abubilla",
+  "description": "Una abubilla con la cresta desplegada, de perfil",
   "collection": "aves",
   "category": "fauna",
   "file": "repositorios/aves/Abubilla.png",

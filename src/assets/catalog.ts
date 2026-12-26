@@ -5,6 +5,8 @@ import { UserError } from '../errors';
 export interface CatalogAsset {
   id: string;
   title: string;
+  /** Accessible description (a sentence saying what the image is), for screen readers; absent when none. */
+  description?: string;
   collection: string;
   category: string;
   /** Canonical path, e.g. "repositorios/aves/aguila.png". */
