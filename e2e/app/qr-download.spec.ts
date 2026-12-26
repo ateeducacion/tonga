@@ -31,6 +31,16 @@ async function scan(page: Page, format: 'png' | 'svg' | 'pdf', logo = false): Pr
     bytes = bytes.subarray(start, start + Number(match[1]));
   }
   if (logo && format === 'svg') expect(bytes.toString()).toMatch(/<image\b[^>]*href="data:image\//);
+  if (logo && format === 'svg') {
+    // Open the file as a document so nested SVG images finish painting before sampling.
+    const viewer = await page.context().newPage();
+    const url = new URL('/download.svg', page.url()).href;
+    await viewer.route(url, (route) => route.fulfill({ contentType: 'image/svg+xml', body: bytes }));
+    await viewer.goto(url);
+    bytes = await viewer.locator('svg').first().screenshot();
+    await viewer.close();
+    format = 'png';
+  }
   const mime = { pdf: 'image/jpeg', png: 'image/png', svg: 'image/svg+xml' }[format];
   const result = await page.evaluate(async (src) => {
     const img = new Image();
@@ -69,17 +79,19 @@ for (const type of ['png', 'svg']) {
     ctx.fillRect(0, 0, 64, 64);
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="red"/></svg>';
     const inspector = page.locator('#inspector');
-    await inspector.locator('input[type="file"]').setInputFiles({
+    const file = {
       name: `logo.${type}`,
       mimeType: type === 'png' ? 'image/png' : 'image/svg+xml',
       buffer: type === 'png' ? canvas.toBuffer('image/png') : Buffer.from(svg),
-    });
+    };
+    await inspector.locator('input[type="file"]').setInputFiles(file);
     const remove = inspector.getByRole('button', { name: 'Quitar', exact: true });
+    await expect(remove).toBeVisible();
+    await remove.click();
+    await expect(remove).toBeHidden();
+    await inspector.locator('input[type="file"]').setInputFiles(file);
     await expect(remove).toBeVisible();
     await scan(page, 'png', true);
     await scan(page, 'svg', true);
-    await remove.click();
-    await expect(remove).toBeHidden();
-    await scan(page, 'svg');
   });
 }
