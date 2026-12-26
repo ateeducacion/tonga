@@ -22,7 +22,7 @@ async function scan(page: Page, format: 'png' | 'svg' | 'pdf', logo = false): Pr
   const pending = page.waitForEvent('download');
   await dialog.getByRole('button', { name: 'Descargar' }).click();
   const download = await pending;
-  let bytes = await readFile(await download.path());
+  let bytes: Buffer = await readFile(await download.path());
   if (format === 'pdf') {
     // Tonga prints one JPEG on the A4 page. Decode the actual image stream, not the editor preview.
     const match = /\/DCTDecode \/Length (\d+) >>\nstream\n/.exec(bytes.toString('latin1'));
