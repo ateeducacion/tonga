@@ -34,9 +34,7 @@ async function scan(page: Page, format: 'png' | 'svg' | 'pdf', logo = false): Pr
   if (logo && format === 'svg') {
     // Open the file as a document so nested SVG images finish painting before sampling.
     const viewer = await page.context().newPage();
-    const url = new URL('/download.svg', page.url()).href;
-    await viewer.route(url, (route) => route.fulfill({ contentType: 'image/svg+xml', body: bytes }));
-    await viewer.goto(url);
+    await viewer.goto(`data:image/svg+xml;base64,${bytes.toString('base64')}`);
     bytes = await viewer.locator('svg').first().screenshot();
     await viewer.close();
     format = 'png';
