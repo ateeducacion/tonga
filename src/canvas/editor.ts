@@ -842,10 +842,11 @@ export class Editor {
   }
 
 
-  /** Adds an image from a canonical source, scaled down to fit inside the canvas. */
-  async addImage(canonical: string, name?: string): Promise<void> {
+  /** Adds an image from a canonical source, scaled down to fit inside the canvas. `altText` is its accessible description, when it has one. */
+  async addImage(canonical: string, name?: string, altText?: string): Promise<void> {
     const img = await FabricImage.fromURL(await this.resolve(canonical));
     img.set({ assetSrc: canonical });
+    if (altText) img.set({ altText });
     const scale = Math.min(1, (this.width * 0.8) / (img.width || 1), (this.height * 0.8) / (img.height || 1));
     img.scale(scale);
     this.place(img, 'image', name);

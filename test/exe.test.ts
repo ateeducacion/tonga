@@ -191,7 +191,7 @@ describe('opening a slide as a project', () => {
       return el.toDataURL('image/png');
     })();
     const canvas = new StaticCanvas(undefined, { width: 800, height: 450 });
-    canvas.add(await FabricImage.fromURL(photo, {}, { left: 100, top: 100, assetSrc: 'asset:photo' }), new Textbox('Hola', { left: 400, top: 200, width: 200 }));
+    canvas.add(await FabricImage.fromURL(photo, {}, { left: 100, top: 100, assetSrc: 'asset:photo', altText: 'Una abubilla posada en una rama' }), new Textbox('Hola', { left: 400, top: 200, width: 200 }));
     const original = readProject(canvas, { width: 800, height: 450 }, { kind: 'color', color: '#123456' }, 'Mi portada');
     const elpx = await exportElpx(original, (s) => (s === 'asset:photo' ? photo : s), STATIC);
 
@@ -205,6 +205,7 @@ describe('opening a slide as a project', () => {
     expect(project.canvas.background).toEqual({ kind: 'color', color: '#123456' });
     expect(project.layers.map((l) => [l.type, l.name])).toEqual([['image', 'Imagen 1'], ['text', 'Texto 1']]);
     expect(project.layers[0]?.object.src).toBe(`asset:${'1'.padStart(64, '0')}`);
+    expect(project.layers[0]?.object.altText).toBe('Una abubilla posada en una rama'); // the description survives the .elpx round-trip
     expect(project.layers[1]?.object.text).toBe('Hola');
   });
 
