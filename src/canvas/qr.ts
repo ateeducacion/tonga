@@ -51,10 +51,16 @@ export interface QrStyle {
   caption?: string;
   /** A tactile locator mark around the code; 'none' or absent for none. */
   mark?: QrMark;
+  /** The chosen error-correction level; defaults to 'M'. A centre image still forces H when the code is drawn. */
+  ecc?: QrEcc;
 }
 
-/** Error correction: M by default; H (recovers ~30 %) when a centre image hides part of the code. */
-export type QrEcc = 'M' | 'H';
+/**
+ * Error correction, as ISO/IEC 18004 defines it: the four Reed–Solomon levels, from L (recovers ~7 %)
+ * to H (~30 %). M is the default; a centre image forces H when the code is drawn, whatever the choice.
+ */
+export type QrEcc = 'L' | 'M' | 'Q' | 'H';
+export const QR_ECC_LEVELS: readonly QrEcc[] = ['L', 'M', 'Q', 'H'];
 
 /** Short numbers in the path data: integers as they are, the rest to three decimals. */
 function n(v: number): string {
@@ -234,14 +240,15 @@ function markPieces(mark: QrMark, side: number, color: string, pxPerMm: number):
  * `pxPerMm` (the document's pixels per millimetre) whenever the code may carry a tactile mark.
  */
 export function makeQr(
-  { text, color, background, moduleShape = 'square', cornerShape = 'square', image = null, caption = '', mark = 'none' }: QrStyle,
+  { text, color, background, moduleShape = 'square', cornerShape = 'square', image = null, caption = '', mark = 'none', ecc = 'M' }: QrStyle,
   side: number,
   centreImage?: FabricImage | null,
   pxPerMm?: number,
 ): Group {
-  const ecc: QrEcc = image ? 'H' : 'M';
+  // A centre image hides part of the code, so it always forces H; otherwise the chosen level is used.
+  const effectiveEcc: QrEcc = image ? 'H' : ecc;
   const styled = moduleShape !== 'square' || cornerShape !== 'square';
-  const { d, size } = styled ? qrStyledPathData(text, moduleShape, cornerShape, ecc) : qrPathData(text, ecc);
+  const { d, size } = styled ? qrStyledPathData(text, moduleShape, cornerShape, effectiveEcc) : qrPathData(text, effectiveEcc);
   const scale = side / size;
   // A path sits on the centre of its own bounding box (pathOffset), not on the module grid's.
   const modules = new Path(d, { fill: color, stroke: null, strokeWidth: 0, fillRule: styled ? 'evenodd' : 'nonzero' });
@@ -272,6 +279,9 @@ export function makeQr(
   group.set({
     qr: text, qrModules: moduleShape, qrCorners: cornerShape,
     qrImage: image ?? undefined, qrCaption: caption || undefined, qrMark: mark !== 'none' ? mark : undefined,
+    // Store the chosen level, not the effective one, so removing a centre image restores it; 'M' (the
+    // default) is left out so codes that never touch the level serialize exactly as before.
+    qrEcc: ecc !== 'M' ? ecc : undefined,
   });
   return group;
 }
@@ -280,7 +290,7 @@ export function makeQr(
 export function readQr(o: unknown): QrStyle | null {
   if (!(o instanceof Group) || typeof o.qr !== 'string') return null;
   const [light, modules] = o.getObjects() as [Rect, Path];
-  const g = o as Group & { qrModules?: QrModuleShape; qrCorners?: QrCornerShape; qrImage?: string; qrCaption?: string; qrMark?: QrMark };
+  const g = o as Group & { qrModules?: QrModuleShape; qrCorners?: QrCornerShape; qrImage?: string; qrCaption?: string; qrMark?: QrMark; qrEcc?: QrEcc };
   return {
     text: o.qr,
     color: String(modules.fill),
@@ -290,6 +300,7 @@ export function readQr(o: unknown): QrStyle | null {
     image: g.qrImage ?? null,
     caption: g.qrCaption,
     mark: g.qrMark ?? 'none',
+    ecc: g.qrEcc ?? 'M',
   };
 }
 

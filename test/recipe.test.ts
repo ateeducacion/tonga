@@ -505,6 +505,14 @@ describe('what a recipe compiles to', () => {
     await expect(build([{ kind: 'qr', text: 'Hola', corners: 'stars' }])).rejects.toThrow(/forma de las esquinas/);
   });
 
+  it('builds a QR code with the chosen error-correction level, defaults to M, and refuses an unknown one', async () => {
+    const q = (await build([{ kind: 'qr', text: 'Hola', ecc: 'Q' }])).layers;
+    expect(q[0]?.object).toMatchObject({ qrEcc: 'Q' });
+    const m = (await build([{ kind: 'qr', text: 'Hola' }])).layers;
+    expect((m[0]?.object as { qrEcc?: string }).qrEcc).toBeUndefined(); // M is the default and is not stored
+    await expect(build([{ kind: 'qr', text: 'Hola', ecc: 'Z' }])).rejects.toThrow(/corrección de errores/);
+  });
+
   it('embeds a centre image in a QR code and refuses an unsafe source', async () => {
     const c = document.createElement('canvas');
     c.width = 16;
