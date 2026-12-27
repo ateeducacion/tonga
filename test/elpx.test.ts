@@ -141,6 +141,20 @@ describe('eXeLearning export', () => {
     ]);
   });
 
+  it('gives a described image role="img" and a title in the preview SVG', async () => {
+    const photo = pngDataUrl(40, 20, '#00ff00');
+    const c = new StaticCanvas(undefined, { width: 400, height: 200 });
+    const img = await FabricImage.fromURL(photo, {}, { id: 'im1', left: 10, top: 10, assetSrc: 'asset:photo', altText: 'Una abubilla con la cresta levantada' });
+    c.add(img);
+    const project = readProject(c, { width: 400, height: 200 }, { kind: 'transparent' }, 'Dibujo');
+    const resolve = (s: string) => (s === 'asset:photo' ? photo : s);
+    const files = unzip(new Uint8Array(await (await exportElpx(project, resolve, STATIC)).arrayBuffer()));
+    const doc = new DOMParser().parseFromString(text(files['content.xml'] as Uint8Array), 'application/xml');
+    const payload = JSON.parse(doc.querySelector('jsonProperties')?.textContent ?? '');
+    expect(payload.svg).toContain('role="img"');
+    expect(payload.svg).toContain('<title id="im1-img-title">Una abubilla con la cresta levantada</title>');
+  });
+
   it('decodes the image formats Tonga stores', () => {
     expect(dataUrlBytes('data:image/svg+xml,%3Csvg%2F%3E')).toEqual({ bytes: new TextEncoder().encode('<svg/>'), ext: 'svg' });
     expect(dataUrlBytes('data:image/jpeg;base64,/9g=').ext).toBe('jpg');
