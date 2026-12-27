@@ -95,6 +95,7 @@ function syncValues(form: HTMLFormElement, info: SelectionInfo | null, editor: E
         // A centre image forces H while it is there; the stored choice stays and is shown again once it is removed.
         qrEcc: info.qr?.image ? 'H' : (info.qr?.ecc ?? 'M'),
         text: info.text?.text ?? '', fontFamily: info.text?.fontFamily ?? '', fontSize: String(info.text?.fontSize ?? ''), textAlign: info.text?.textAlign ?? '',
+        altText: info.image?.altText ?? '',
       }
     : { cw: String(editor.size.width), ch: String(editor.size.height), pencilWidth: String(editor.pencil.width) };
   if (!info && editor.isDrawing) {
@@ -346,7 +347,7 @@ function selectionFields(editor: Editor, info: SelectionInfo, actions: Inspector
     bind(widths, 'strokeWidth', (v) => Number(v) >= 0 && editor.setProps({ strokeWidth: Number(v) }, key('strokeWidth')));
     parts.push(widths, lineStyles(editor));
   }
-  if (info.image) parts.push(imageFields(editor, key));
+  if (info.image) parts.push(...imageFields(editor, key));
   if (info.qr) parts.push(...qrFields(editor, info, actions));
   if (info.connector) {
     const arrow = action('arrowRight', 'Punta de flecha', () => editor.setConnectorArrow(!editor.inspect()?.connector?.arrow));
@@ -593,8 +594,8 @@ function textFields(editor: Editor, key: (p: string) => string): HTMLElement {
   return t;
 }
 
-/** Crop (percent per side) and adjustments for an image. Every control has a visible label. */
-function imageFields(editor: Editor, key: (p: string) => string): HTMLElement {
+/** The accessible description, then crop (percent per side) and adjustments for an image. Every control has a visible label. */
+function imageFields(editor: Editor, key: (p: string) => string): HTMLElement[] {
   const read = (form: HTMLElement): { a: ImageAdjustments; c: ImageCrop } => {
     const v = (name: string) => Number((form.querySelector<HTMLInputElement>(`[name="${name}"]`) as HTMLInputElement).value) || 0;
     const on = (name: string) => (form.querySelector<HTMLInputElement>(`[name="${name}"]`) as HTMLInputElement).checked;
@@ -650,7 +651,14 @@ function imageFields(editor: Editor, key: (p: string) => string): HTMLElement {
     if (name.startsWith('crop-')) editor.setImageCrop(c, key('crop'));
     else editor.setImageAdjustments(a, key(`adjust-${name}`));
   });
-  return box;
+  // Accessible description (alt text): read by screen readers and used on accessible export. Kept out of
+  // the «Imagen» fieldset, whose input handler treats every field as a crop or an adjustment.
+  const desc = h('div', { class: 'field' },
+    h('label', {}, 'Descripción accesible',
+      h('textarea', { name: 'altText', rows: '2', maxlength: 300, placeholder: 'Una frase que diga qué muestra la imagen' })),
+    h('p', { class: 'muted' }, 'La leen los lectores de pantalla y se usa al exportar. Describe qué muestra, no empieces por «imagen de».'));
+  bind(desc, 'altText', (v) => editor.setImageAltText(v), 'change');
+  return [desc, box];
 }
 
 function canvasFields(editor: Editor, actions: InspectorActions): HTMLElement[] {

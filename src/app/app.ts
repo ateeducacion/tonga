@@ -243,7 +243,7 @@ export class App {
 
   private async addFromLibrary(asset: CatalogAsset): Promise<void> {
     try {
-      await this.editor.addImage(asset.file, asset.title);
+      await this.editor.addImage(asset.file, asset.title, asset.description);
       announce(`${asset.title} añadida al lienzo`);
     } catch (err) {
       this.fail(err, `No se pudo cargar «${asset.title}».`);

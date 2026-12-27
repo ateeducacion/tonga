@@ -56,7 +56,7 @@ export interface SelectionInfo {
   gradient: GradientFill | null;
   connector?: { arrow: boolean };
   text?: { text: string; fontFamily: string; fontSize: number; bold: boolean; italic: boolean; underline: boolean; textAlign: string };
-  image?: { adjustments: ImageAdjustments; crop: ImageCrop };
+  image?: { adjustments: ImageAdjustments; crop: ImageCrop; altText: string };
   qr?: QrStyle;
 }
 
@@ -557,7 +557,7 @@ export class Editor {
       shadow: readShadow(multi ? this.selected()[0] : o),
       lineStyle: lineStyleOf(multi ? (this.selected()[0] as FabricObject) : o),
     };
-    if (isImage(o)) info.image = { adjustments: readAdjustments(o), crop: readCrop(o) };
+    if (isImage(o)) info.image = { adjustments: readAdjustments(o), crop: readCrop(o), altText: o.altText ?? '' };
     if (isConnector(o)) info.connector = { arrow: o.connectArrow === true };
     const qr = readQr(o);
     if (qr) info.qr = qr;
@@ -842,10 +842,11 @@ export class Editor {
   }
 
 
-  /** Adds an image from a canonical source, scaled down to fit inside the canvas. */
-  async addImage(canonical: string, name?: string): Promise<void> {
+  /** Adds an image from a canonical source, scaled down to fit inside the canvas. `altText` is its accessible description, when it has one. */
+  async addImage(canonical: string, name?: string, altText?: string): Promise<void> {
     const img = await FabricImage.fromURL(await this.resolve(canonical));
     img.set({ assetSrc: canonical });
+    if (altText) img.set({ altText });
     const scale = Math.min(1, (this.width * 0.8) / (img.width || 1), (this.height * 0.8) / (img.height || 1));
     img.scale(scale);
     this.place(img, 'image', name);
@@ -1088,6 +1089,15 @@ export class Editor {
     applyAdjustments(o, adjustments);
     this.canvas.requestRenderAll();
     this.commit(key);
+  }
+
+  /** The accessible description (alt text) of the selected image; empty clears it. */
+  setImageAltText(altText: string): void {
+    const o = this.canvas.getActiveObject();
+    if (!isImage(o)) return;
+    const text = altText.trim();
+    o.set({ altText: text || undefined }); // '' leaves it out, so the project stays as before
+    this.commit();
   }
 
   /** Non-destructive crop of the selected image (percentages of each side). */
