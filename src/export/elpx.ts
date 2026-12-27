@@ -6,6 +6,7 @@ import { FabricImage, Group, type FabricObject, type StaticCanvas } from 'fabric
 import { renderOffscreen, type SourceResolver } from '../canvas/document';
 import { embedFonts, usedFonts } from '../canvas/fonts';
 import type { Project } from '../project/schema';
+import { annotateImageSvg } from './image-alt';
 import { annotateQrSvg } from './qr-alt';
 import { zip } from './zip';
 
@@ -178,6 +179,7 @@ async function toSlide(project: Project, resolve: SourceResolver): Promise<Slide
       });
     }
     svg = annotateQrSvg(svg, visible.layers);
+    svg = annotateImageSvg(svg, visible.layers);
     svg = await embedFonts(svg, usedFonts(visible.layers.map((l) => l.object)));
     return { width, height, background, scene, svg, resources, screenshot: await screenshot(canvas, background) };
   } finally {
