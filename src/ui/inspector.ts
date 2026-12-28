@@ -4,7 +4,7 @@
 import { GRID_SIZE, type AlignEdge, type Editor, type SelectionInfo } from '../canvas/editor';
 import { DEFAULT_SHADOW, type GradientDirection, type LineStyle, type ShadowStyle } from '../canvas/styles';
 import { CLASSROOM_FONTS, SYSTEM_FONTS } from '../canvas/fonts';
-import type { QrCornerShape, QrMark, QrModuleShape } from '../canvas/qr';
+import type { QrCornerShape, QrEcc, QrMark, QrModuleShape } from '../canvas/qr';
 import { contrastRatio, relativeLuminance } from '../canvas/contrast';
 import { NO_ADJUSTMENTS, NO_CROP, type ImageAdjustments, type ImageCrop } from '../canvas/image';
 import { HEX_COLOR } from '../project/schema';
@@ -92,6 +92,8 @@ function syncValues(form: HTMLFormElement, info: SelectionInfo | null, editor: E
         qrtext: info.qr?.text ?? '', qrcaption: info.qr?.caption ?? '',
         qrModules: info.qr?.moduleShape ?? 'square', qrCorners: info.qr?.cornerShape ?? 'square',
         qrMark: info.qr?.mark ?? 'none',
+        // A centre image forces H while it is there; the stored choice stays and is shown again once it is removed.
+        qrEcc: info.qr?.image ? 'H' : (info.qr?.ecc ?? 'M'),
         text: info.text?.text ?? '', fontFamily: info.text?.fontFamily ?? '', fontSize: String(info.text?.fontSize ?? ''), textAlign: info.text?.textAlign ?? '',
         altText: info.image?.altText ?? '',
       }
@@ -439,7 +441,15 @@ function qrColourWarning(color: string, background: string): string | null {
 /** A QR code: what it encodes and its two colours. Each change draws the code again. */
 function qrFields(editor: Editor, info: SelectionInfo, actions: InspectorActions): HTMLElement[] {
   const set = (changes: Parameters<Editor['setQr']>[0]) => {
-    void editor.setQr(changes).catch((err) => toast((err as Error).message, 'error'));
+    void editor.setQr(changes).catch((err) => {
+      toast((err as Error).message, 'error');
+      // The browser already moved the control to the new value, but the change was rejected and the QR is
+      // left as it was (e.g. a level whose code would not fit the text). Resync so every control shows the
+      // QR as it still is; blur first, since syncValues leaves the focused control — here the selector the
+      // person just changed — alone.
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      renderInspector(editor, actions);
+    });
   };
   const hasImage = Boolean(info.qr?.image);
   const text = h('label', {}, 'Enlace o texto', h('input', { type: 'text', name: 'qrtext', inputmode: 'url', maxlength: 1000 }));
@@ -460,6 +470,20 @@ function qrFields(editor: Editor, info: SelectionInfo, actions: InspectorActions
   const corners = h('label', {}, 'Forma de las esquinas', corSel);
   bind(modules, 'qrModules', (v) => set({ moduleShape: v as QrModuleShape }), 'change');
   bind(corners, 'qrCorners', (v) => set({ cornerShape: v as QrCornerShape }), 'change');
+  // Error correction (ISO/IEC 18004): more redundancy survives dirt and wear, but can enlarge the code.
+  // A centre image forces H, so the selector is locked while there is one and shows the chosen level again
+  // once it is removed.
+  const eccSel = h('select', { name: 'qrEcc', ...(hasImage ? { disabled: 'disabled' } : {}) },
+    h('option', { value: 'L' }, 'L · Bajo'),
+    h('option', { value: 'M' }, 'M · Medio'),
+    h('option', { value: 'Q' }, 'Q · Alto'),
+    h('option', { value: 'H' }, 'H · Máximo'));
+  const ecc = h('div', { class: 'field' },
+    h('label', {}, 'Corrección de errores', eccSel),
+    h('p', { class: 'muted' }, hasImage
+      ? 'Con una imagen central el código sube a H; al quitarla vuelve al nivel elegido.'
+      : 'Datos de más para que el código se siga leyendo aunque se ensucie o se gaste. M vale para el aula; Q o H para fichas muy manipuladas o carteles expuestos. Un nivel más alto puede agrandar el código.'));
+  bind(ecc, 'qrEcc', (v) => set({ ecc: v as QrEcc }), 'change');
   // Tactile locator mark (ONCE Comisión Braille): a frame or a corner angle to find the code by touch.
   const markSel = h('select', { name: 'qrMark' },
     h('option', { value: 'none' }, 'Ninguna'),
@@ -503,6 +527,7 @@ function qrFields(editor: Editor, info: SelectionInfo, actions: InspectorActions
     h('p', { class: 'muted qr-warn', 'data-qr-warn': '', role: 'status', hidden: 'hidden' }),
     modules,
     corners,
+    ecc,
     mark,
     image,
   ];

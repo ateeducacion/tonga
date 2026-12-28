@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { Circle, FabricImage, Group, Rect } from 'fabric';
+import { Circle, FabricImage, Group, Path, Rect } from 'fabric';
 import { Editor } from '../src/canvas/editor';
 import { makeQr, QR_MARK_MM, QR_MAX_LENGTH, QR_QUIET_ZONE, qrPathData, qrSide, readQr, type QrMark } from '../src/canvas/qr';
 import { a4Layout } from '../src/export/pdf';
@@ -23,6 +23,16 @@ describe('qrPathData', () => {
     expect(() => qrPathData('  ')).toThrow(UserError);
     expect(() => qrPathData('x'.repeat(QR_MAX_LENGTH + 1))).toThrow(/1000 caracteres/);
   });
+
+  it('encodes a different matrix for each error-correction level, and M by default', () => {
+    const text = 'https://www3.gobiernodecanarias.org/medusa';
+    const l = qrPathData(text, 'L');
+    const q = qrPathData(text, 'Q');
+    const h = qrPathData(text, 'H');
+    expect(qrPathData(text).d).toBe(qrPathData(text, 'M').d); // the default is M
+    expect(new Set([l.d, q.d, h.d]).size).toBe(3); // each level is its own matrix
+    expect(h.size).toBeGreaterThanOrEqual(l.size); // more redundancy needs at least as many modules
+  });
 });
 
 describe('makeQr / readQr', () => {
@@ -30,7 +40,7 @@ describe('makeQr / readQr', () => {
     const qr = makeQr({ text: 'https://example.org', color: '#2563eb', background: '#ffffff' }, 200);
     expect(qr.width).toBeCloseTo(200);
     expect(qr.height).toBeCloseTo(200);
-    expect(readQr(qr)).toEqual({ text: 'https://example.org', color: '#2563eb', background: '#ffffff', moduleShape: 'square', cornerShape: 'square', image: null, mark: 'none' });
+    expect(readQr(qr)).toEqual({ text: 'https://example.org', color: '#2563eb', background: '#ffffff', moduleShape: 'square', cornerShape: 'square', image: null, mark: 'none', ecc: 'M' });
   });
 
   it('leaves the background see-through when asked', () => {
@@ -55,6 +65,33 @@ describe('makeQr / readQr', () => {
 
   it('has no centre image by default', () => {
     expect(readQr(makeQr({ text: 'a', color: '#000000', background: '#fff' }, 100))?.image).toBeNull();
+  });
+
+  it('defaults to level M and keeps the project clean (no qrEcc stored)', () => {
+    const qr = makeQr({ text: 'https://example.org', color: '#000000', background: '#fff' }, 200);
+    expect(readQr(qr)?.ecc).toBe('M');
+    expect((qr.toObject() as { qrEcc?: string }).qrEcc).toBeUndefined();
+  });
+
+  it('remembers the chosen level and encodes the matrix at that level', () => {
+    const text = 'https://example.org';
+    const qr = makeQr({ text, color: '#000000', background: '#fff', ecc: 'Q' }, 200);
+    expect(readQr(qr)?.ecc).toBe('Q');
+    expect((qr.toObject() as { qrEcc?: string }).qrEcc).toBe('Q');
+    const modules = qr.getObjects()[1] as Path;
+    expect(modules.path).toEqual(new Path(qrPathData(text, 'Q').d).path); // encoded at Q, not M
+  });
+
+  it('forces H while a centre image is present but keeps the chosen level to restore later', () => {
+    const text = 'https://example.org';
+    const el = document.createElement('canvas');
+    el.width = 32;
+    el.height = 32;
+    const photo = new FabricImage(el);
+    const qr = makeQr({ text, color: '#000000', background: '#fff', ecc: 'Q', image: 'asset:0123456789abcdef' }, 200, photo);
+    expect(readQr(qr)?.ecc).toBe('Q'); // the choice is kept, not overwritten by the forced H
+    const modules = qr.getObjects()[1] as Path;
+    expect(modules.path).toEqual(new Path(qrPathData(text, 'H').d).path); // but the code is encoded at H
   });
 
   it('adds a caption under the code without widening the group, and remembers it', () => {
@@ -108,7 +145,7 @@ describe('Editor QR codes', () => {
     await editor.setQr({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#e11d48', background: 'transparent' });
     const info = editor.inspect();
     expect(info).toMatchObject({ ids: [id], name: 'Código QR 1', x: 120, y: 140, angle: 30, width: 300, height: 300 });
-    expect(info?.qr).toEqual({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#e11d48', background: 'transparent', moduleShape: 'square', cornerShape: 'square', image: null, mark: 'none' });
+    expect(info?.qr).toEqual({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#e11d48', background: 'transparent', moduleShape: 'square', cornerShape: 'square', image: null, mark: 'none', ecc: 'M' });
     expect(editor.layers()[0]?.id).toBe(id); // still on top
     await editor.setQr({ color: '#16a34a' });
     expect(editor.inspect()?.qr).toMatchObject({ text: 'https://example.org/a/much/longer/link/that/needs/more/modules', color: '#16a34a' });
@@ -165,6 +202,39 @@ describe('Editor QR codes', () => {
     expect(editor.inspect()?.qr?.image).toBe(url);
     await editor.setQr({ image: null });
     expect(editor.inspect()?.qr?.image).toBeNull();
+  });
+
+  it('keeps the error-correction level through saving and opening', async () => {
+    editor.addQr('https://example.org');
+    editor.select([editor.layers()[0]?.id ?? '']);
+    await editor.setQr({ ecc: 'Q' });
+    expect(editor.inspect()?.qr?.ecc).toBe('Q');
+    const project = parseProject(serializeProject(editor.toProject()));
+    expect(project.layers[0]).toMatchObject({ object: { qrEcc: 'Q' } });
+    await editor.open(project);
+    editor.select([project.layers[0]?.id ?? '']);
+    expect(editor.inspect()?.qr?.ecc).toBe('Q');
+  });
+
+  it('with a logo the level becomes H and goes back to the choice when the logo is removed, even after reopening', async () => {
+    editor.addQr('https://example.org');
+    editor.select([editor.layers()[0]?.id ?? '']);
+    await editor.setQr({ ecc: 'Q' });
+    await editor.setQr({ image: dataUrl() });
+    // The stored choice stays Q even while the logo forces H.
+    const text = editor.inspect()?.qr?.text ?? '';
+    const withLogo = editor.canvas.getObjects()[0] as Group;
+    expect(editor.inspect()?.qr?.ecc).toBe('Q');
+    expect((withLogo.getObjects()[1] as Path).path).toEqual(new Path(qrPathData(text, 'H').d).path);
+    // Save, reopen, then remove the logo: the effective level returns to Q.
+    const project = parseProject(serializeProject(editor.toProject()));
+    expect(project.layers[0]).toMatchObject({ object: { qrEcc: 'Q' } });
+    await editor.open(project);
+    editor.select([project.layers[0]?.id ?? '']);
+    await editor.setQr({ image: null });
+    expect(editor.inspect()?.qr?.ecc).toBe('Q');
+    const noLogo = editor.canvas.getObjects()[0] as Group;
+    expect((noLogo.getObjects()[1] as Path).path).toEqual(new Path(qrPathData(text, 'Q').d).path);
   });
 
   it('keeps the centre image through saving and opening', async () => {
