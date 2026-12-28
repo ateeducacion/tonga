@@ -441,7 +441,15 @@ function qrColourWarning(color: string, background: string): string | null {
 /** A QR code: what it encodes and its two colours. Each change draws the code again. */
 function qrFields(editor: Editor, info: SelectionInfo, actions: InspectorActions): HTMLElement[] {
   const set = (changes: Parameters<Editor['setQr']>[0]) => {
-    void editor.setQr(changes).catch((err) => toast((err as Error).message, 'error'));
+    void editor.setQr(changes).catch((err) => {
+      toast((err as Error).message, 'error');
+      // The browser already moved the control to the new value, but the change was rejected and the QR is
+      // left as it was (e.g. a level whose code would not fit the text). Resync so every control shows the
+      // QR as it still is; blur first, since syncValues leaves the focused control — here the selector the
+      // person just changed — alone.
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      renderInspector(editor, actions);
+    });
   };
   const hasImage = Boolean(info.qr?.image);
   const text = h('label', {}, 'Enlace o texto', h('input', { type: 'text', name: 'qrtext', inputmode: 'url', maxlength: 1000 }));
