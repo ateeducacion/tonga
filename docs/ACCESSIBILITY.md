@@ -50,3 +50,33 @@ Hay que repetirla antes de cada versión mayor y anotar fecha y resultado.
 | Fecha | Revisor | Resultado |
 |---|---|---|
 | — | — | Pendiente de la primera revisión manual |
+
+## Prueba con lector de pantalla: descripción accesible de imágenes (#138)
+
+Comprobación manual de la descripción accesible de las imágenes (campo «Descripción accesible» en Propiedades), hecha con un lector de pantalla real.
+
+**Entorno**
+
+- Fecha: 2026-12-29
+- Sistema: macOS 27.0.1
+- Navegador: Safari 27.0.1
+- Lector: VoiceOver (el incluido en macOS 27.0.1)
+
+**Comprobaciones**
+
+1. **Biblioteca: imagen con descripción frente a una sin ella.**
+   - Una imagen con descripción anuncia el título y, después, la descripción; una sin descripción anuncia solo el título, nunca el nombre del fichero.
+   - Lo anunciado: con descripción, «Abubilla, Una abubilla posada en una rama, con la cresta levantada, Abubilla, seleccionado, (1 de 120)»; sin descripción, «Alcaraván, Alcaraván, seleccionado, (2 de 120)».
+   - Resultado: correcto.
+
+2. **Propiedades: editar y conservar la descripción.**
+   - Al editar la descripción, guardar y reabrir el proyecto, se conserva; en Capas el nombre de la imagen sigue siendo el título, no la descripción.
+   - Resultado: correcto.
+
+3. **Exportación a SVG.**
+   - La imagen con descripción se anuncia por su descripción; con la descripción vacía, el lector anuncia solo «imagen», sin recurrir al título ni al nombre del fichero.
+   - Resultado: correcto.
+
+**Resultado global: correcto.**
+
+> Nota: en el catálogo de la biblioteca ninguna imagen tiene descripción todavía; para la comprobación 1 se asignó una descripción de prueba a una imagen.
