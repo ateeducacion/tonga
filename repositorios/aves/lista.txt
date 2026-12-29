@@ -20,7 +20,7 @@ Gorrion.png|Gorrión||Un gorrión posado, de dorso pardo y castaño y vientre gr
 Graja.png|Graja||Una graja posada, de plumaje negro brillante, pico rojizo y patas rojizas.
 Guincho.png|Guincho||Un guincho (águila pescadora) de pie, de dorso pardo y vientre blanco, con un antifaz oscuro sobre el ojo.
 Guirre.png|Guirre||Un guirre de pie, de plumaje blanquecino con puntas alares y cola oscuras, cara amarillenta y cuello largo.
-Halcon_Tagorote_volando.png|Halcón tagarote volando||Un halcón tagarote en vuelo, de alas puntiagudas y dorso pardo.
+Halcon_Tagorote_volando.png|Halcón tagarote volando||Un halcón tagarote visto desde abajo, con las alas extendidas y barradas y la cola estrecha.
 Halcon_Tagorote.png|Halcón tagarote||Un halcón tagarote posado, de dorso pardo con reflejos grisáceos y vientre claro barrado.
 Herrerillo_comun.png|Herrerillo común||Un herrerillo común posado, con el gorro azul, la cara blanca y el vientre amarillo.
 Jilguero.png|Jilguero||Un jilguero posado, con la cara roja, la cabeza blanca y negra y franjas amarillas en las alas.
@@ -34,13 +34,13 @@ Murcielago_ciclo_vida_02.png|Murciélago (ciclo de vida, 2)||Un murciélago colg
 Murcielago_ciclo_vida_03.png|Murciélago (ciclo de vida, 3)||Un murciélago en vuelo junto a su cría.
 Murcielago_de_Bosque_Canario.png|Murciélago de bosque canario||Un murciélago de bosque canario en vuelo, con las alas extendidas.
 Murcielago_de_Madeira.png|Murciélago de Madeira||Un murciélago de Madeira en vuelo, con las alas extendidas.
-Murcielago_ecolocalizacion.png|Murciélago (ecolocalización)||Esquema de ecolocalización con líneas curvas entre dos siluetas de murciélago.
+Murcielago_ecolocalizacion.png|Murciélago (ecolocalización)||Un murciélago emite ondas sonoras hacia una pequeña figura alada. Las flechas muestran el viaje del sonido y el regreso del eco al murciélago.
 Murcielago_Egipcio.png|Murciélago egipcio||Un murciélago egipcio en vuelo, con las alas extendidas.
 Murcielago_Montanero.png|Murciélago montañero||Un murciélago montañero en vuelo, con las alas extendidas.
-Murcielago_Noctulo.png|Murciélago nóctulo||Un murciélago nóctulo en vuelo, con las alas extendidas.
-Murcielago_orejudo_2.png|Murciélago orejudo (orejas largas)||Un murciélago grisáceo en vuelo frontal, con orejas muy largas y alzadas y las alas extendidas.
-Murcielago_Orejudo.png|Murciélago orejudo (orejas cortas)||Un murciélago pardo oscuro en vuelo frontal, con orejas cortas y las alas extendidas.
-Murcielago_Rabudo.png|Murciélago rabudo||Un murciélago rabudo en vuelo, con las alas extendidas.
+Murcielago_Noctulo.png|Murciélago nóctulo||Un murciélago nóctulo en vuelo, de pelaje castaño, con la boca abierta y las alas casi horizontales.
+Murcielago_orejudo_2.png|Murciélago orejudo||Un murciélago grisáceo en vuelo frontal, con orejas muy largas y alzadas y las alas extendidas.
+Murcielago_Orejudo.png|Murciélago en vuelo frontal||Un murciélago pardo oscuro vuela de frente, con una oreja doblada y un ala más alta que la otra.
+Murcielago_Rabudo.png|Murciélago rabudo||Un murciélago rabudo en vuelo, de cuerpo rojizo, con un ala oscura más elevada que la otra.
 Paloma_rabiche.png|Paloma rabiche||Una paloma rabiche de pie, de plumaje grisáceo con tonos rosados y verdosos en el cuello.
 Paloma_Turque.png|Paloma turqué||Una paloma turqué de pie, de plumaje oscuro azulado con tonos rosados en el pecho.
 Papagayo.png|Papagayo||Un papagayo posado, de plumaje rojo con alas azules, amarillas y verdes.
