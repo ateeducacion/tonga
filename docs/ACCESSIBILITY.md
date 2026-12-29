@@ -65,7 +65,7 @@ Comprobación manual de la descripción accesible de las imágenes (campo «Desc
 **Comprobaciones**
 
 1. **Biblioteca: imagen con descripción frente a una sin ella.**
-   - Una imagen con descripción anuncia el título y, después, la descripción; una sin descripción anuncia solo el título, nunca el nombre del fichero.
+   - Una imagen con descripción anuncia el título y, después, la descripción; una sin descripción anuncia solo el título. En las imágenes probadas el título era explícito y no el nombre del fichero; cuando una imagen no tiene título en `lista.txt`, el catálogo lo genera a partir del nombre del archivo, así que ahí el título anunciado sí procede del fichero (revisión de títulos pendiente en el #154).
    - Lo anunciado: con descripción, «Abubilla, Una abubilla posada en una rama, con la cresta levantada, Abubilla, seleccionado, (1 de 120)»; sin descripción, «Alcaraván, Alcaraván, seleccionado, (2 de 120)».
    - Resultado: correcto.
 
