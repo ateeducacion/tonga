@@ -77,9 +77,11 @@ Comprobación manual de la descripción accesible de las imágenes (campo «Desc
    - La imagen con descripción se anuncia por su descripción; con la descripción vacía, el lector anuncia solo «imagen», sin recurrir al título ni al nombre del fichero.
    - Resultado: correcto.
 
-4. **Vista previa en eXeLearning.**
-   - Entorno: eXeLearning online v4.0.6 (vista previa del proyecto exportado a `.elpx`).
-   - En la vista previa, la imagen con descripción se expone con `role="img"` y su descripción como nombre accesible; la imagen con la descripción vacía no expone ni título ni nombre de fichero. Comprobado en el árbol de accesibilidad de la vista previa; el SVG incrustado es el mismo que en la comprobación 3, confirmado de oído allí.
+4. **Vista previa en eXeLearning: prueba con lector de pantalla.**
+   - Fecha: 2026-12-29. Entorno: eXeLearning online (vista previa del proyecto exportado a `.elpx`), con VoiceOver y Chrome.
+   - La imagen con descripción (un canario) se anuncia leyendo su descripción: «Un canario amarillo posado, visto de perfil, imagen».
+   - La imagen con la descripción vacía (una alpispa) no se anuncia como imagen: el lector no se detiene en ella, la salta, y no recurre al título ni al nombre del fichero.
+   - Comprobado también en el árbol de accesibilidad de la vista previa: la imagen con descripción expone `role="img"` y su descripción como nombre accesible; la imagen sin descripción es un `<image>` del SVG sin `role` ni nombre, por lo que el lector no la expone.
    - Resultado: correcto.
 
 **Resultado global: correcto.**
