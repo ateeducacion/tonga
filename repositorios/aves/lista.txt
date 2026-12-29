@@ -1,56 +1,56 @@
-Abubilla.png
-Alcaravan.png
-Alpispa.png
-Buho_chico.png
-Canario_serinus_canaria.png
-Capirote.png
-Cernicalo.png
-Charran.png
-Chorlitejo_patinegro_volando.png
-Chorlitejo_patinegro.png
-Cuervo_canario_volando.png
-Cuervo_canario.png
-Curruca_tomillera.png
-Focha_comun.png
-Garceta.png
-Garza_real.png
-Gavilan.png
-Gaviota_patiamarilla.png
-Gorrion.png
-Graja.png
-Guincho.png
-Guirre.png
-Halcon_Tagorote_volando.png
-Halcon_Tagorote.png
-Herrerillo_comun.png
-Jilguero.png
-Lechuza_canaria.png
-Loro_verde.png
-Mirlo.png
-Mosquitero_canario.png
-Murcielago_Borde_Claro.png
-Murcielago_ciclo_vida_01.png
-Murcielago_ciclo_vida_02.png
-Murcielago_ciclo_vida_03.png
-Murcielago_de_Bosque_Canario.png
-Murcielago_de_Madeira.png
-Murcielago_ecolocalizacion.png
-Murcielago_Egipcio.png
-Murcielago_Montanero.png
-Murcielago_Noctulo.png
-Murcielago_orejudo_2.png
-Murcielago_Orejudo.png
-Murcielago_Rabudo.png
-Paloma_rabiche.png
-Paloma_Turque.png
-Papagayo.png
-Pardela_cenicienta.png
-Pardillo.png
-Perdiz_moruna.png
-Periquito.png
-Petirrojo.png
-Pico_picapinos_canariensis.png
-Pinzon_Azul.png
-Reyezuelo.png
-Tarabilla_canaria.png
-Vencejo.png
+Abubilla.png|Abubilla||Una abubilla de perfil, con la cresta naranja desplegada y las alas rayadas en blanco y negro.
+Alcaravan.png|Alcaraván||Un alcaraván de pie, de plumaje pardo veteado y patas largas amarillas.
+Alpispa.png|Alpispa||Una alpispa posada, de dorso gris y pecho amarillo, con la cola larga.
+Buho_chico.png|Búho chico||Un búho chico posado en una rama, con los penachos de la cabeza levantados y los ojos anaranjados.
+Canario_serinus_canaria.png|Canario||Un canario amarillo posado, visto de perfil, con manchas anaranjadas en la frente y la garganta y el pico entreabierto.
+Capirote.png|Capirote||Un capirote posado en una rama, de plumaje gris y con la parte alta de la cabeza oscura.
+Cernicalo.png|Cernícalo||Un cernícalo posado, de plumaje pardo rojizo moteado y pico ganchudo.
+Charran.png|Charrán||Un charrán de pie, blanco y gris, con la cabeza negra y el pico rojo.
+Chorlitejo_patinegro_volando.png|Chorlitejo patinegro volando||Un chorlitejo patinegro en vuelo, con las alas extendidas y el vientre blanco.
+Chorlitejo_patinegro.png|Chorlitejo patinegro||Un chorlitejo patinegro de pie, pequeño, de dorso pardo y vientre blanco.
+Cuervo_canario_volando.png|Cuervo canario volando||Un cuervo canario en vuelo, completamente negro, con las alas extendidas.
+Cuervo_canario.png|Cuervo canario||Un cuervo canario de plumaje negro posado sobre una roca clara, visto de perfil.
+Curruca_tomillera.png|Curruca tomillera||Una curruca tomillera posada en una ramita, de plumaje pardo grisáceo y vientre claro.
+Focha_comun.png|Focha común||Una focha común de pie, de plumaje negro y pico y frente blancos.
+Garceta.png|Garceta||Una garceta de pie, completamente blanca, con el cuello largo y las patas oscuras.
+Garza_real.png|Garza real||Una garza real en vuelo, gris y blanca, con las alas extendidas y las patas estiradas hacia atrás.
+Gavilan.png|Gavilán||Un gavilán posado en una rama, de dorso pardo y vientre claro con finas barras.
+Gaviota_patiamarilla.png|Gaviota patiamarilla||Una gaviota patiamarilla de pie, de cuerpo blanco, alas grises con las puntas negras y patas amarillas.
+Gorrion.png|Gorrión||Un gorrión posado, de dorso pardo y castaño y vientre gris.
+Graja.png|Graja||Una graja posada, de plumaje negro brillante, pico rojizo y patas rojizas.
+Guincho.png|Guincho||Un guincho (águila pescadora) de pie, de dorso pardo y vientre blanco, con un antifaz oscuro sobre el ojo.
+Guirre.png|Guirre||Un guirre de pie, de plumaje blanquecino con puntas alares y cola oscuras, cara amarillenta y cuello largo.
+Halcon_Tagorote_volando.png|Halcón tagarote volando||Un halcón tagarote visto desde abajo, con las alas extendidas y barradas y la cola estrecha.
+Halcon_Tagorote.png|Halcón tagarote||Un halcón tagarote posado, de dorso pardo con reflejos grisáceos y vientre claro barrado.
+Herrerillo_comun.png|Herrerillo común||Un herrerillo común posado, con el gorro azul, la cara blanca y el vientre amarillo.
+Jilguero.png|Jilguero||Un jilguero posado, con la cara roja, la cabeza blanca y negra y franjas amarillas en las alas.
+Lechuza_canaria.png|Lechuza canaria||Una lechuza canaria posada, con la cara blanca en forma de corazón y el dorso dorado y gris.
+Loro_verde.png|Loro verde||Un loro verde posado en una rama, visto de perfil.
+Mirlo.png|Mirlo||Un mirlo de pie, completamente negro, con el pico naranja.
+Mosquitero_canario.png|Mosquitero canario||Un mosquitero canario posado en una caña, pequeño, de tonos pardos y verdosos.
+Murcielago_Borde_Claro.png|Murciélago de borde claro||Un murciélago de borde claro en vuelo, con las alas extendidas.
+Murcielago_ciclo_vida_01.png|Murciélago (ciclo de vida, 1)||Un murciélago colgado boca abajo de un listón de madera, con las alas plegadas.
+Murcielago_ciclo_vida_02.png|Murciélago (ciclo de vida, 2)||Un murciélago colgado boca abajo de un listón de madera que sostiene a su cría contra el cuerpo.
+Murcielago_ciclo_vida_03.png|Murciélago (ciclo de vida, 3)||Un murciélago en vuelo junto a su cría.
+Murcielago_de_Bosque_Canario.png|Murciélago de bosque canario||Un murciélago de bosque canario en vuelo, con las alas extendidas.
+Murcielago_de_Madeira.png|Murciélago de Madeira||Un murciélago de Madeira en vuelo, con las alas extendidas.
+Murcielago_ecolocalizacion.png|Murciélago (ecolocalización)||Un murciélago emite ondas sonoras hacia una pequeña figura alada. Las flechas muestran el viaje del sonido y el regreso del eco al murciélago.
+Murcielago_Egipcio.png|Murciélago egipcio||Un murciélago egipcio en vuelo, con las alas extendidas.
+Murcielago_Montanero.png|Murciélago montañero||Un murciélago montañero en vuelo, con las alas extendidas.
+Murcielago_Noctulo.png|Murciélago nóctulo||Un murciélago nóctulo en vuelo, de pelaje castaño, con la boca abierta y las alas casi horizontales.
+Murcielago_orejudo_2.png|Murciélago orejudo||Un murciélago grisáceo en vuelo frontal, con orejas muy largas y alzadas y las alas extendidas.
+Murcielago_Orejudo.png|Murciélago en vuelo frontal||Un murciélago pardo oscuro vuela de frente, con una oreja doblada y un ala más alta que la otra.
+Murcielago_Rabudo.png|Murciélago rabudo||Un murciélago rabudo en vuelo, de cuerpo rojizo, con un ala oscura más elevada que la otra.
+Paloma_rabiche.png|Paloma rabiche||Una paloma rabiche de pie, de plumaje grisáceo con tonos rosados y verdosos en el cuello.
+Paloma_Turque.png|Paloma turqué||Una paloma turqué de pie, de plumaje oscuro azulado con tonos rosados en el pecho.
+Papagayo.png|Papagayo||Un papagayo posado, de plumaje rojo con alas azules, amarillas y verdes.
+Pardela_cenicienta.png|Pardela cenicienta||Una pardela cenicienta en vuelo, de dorso pardo y vientre blanco.
+Pardillo.png|Pardillo||Un pardillo posado en una rama, de plumaje pardo con el pecho rojizo.
+Perdiz_moruna.png|Perdiz moruna||Una perdiz moruna de pie, de cuerpo pardo con flancos barrados y cara clara.
+Periquito.png|Periquito||Un periquito posado, de plumaje verde y amarillo.
+Petirrojo.png|Petirrojo||Un petirrojo posado en una rama, con el pecho y la cara anaranjados.
+Pico_picapinos_canariensis.png|Pico picapinos||Un pico picapinos trepando por un tronco, de plumaje blanco y negro con zonas rojas.
+Pinzon_Azul.png|Pinzón azul||Un pinzón azul posado sobre una piedra con musgo y matas verdes, de plumaje azulado.
+Reyezuelo.png|Reyezuelo||Un reyezuelo posado, muy pequeño, de tonos pardos y verdosos con una franja amarillo anaranjada enmarcada en negro en la coronilla.
+Tarabilla_canaria.png|Tarabilla canaria||Una tarabilla canaria posada, con la cabeza oscura, una mancha naranja en el pecho y una ceja clara.
+Vencejo.png|Vencejo||Un vencejo en vuelo, de alas largas y curvadas en forma de hoz.
