@@ -65,7 +65,7 @@ Comprobación manual de la descripción accesible de las imágenes (campo «Desc
 **Comprobaciones**
 
 1. **Biblioteca: imagen con descripción frente a una sin ella.**
-   - Una imagen con descripción anuncia el título y, después, la descripción; una sin descripción anuncia solo el título, nunca el nombre del fichero.
+   - Una imagen con descripción anuncia el título y, después, la descripción; una sin descripción anuncia solo el título. En las imágenes probadas el título era explícito y no el nombre del fichero; cuando una imagen no tiene título en `lista.txt`, el catálogo lo genera a partir del nombre del archivo, así que ahí el título anunciado sí procede del fichero (revisión de títulos pendiente en el #154).
    - Lo anunciado: con descripción, «Abubilla, Una abubilla posada en una rama, con la cresta levantada, Abubilla, seleccionado, (1 de 120)»; sin descripción, «Alcaraván, Alcaraván, seleccionado, (2 de 120)».
    - Resultado: correcto.
 
@@ -75,6 +75,13 @@ Comprobación manual de la descripción accesible de las imágenes (campo «Desc
 
 3. **Exportación a SVG.**
    - La imagen con descripción se anuncia por su descripción; con la descripción vacía, el lector anuncia solo «imagen», sin recurrir al título ni al nombre del fichero.
+   - Resultado: correcto.
+
+4. **Vista previa en eXeLearning: prueba con lector de pantalla.**
+   - Fecha: 2026-12-29. Entorno: eXeLearning online (vista previa del proyecto exportado a `.elpx`), con VoiceOver y Chrome.
+   - La imagen con descripción (un canario) se anuncia leyendo su descripción: «Un canario amarillo posado, visto de perfil, imagen».
+   - La imagen con la descripción vacía (una alpispa) no se anuncia como imagen: el lector no se detiene en ella, la salta, y no recurre al título ni al nombre del fichero.
+   - Comprobado también en el árbol de accesibilidad de la vista previa: la imagen con descripción expone `role="img"` y su descripción como nombre accesible; la imagen sin descripción es un `<image>` del SVG sin `role` ni nombre, por lo que el lector no la expone.
    - Resultado: correcto.
 
 **Resultado global: correcto.**
