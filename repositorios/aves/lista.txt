@@ -28,19 +28,6 @@ Lechuza_canaria.png|Lechuza canaria||Una lechuza canaria posada, con la cara bla
 Loro_verde.png|Loro verde||Un loro verde posado en una rama, visto de perfil.
 Mirlo.png|Mirlo||Un mirlo de pie, completamente negro, con el pico naranja.
 Mosquitero_canario.png|Mosquitero canario||Un mosquitero canario posado en una caña, pequeño, de tonos pardos y verdosos.
-Murcielago_Borde_Claro.png|Murciélago de borde claro||Un murciélago de borde claro en vuelo, con las alas extendidas.
-Murcielago_ciclo_vida_01.png|Murciélago (ciclo de vida, 1)||Un murciélago colgado boca abajo de un listón de madera, con las alas plegadas.
-Murcielago_ciclo_vida_02.png|Murciélago (ciclo de vida, 2)||Un murciélago colgado boca abajo de un listón de madera que sostiene a su cría contra el cuerpo.
-Murcielago_ciclo_vida_03.png|Murciélago (ciclo de vida, 3)||Un murciélago en vuelo junto a su cría.
-Murcielago_de_Bosque_Canario.png|Murciélago de bosque canario||Un murciélago de bosque canario en vuelo, con las alas extendidas.
-Murcielago_de_Madeira.png|Murciélago de Madeira||Un murciélago de Madeira en vuelo, con las alas extendidas.
-Murcielago_ecolocalizacion.png|Murciélago (ecolocalización)||Un murciélago emite ondas sonoras hacia una pequeña figura alada. Las flechas muestran el viaje del sonido y el regreso del eco al murciélago.
-Murcielago_Egipcio.png|Murciélago egipcio||Un murciélago egipcio en vuelo, con las alas extendidas.
-Murcielago_Montanero.png|Murciélago montañero||Un murciélago montañero en vuelo, con las alas extendidas.
-Murcielago_Noctulo.png|Murciélago nóctulo||Un murciélago nóctulo en vuelo, de pelaje castaño, con la boca abierta y las alas casi horizontales.
-Murcielago_orejudo_2.png|Murciélago orejudo||Un murciélago grisáceo en vuelo frontal, con orejas muy largas y alzadas y las alas extendidas.
-Murcielago_Orejudo.png|Murciélago en vuelo frontal||Un murciélago pardo oscuro vuela de frente, con una oreja doblada y un ala más alta que la otra.
-Murcielago_Rabudo.png|Murciélago rabudo||Un murciélago rabudo en vuelo, de cuerpo rojizo, con un ala oscura más elevada que la otra.
 Paloma_rabiche.png|Paloma rabiche||Una paloma rabiche de pie, de plumaje grisáceo con tonos rosados y verdosos en el cuello.
 Paloma_Turque.png|Paloma turqué||Una paloma turqué de pie, de plumaje oscuro azulado con tonos rosados en el pecho.
 Papagayo.png|Papagayo||Un papagayo posado, de plumaje rojo con alas azules, amarillas y verdes.
