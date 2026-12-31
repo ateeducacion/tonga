@@ -1,24 +1,24 @@
-﻿ardilla_fuerteventura.png
-babosa_chuchanga.png
-baifo.png
-burgado.png
-burro.png
-cabra_fuerteventura.png
-cabra.png
-caracol.png
-cerdo.png
-cochino_negro.png
-dromedario.png
-erizo_moruno.png
-gallina.png
-lagarto_gigante_del_hierro.png
-lagarto_moteado.png
-lisa_comun.png
-muflon.png
-mula.png
-musarana_canaria.png
-oruga.png
-perenquen_comun.png
-presa_canaria.png
-presa_majorero.png
-raton_domestico.png
+﻿ardilla_fuerteventura.png|Ardilla moruna||Una ardilla moruna de perfil, erguida sobre las patas traseras, de pelaje pardo y crema y con una cola larga y espesa curvada hacia atrás.
+babosa_chuchanga.png|Babosa (chuchanga)||Una babosa de cuerpo alargado y blando, en tonos pardos y morados, con dos tentáculos erguidos en la cabeza y una mancha amarillenta en el costado.
+baifo.png|Baifo (cabrito)||Un baifo o cabrito de pelaje pardo uniforme, de pie, con la cabeza girada al frente, las orejas grandes y las patas finas.
+burgado.png|Burgado||Un burgado, caracol marino, de concha cónica y redondeada moteada en tonos rosados, verdosos y pardos, con el cuerpo oscuro en la base.
+burro.png|Burro||Un burro visto casi de frente, de pelaje negro azulado con el vientre y las patas claros, el hocico y el contorno de los ojos grises y las orejas muy largas.
+cabra_fuerteventura.png|Cabra majorera||Una cabra majorera de perfil, con la cabeza, el cuello y el pecho negros, los cuartos traseros claros y dos cuernos curvados hacia atrás.
+cabra.png|Cabra||Una cabra de perfil, de pelaje mayoritariamente blanco con el cuello, el vientre y las patas pardos y los cuernos cortos curvados hacia atrás.
+caracol.png|Caracol||Un caracol de gran concha en espiral en tonos pardos y ocres, con el cuerpo oscuro moteado y cuatro tentáculos extendidos.
+cerdo.png|Cerdo||Un cerdo rosado visto de frente, de cuerpo redondeado, con las orejas grandes, el hocico ancho y la cola enroscada.
+cochino_negro.png|Cochino negro canario||Un cochino negro canario de perfil, de cuerpo robusto y piel gris muy oscura, con las orejas grandes y caídas sobre los ojos y el hocico alargado.
+dromedario.png|Dromedario||Un dromedario de perfil, de pelaje pardo acanelado, con una sola joroba, el cuello largo y las patas altas.
+erizo_moruno.png|Erizo moruno||Un erizo moruno con el lomo cubierto de púas pardas, negras y blancas, la cara blanquecina y el hocico puntiagudo con bigotes largos.
+gallina.png|Gallina||Una gallina de perfil, de plumaje pardo rojizo moteado, con la cresta y las barbillas rojas, el pecho claro y la cola oscura alzada.
+lagarto_gigante_del_hierro.png|Lagarto gigante de El Hierro||Un lagarto gigante de El Hierro posado sobre una roca, de piel gris verdosa moteada con marcas amarillentas en los costados y la cola larga.
+lagarto_moteado.png|Lagarto moteado||Un lagarto moteado de cuerpo pardo oscuro, con manchas claras y azules brillantes en los costados, las patas extendidas y la cola larga.
+lisa_comun.png|Lisa común||Una lisa común de perfil, de cuerpo cilíndrico y alargado en tonos pardos y crema salpicado de motas claras, con las patas cortas y la cola larga.
+muflon.png|Muflón||Un muflón de perfil, de pelaje pardo rojizo con una mancha grisácea en el costado, el hocico y las patas claros y grandes cuernos gruesos curvados en espiral.
+mula.png|Mula||Una mula de pie en postura de tres cuartos, de pelaje pardo rojizo, con el hocico claro, las orejas largas y las patas inferiores muy oscuras.
+musarana_canaria.png|Musaraña canaria||Una musaraña canaria de perfil, de pelaje pardo, con el hocico muy alargado y puntiagudo lleno de bigotes finos y la cola larga.
+oruga.png|Oruga||Una oruga de cuerpo alargado y segmentado, de color verdoso claro con bandas amarillas, puntos negros y pelos finos.
+perenquen_comun.png|Perenquén común||Un perenquén común visto desde arriba, de piel gris moteada de negro, con los ojos grandes, los dedos anchos y la cola larga.
+presa_canaria.png|Presa canario||Un presa canario de pie visto de frente, de cuerpo musculoso, pelaje atigrado oscuro, hocico negro ancho y cola alzada.
+presa_majorero.png|Perro majorero||Un perro majorero de perfil, grande y robusto, de pelaje atigrado en tonos pardos y grisáceos, con las orejas caídas y el hocico oscuro entreabierto.
+raton_domestico.png|Ratón doméstico||Un ratón doméstico de perfil, de pelaje pardo grisáceo, con las orejas grandes y redondeadas, el hocico rosado y puntiagudo con bigotes y la cola larga.
