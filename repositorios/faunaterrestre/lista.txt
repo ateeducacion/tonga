@@ -1,5 +1,5 @@
 ﻿ardilla_fuerteventura.png|Ardilla moruna||Una ardilla moruna de perfil, erguida sobre las patas traseras, de pelaje pardo y crema y con una cola larga y espesa curvada hacia atrás.
-babosa_chuchanga.png|Babosa (chuchanga)||Una babosa de cuerpo alargado y blando, en tonos pardos y morados, con dos tentáculos erguidos en la cabeza y una mancha amarillenta en el costado.
+babosa_chuchanga.png|Babosa||Una babosa de cuerpo alargado y blando, en tonos pardos y morados, con dos tentáculos erguidos en la cabeza y una mancha amarillenta en el costado.
 baifo.png|Baifo (cabrito)||Un baifo o cabrito de pelaje pardo uniforme, de pie, con la cabeza girada al frente, las orejas grandes y las patas finas.
 burgado.png|Burgado||Un burgado, caracol marino, de concha cónica y redondeada moteada en tonos rosados, verdosos y pardos, con el cuerpo oscuro en la base.
 burro.png|Burro||Un burro visto casi de frente, de pelaje negro azulado con el vientre y las patas claros, el hocico y el contorno de los ojos grises y las orejas muy largas.
