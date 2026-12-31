@@ -1,15 +1,15 @@
-Abeja_negra.png
-Arana.png
-Avispa.png
-Cochinilla.png
-Escarabajo_rinoceronte.png
-Esfinge_canaria_de_las_tabaibas.png
-Libelula_roja.png
-Libelula.png
-Mantis_religiosa.png
-Manto_de_las_Canarias.png
-Mariposa_Monarca.png
-Mariposa_Tigre.png
-Mariposa_Vanessa_vulcania.png
-Saltamontes.png
-Tijereta.png
+Abeja_negra.png|Abeja negra||Una abeja negra vista de perfil, con el cuerpo peludo pardo oscuro, el abdomen rayado y las alas plegadas hacia atrás.
+Arana.png|Araña||Una araña vista de perfil, con las patas rojizas y el cuerpo brillante en tonos anaranjados y oscuros.
+Avispa.png|Avispa||Una avispa vista desde arriba, con las alas extendidas a ambos lados, el cuerpo negro y amarillo y las antenas levantadas.
+Cochinilla.png|Cochinilla||Una cochinilla vista de perfil, con el cuerpo gris segmentado y acorazado, moteado de blanco, y varias patas.
+Escarabajo_rinoceronte.png|Escarabajo rinoceronte||Un escarabajo rinoceronte visto de perfil, con el caparazón oscuro y brillante y un cuerno curvado hacia arriba en la cabeza.
+Esfinge_canaria_de_las_tabaibas.png|Esfinge canaria de las tabaibas||Una mariposa esfinge vista desde arriba, con las alas extendidas, de tonos pardos y crema con manchas rosadas junto al cuerpo.
+Libelula_roja.png|Libélula roja||Una libélula roja vista desde arriba, con las alas extendidas de nervadura rojiza y el abdomen rojo alargado.
+Libelula.png|Libélula||Una libélula vista desde arriba, con las cuatro alas transparentes extendidas, el abdomen azul alargado y los ojos grandes.
+Mantis_religiosa.png|Mantis religiosa||Una mantis religiosa verde vista de perfil, con las patas delanteras espinosas plegadas y el abdomen alargado.
+Manto_de_las_Canarias.png|Manto de las Canarias||Una mariposa posada vista de perfil, con las alas cerradas hacia arriba, de reverso pardo con manchas blancas y una banda anaranjada.
+Mariposa_Monarca.png|Mariposa monarca||Una mariposa monarca vista desde arriba, con las alas extendidas, anaranjadas con los nervios negros y el borde negro salpicado de puntos blancos.
+Mariposa_Tigre.png|Mariposa tigre||Una mariposa tigre vista de perfil, con las alas alzadas, de color anaranjado y con la punta del ala negra moteada de blanco.
+Mariposa_Vanessa_vulcania.png|Vanesa de las Canarias||Una mariposa vista desde arriba, con las alas extendidas, de color pardo oscuro con bandas anaranjadas y manchas blancas cerca de las puntas.
+Saltamontes.png|Saltamontes||Un saltamontes visto de perfil, de color pardo claro, con las patas traseras largas y plegadas y antenas largas.
+Tijereta.png|Tijereta||Una tijereta vista desde arriba, de cuerpo oscuro y brillante, con las patas rojizas y unas pinzas curvadas en un extremo del abdomen.
