@@ -168,6 +168,25 @@ test('saves a .tonga project and opens it again (prompt §16)', async ({ page })
   await expect(layers(page)).toHaveText(['Triángulo 1', 'Texto 1']);
 });
 
+test('reopens a drawing with a bat from the old birds collection', async ({ page }) => {
+  await newDrawing(page);
+  await page.locator('#file-image').setInputFiles('test/fixtures/legacy/export.png');
+  await expect(layers(page)).toHaveText(['export']);
+  const saved = await downloadFrom(page, () => page.getByRole('button', { name: 'Guardar' }).click());
+  const project = JSON.parse(saved.bytes.toString('utf8'));
+  const layer = project.layers[0];
+  layer.name = 'Murciélago rabudo';
+  layer.object.src = 'repositorios/aves/Murcielago_Rabudo.png';
+  delete layer.object.assetSrc;
+  const loaded = page.waitForResponse((response) =>
+    new URL(response.url()).pathname.endsWith('/repositorios/murcielagos/Murcielago_Rabudo.png'));
+  await page.locator('#file-project').setInputFiles({
+    name: saved.name, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)),
+  });
+  expect((await loaded).ok()).toBe(true);
+  await expect(layers(page)).toHaveText(['Murciélago rabudo']);
+});
+
 test('imports a PNG with a real file upload', async ({ page }) => {
   await newDrawing(page);
   await page.locator('#file-image').setInputFiles('test/fixtures/legacy/export.png');

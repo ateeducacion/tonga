@@ -139,6 +139,24 @@ describe('catalogue builder (RULE-105/044/112)', () => {
 });
 
 describe('library URLs', () => {
+  it('resolves all legacy bat paths before looking up the current revision', async () => {
+    const { resolveSource, setRevisions } = await import('../src/assets/sources');
+    const { catalog: real } = buildCatalog();
+    const bats = (real as Catalog).assets.filter((a) => a.collection === 'murcielagos');
+    expect(bats).toHaveLength(13);
+    const old = 'repositorios/aves/Murcielago_Rabudo.png';
+    await expect(resolveSource(old)).resolves.toBe('./repositorios/murcielagos/Murcielago_Rabudo.png');
+    setRevisions(bats);
+    for (const bat of bats) {
+      const legacy = bat.file.replace('/murcielagos/', '/aves/');
+      const url = `./${bat.file}?v=${bat.revision}`;
+      await expect(resolveSource(legacy)).resolves.toBe(url);
+      await expect(resolveSource(`./${legacy}`)).resolves.toBe(url);
+      await expect(resolveSource(bat.file)).resolves.toBe(url);
+    }
+    await expect(resolveSource('repositorios/aves/Murcielago_other.png')).resolves.toBe('./repositorios/aves/Murcielago_other.png');
+  });
+
   it('carry the revision when the catalogue knows it, and are plain otherwise', async () => {
     const { resolveSource, setRevisions, libraryUrl } = await import('../src/assets/sources');
     setRevisions([{ file: 'repositorios/aves/Cuervo.png', revision: '80abd5000000', thumbnail: 'repositorios/aves/thumbnails/Cuervo.png' }]);
