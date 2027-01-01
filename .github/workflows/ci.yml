@@ -50,6 +50,30 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run e2e
 
+      - name: Reopen legacy drawings with relocated collections in all three browsers
+        run: |
+          fixture=$(mktemp -d)
+          trap 'rm -rf "$fixture"' EXIT
+          git archive HEAD | tar -x -C "$fixture"
+          ln -s "$PWD/node_modules" "$fixture/node_modules"
+          cd "$fixture"
+          relocate() {
+            local src="repositorios/$1" dst="repositorios/$2" image="$3"
+            if [ -f "$src/$image" ]; then
+              mv "$src/$image" "$dst/"
+              mv "$src/thumbnails/$image" "$dst/thumbnails/"
+              printf '\n' >> "$dst/lista.txt"
+              awk -F'|' -v file="$image" '$1 == file' "$src/lista.txt" >> "$dst/lista.txt"
+              awk -F'|' -v file="$image" '$1 != file' "$src/lista.txt" > "$src/lista.tmp"
+              mv "$src/lista.tmp" "$src/lista.txt"
+            fi
+          }
+          relocate faunaterrestre faunamarina burgado.png
+          relocate faunamarina faunaterrestre tortuga_comun.png
+          npm run build
+          npm test -- test/catalog.test.ts
+          TEST_LIBRARY_MOVES=1 npm run e2e -- --grep 'legacy library paths' --reporter=list
+
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
