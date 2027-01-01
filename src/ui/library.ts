@@ -104,7 +104,7 @@ export class Library {
       const img = h('img', { src: libraryUrl(a.thumbnail), alt: '', loading: 'lazy', decoding: 'async', width: 110, height: 96 });
       img.addEventListener('error', () => img.replaceWith(h('span', { class: 'muted' }, 'Sin vista previa')), { once: true });
       frag.append(
-        h('div', { class: 'asset', role: 'option', id: `asset-${i}`, 'data-index': i, 'aria-selected': 'false', title: a.title },
+        h('div', { class: 'asset', role: 'option', id: `asset-${i}`, 'data-index': i, 'aria-selected': 'false' },
           img, h('span', {}, a.title)),
       );
     }
