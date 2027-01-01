@@ -33,8 +33,10 @@ const legacyBats = new Set([
   'repositorios/aves/Murcielago_Rabudo.png',
 ]);
 
-// Saved drawings and cached catalogue entries can still use the paths from before #165.
+// Saved drawings and cached catalogue entries can still use the paths from before #165 and #169.
 const movedFiles = new Map([
+  ['repositorios/faunamarina/tortuga_comun.png', 'repositorios/faunaterrestre/tortuga_comun.png'],
+  ['repositorios/faunamarina/thumbnails/tortuga_comun.png', 'repositorios/faunaterrestre/thumbnails/tortuga_comun.png'],
   ['repositorios/faunaterrestre/burgado.png', 'repositorios/faunamarina/burgado.png'],
   ['repositorios/faunaterrestre/thumbnails/burgado.png', 'repositorios/faunamarina/thumbnails/burgado.png'],
 ]);
