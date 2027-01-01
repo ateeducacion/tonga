@@ -1,43 +1,43 @@
-﻿aguaviva.png
-antonito.png
-atun.png
-ballena_azul.png
-blue_marlin.png
-bocinegro.png
-caboso.png
-cabrilla_negra.png
-calamar.png
-calderon_gris.png
-calderon.png
-cangrejo_ciego.png
-cangrejo_moro.png
-cazon.png
-chacalote.png
-cherne.png
-delfin.png
-erizo_de_mar.png
-erizo_de_mar2.png
-estrella_de_mar.png
-foca_monje.png
-fula.png
-guelde.png
-lapa.png
-longoron.png
-mero.png
-morena.png
-pulpo.png
-raya_chucho.png
-salema.png
-salmonete.png
-sama.png
-sardina.png
-sargo.png
-tiburon_azul.png
-tiburon_martillo.png
-tortuga_boba.png
-tortuga_carey.png
-tortuga_comun.png
-tortuga_laud.png
-tortuga_laud2.png
-tortuga_verde.png
-vieja.png
+aguaviva.png|Aguaviva||Una aguaviva con flotador alargado gris azulado y rosado en la parte superior, y numerosos tentáculos largos y finos colgando por debajo.
+antonito.png|Antoñito||Un antoñito de perfil, de cuerpo ovalado rojizo con el vientre claro, ojo grande y aletas espinosas.
+atun.png|Atún||Un atún de perfil, de cuerpo fusiforme con el dorso azul oscuro, vientre plateado con bandas oscuras longitudinales y cola en media luna.
+ballena_azul.png|Ballena azul||Una ballena azul de perfil, de cuerpo muy alargado en gris azulado moteado, boca entreabierta con barbas, aleta pectoral larga y aleta dorsal pequeña.
+blue_marlin.png|Blue marlin||Un blue marlin de perfil, de cuerpo hidrodinámico alargado con pico puntiagudo, dorso azul, vientre plateado, aleta dorsal alta y cola en media luna.
+bocinegro.png|Bocinegro||Un bocinegro de perfil, de cuerpo rojizo cobrizo con el vientre claro, cabeza grande, ojo amarillo y aleta dorsal espinosa.
+caboso.png|Caboso||Un caboso de perfil, de cuerpo alargado pardo moteado, cabeza redondeada, aletas amplias con franjas y una hilera de manchas oscuras en el costado.
+cabrilla_negra.png|Cabrilla negra||Una cabrilla negra de perfil, de cuerpo pardo rojizo con franjas claras verticales, boca entreabierta y aleta dorsal espinosa.
+calamar.png|Calamar||Un calamar en vista dorsal, de manto alargado rojizo moteado con dos aletas triangulares en un extremo, ojos grandes y brazos extendidos con ventosas.
+calderon_gris.png|Calderón gris||Un calderón gris de perfil, de cuerpo gris con marcas lineales claras, vientre blanco, cabeza redondeada y aleta dorsal alta y curvada.
+calderon.png|Calderón||Un calderón de perfil, de cuerpo robusto azul muy oscuro, cabeza bulbosa y aleta dorsal ancha, baja y curvada hacia atrás.
+cangrejo_ciego.png|Cangrejo ciego||Un cangrejo ciego en vista dorsal oblicua, de cuerpo claro y traslúcido en tonos crema y grisáceos, con dos pinzas alargadas y antenas muy largas.
+cangrejo_moro.png|Cangrejo moro||Un cangrejo moro en vista superior, de caparazón oscuro moteado de blanco, patas rojizas abiertas y dos pinzas rojas redondeadas.
+cazon.png|Cazón||Un cazón de perfil, de cuerpo esbelto gris con el vientre blanquecino, hocico puntiagudo, dos aletas dorsales y cola alargada.
+chacalote.png|Cachalote||Un cachalote de perfil, de cuerpo gris oscuro con una cabeza enorme y cuadrada, mandíbula inferior estrecha y boca entreabierta.
+cherne.png|Cherne||Un cherne de perfil, de cuerpo robusto gris moteado, cabeza grande, boca amplia entreabierta y ojo amarillo.
+delfin.png|Delfín||Un delfín de perfil, de cuerpo hidrodinámico gris con el vientre claro, hocico alargado y aleta dorsal triangular curvada.
+erizo_de_mar.png|Erizo de mar||Un erizo de mar de cuerpo esférico rojizo oscuro, cubierto por completo de púas largas, finas y puntiagudas.
+erizo_de_mar2.png|Erizo de mar abierto||Un erizo de mar abierto en vista superior, con un anillo de púas pardas alrededor y las huevas anaranjadas visibles en el interior.
+estrella_de_mar.png|Estrella de mar||Una estrella de mar roja de cinco brazos extendidos en vista superior, con la superficie salpicada de motas más oscuras.
+foca_monje.png|Foca monje||Una foca monje tumbada, de cuerpo gris pardo con el vientre claro, cabeza redondeada con bigotes largos y aletas cortas.
+fula.png|Fula||Una fula de perfil, de cuerpo ovalado azul muy oscuro con reflejos eléctricos en las aletas y un ojo grande.
+guelde.png|Pejeverde||Un pejeverde de perfil, de cuerpo alargado con la cabeza azul verdosa y franjas verticales anaranjadas alternadas con azul en el costado.
+lapa.png|Lapa||Dos vistas de una lapa: una cara interior ovalada y nacarada en tonos claros, y una cara exterior cónica y acanalada en tonos pardos.
+longoron.png|Longorón||Un longorón de perfil, de cuerpo muy alargado y plateado con el dorso azul oscuro y una línea azul brillante longitudinal.
+mero.png|Mero||Un mero de perfil, de cuerpo robusto pardo con manchas claras irregulares, cabeza grande y boca amplia entreabierta.
+morena.png|Morena||Una morena de cuerpo largo y serpenteante curvado en forma de herradura, de piel parda con manchas crema y boca entreabierta.
+pulpo.png|Pulpo||Un pulpo de cabeza redondeada en tonos pardos y azulados, ojo grande y ocho brazos largos con ventosas enroscados en las puntas.
+raya_chucho.png|Raya chucho||Una raya chucho en vista superior oblicua, de cuerpo ancho y romboidal en tonos pardos verdosos con una cola larga, fina y oscura.
+salema.png|Salema||Una salema de perfil, de cuerpo ovalado plateado recorrido por líneas doradas horizontales paralelas y ojo grande.
+salmonete.png|Salmonete||Un salmonete de perfil, de cuerpo rojizo con una franja clara y amarilla en el costado, ojo grande y dos barbillas claras bajo la boca.
+sama.png|Sama||Una sama de perfil, de cuerpo alto rosado con franjas verticales rojizas, frente abultada y aleta dorsal con radios largos y espinosos.
+sardina.png|Sardina||Una sardina de perfil, de cuerpo alargado plateado con el dorso azul oscuro y un patrón de escamas brillantes.
+sargo.png|Sargo||Un sargo de perfil, de cuerpo alto plateado con barras verticales oscuras, una mancha oscura junto a la cola y ojo grande.
+tiburon_azul.png|Tiburón azul||Un tiburón azul de perfil, de cuerpo muy esbelto azul intenso con el vientre blanco, hocico puntiagudo y aletas pectorales muy largas.
+tiburon_martillo.png|Tiburón martillo||Un tiburón martillo en vista inferior oblicua, de cuerpo azul turquesa con la cabeza ensanchada en forma de martillo y los ojos en los extremos.
+tortuga_boba.png|Tortuga boba||Una tortuga boba de perfil, de caparazón abombado pardo dividido en placas, cabeza grande con escamas y aletas delanteras largas en forma de remo.
+tortuga_carey.png|Tortuga carey||Una tortuga carey en vista superior, de caparazón oscuro con placas moteadas y bordes traseros aserrados, pico puntiagudo y aletas anchas.
+tortuga_comun.png|Tortuga común||Una tortuga de caparazón muy abombado en tonos pardos y grisáceos, cabeza gris con pico curvo y patas gruesas y escamosas con garras.
+tortuga_laud.png|Tortuga laúd (boca)||Primer plano frontal de la boca abierta de una tortuga laúd, rodeada de piel gris moteada y repleta de púas rosadas en el interior.
+tortuga_laud2.png|Tortuga laúd||Una tortuga laúd en vista superior oblicua, de caparazón alargado gris oscuro con crestas longitudinales y grandes aletas moteadas de blanco.
+tortuga_verde.png|Tortuga verde||Una tortuga verde en vista dorsal oblicua, de caparazón pardo verdoso con dibujos radiales, cabeza pequeña escamosa y aletas anchas.
+vieja.png|Vieja||Una vieja de perfil, de cuerpo rojo brillante con una amplia zona azul celeste y una franja amarilla alrededor de la cabeza y del ojo.
