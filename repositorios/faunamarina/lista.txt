@@ -4,6 +4,7 @@ atun.png|Atún||Un atún de perfil, de cuerpo fusiforme con el dorso azul oscuro
 ballena_azul.png|Ballena azul||Una ballena azul de perfil, de cuerpo muy alargado en gris azulado moteado, boca entreabierta con barbas, aleta pectoral larga y aleta dorsal pequeña.
 blue_marlin.png|Blue marlin||Un blue marlin de perfil, de cuerpo hidrodinámico alargado con pico puntiagudo, dorso azul, vientre plateado, aleta dorsal alta y cola en media luna.
 bocinegro.png|Bocinegro||Un bocinegro de perfil, de cuerpo rojizo cobrizo con el vientre claro, cabeza grande, ojo amarillo y aleta dorsal espinosa.
+burgado.png|Burgado||Un burgado, caracol marino, de concha cónica y redondeada moteada en tonos rosados, verdosos y pardos, con el cuerpo oscuro en la base.
 caboso.png|Caboso||Un caboso de perfil, de cuerpo alargado pardo moteado, cabeza redondeada, aletas amplias con franjas y una hilera de manchas oscuras en el costado.
 cabrilla_negra.png|Cabrilla negra||Una cabrilla negra de perfil, de cuerpo pardo rojizo con franjas claras verticales, boca entreabierta y aleta dorsal espinosa.
 calamar.png|Calamar||Un calamar en vista dorsal, de manto alargado rojizo moteado con dos aletas triangulares en un extremo, ojos grandes y brazos extendidos con ventosas.
