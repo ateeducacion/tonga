@@ -45,7 +45,10 @@ const movedFiles = new Map([
  */
 export function libraryUrl(path: string): string {
   const original = path.replace(/^\.\//, '');
-  const clean = legacyBats.has(original) ? original.replace('/aves/', '/murcielagos/') : (movedFiles.get(original) ?? original);
+  const moved = movedFiles.get(original);
+  let clean = original;
+  if (legacyBats.has(original)) clean = original.replace('/aves/', '/murcielagos/');
+  else if (moved && revisions.has(moved)) clean = moved;
   const rev = revisions.get(clean);
   return LIBRARY_ROOT + clean + (rev ? `?v=${rev}` : '');
 }
