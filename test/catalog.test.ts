@@ -157,6 +157,20 @@ describe('library URLs', () => {
     await expect(resolveSource('repositorios/aves/Murcielago_other.png')).resolves.toBe('./repositorios/aves/Murcielago_other.png');
   });
 
+  it('resolves old burgado paths before looking up image and thumbnail revisions', async () => {
+    const { resolveSource, libraryUrl, setRevisions } = await import('../src/assets/sources');
+    const old = 'repositorios/faunaterrestre/burgado.png';
+    const file = 'repositorios/faunamarina/burgado.png';
+    const thumbnail = 'repositorios/faunamarina/thumbnails/burgado.png';
+    await expect(resolveSource(old)).resolves.toBe(`./${file}`);
+    setRevisions([{ file, revision: '123456789abc', thumbnail, thumbnailRevision: 'abcdef123456' }]);
+    for (const path of [old, `./${old}`, file]) {
+      await expect(resolveSource(path)).resolves.toBe(`./${file}?v=123456789abc`);
+    }
+    expect(libraryUrl('./repositorios/faunaterrestre/thumbnails/burgado.png')).toBe(`./${thumbnail}?v=abcdef123456`);
+    expect(libraryUrl('repositorios/faunaterrestre/otro.png')).toBe('./repositorios/faunaterrestre/otro.png');
+  });
+
   it('carry the revision when the catalogue knows it, and are plain otherwise', async () => {
     const { resolveSource, setRevisions, libraryUrl } = await import('../src/assets/sources');
     setRevisions([{ file: 'repositorios/aves/Cuervo.png', revision: '80abd5000000', thumbnail: 'repositorios/aves/thumbnails/Cuervo.png' }]);
