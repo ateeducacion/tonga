@@ -33,13 +33,19 @@ const legacyBats = new Set([
   'repositorios/aves/Murcielago_Rabudo.png',
 ]);
 
+// Saved drawings and cached catalogue entries can still use the paths from before #165.
+const movedFiles = new Map([
+  ['repositorios/faunaterrestre/burgado.png', 'repositorios/faunamarina/burgado.png'],
+  ['repositorios/faunaterrestre/thumbnails/burgado.png', 'repositorios/faunamarina/thumbnails/burgado.png'],
+]);
+
 /**
  * URL of a library file. With a known revision it is "…/Cuervo.png?v=80abd5…": the service worker
  * caches it for good, and a changed image gets a new URL. Without one, the worker asks the network.
  */
 export function libraryUrl(path: string): string {
   const original = path.replace(/^\.\//, '');
-  const clean = legacyBats.has(original) ? original.replace('/aves/', '/murcielagos/') : original;
+  const clean = legacyBats.has(original) ? original.replace('/aves/', '/murcielagos/') : (movedFiles.get(original) ?? original);
   const rev = revisions.get(clean);
   return LIBRARY_ROOT + clean + (rev ? `?v=${rev}` : '');
 }
