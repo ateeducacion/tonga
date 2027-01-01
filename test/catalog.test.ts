@@ -171,6 +171,24 @@ describe('library URLs', () => {
     expect(libraryUrl('repositorios/faunaterrestre/otro.png')).toBe('./repositorios/faunaterrestre/otro.png');
   });
 
+  it('redirects the common turtle and its thumbnail only when their destinations exist', async () => {
+    const { resolveSource, libraryUrl, setRevisions } = await import('../src/assets/sources');
+    const old = 'repositorios/faunamarina/tortuga_comun.png';
+    const oldThumbnail = 'repositorios/faunamarina/thumbnails/tortuga_comun.png';
+    const file = 'repositorios/faunaterrestre/tortuga_comun.png';
+    const thumbnail = 'repositorios/faunaterrestre/thumbnails/tortuga_comun.png';
+    await expect(resolveSource(old)).resolves.toBe(`./${old}`);
+    expect(libraryUrl(oldThumbnail)).toBe(`./${oldThumbnail}`);
+    setRevisions([{ file, revision: '321456789abc', thumbnail, thumbnailRevision: 'abcdef654321' }]);
+    for (const path of [old, `./${old}`, file]) {
+      await expect(resolveSource(path)).resolves.toBe(`./${file}?v=321456789abc`);
+    }
+    for (const path of [oldThumbnail, `./${oldThumbnail}`, thumbnail]) {
+      expect(libraryUrl(path)).toBe(`./${thumbnail}?v=abcdef654321`);
+    }
+    expect(libraryUrl('repositorios/faunamarina/tortuga_boba.png')).toBe('./repositorios/faunamarina/tortuga_boba.png');
+  });
+
   it('carry the revision when the catalogue knows it, and are plain otherwise', async () => {
     const { resolveSource, setRevisions, libraryUrl } = await import('../src/assets/sources');
     setRevisions([{ file: 'repositorios/aves/Cuervo.png', revision: '80abd5000000', thumbnail: 'repositorios/aves/thumbnails/Cuervo.png' }]);
