@@ -53,7 +53,11 @@ test('adds an image from the library with search and an explicit button (RULE-10
   await library.getByLabel('Buscar en la biblioteca').fill('cuervo volando');
   await expect(library.locator('#library-grid').getByRole('option')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Añadir al lienzo' })).toBeDisabled();
-  await library.locator('#library-grid').getByRole('option').first().click();
+  const option = library.locator('#library-grid').getByRole('option').first();
+  await expect(option).toHaveAccessibleName('Cuervo canario volando');
+  await expect(option).not.toHaveAttribute('title', /.*/);
+  await option.click();
+  await expect(option).toHaveAttribute('aria-describedby', 'library-desc');
   await expect(library.locator('#library-grid img').first()).toHaveAttribute('src', /thumbnails\/.+\.png\?v=[0-9a-f]{12}$/);
   await library.getByRole('button', { name: 'Añadir al lienzo' }).click();
   await expect(layers(page)).toHaveText(['Cuervo canario volando']);
