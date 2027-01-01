@@ -16,30 +16,9 @@ export function setRevisions(assets: { file: string; revision?: string; thumbnai
   }
 }
 
-// Drawings saved before #158 reference these files in the birds collection.
-const legacyBats = new Set([
-  'repositorios/aves/Murcielago_Borde_Claro.png',
-  'repositorios/aves/Murcielago_ciclo_vida_01.png',
-  'repositorios/aves/Murcielago_ciclo_vida_02.png',
-  'repositorios/aves/Murcielago_ciclo_vida_03.png',
-  'repositorios/aves/Murcielago_de_Bosque_Canario.png',
-  'repositorios/aves/Murcielago_de_Madeira.png',
-  'repositorios/aves/Murcielago_ecolocalizacion.png',
-  'repositorios/aves/Murcielago_Egipcio.png',
-  'repositorios/aves/Murcielago_Montanero.png',
-  'repositorios/aves/Murcielago_Noctulo.png',
-  'repositorios/aves/Murcielago_orejudo_2.png',
-  'repositorios/aves/Murcielago_Orejudo.png',
-  'repositorios/aves/Murcielago_Rabudo.png',
-]);
-
-// Saved drawings and cached catalogue entries can still use the paths from before #165 and #169.
-const movedFiles = new Map([
-  ['repositorios/faunamarina/tortuga_comun.png', 'repositorios/faunaterrestre/tortuga_comun.png'],
-  ['repositorios/faunamarina/thumbnails/tortuga_comun.png', 'repositorios/faunaterrestre/thumbnails/tortuga_comun.png'],
-  ['repositorios/faunaterrestre/burgado.png', 'repositorios/faunamarina/burgado.png'],
-  ['repositorios/faunaterrestre/thumbnails/burgado.png', 'repositorios/faunamarina/thumbnails/burgado.png'],
-]);
+// Vite embeds only the moves available in this deployment.
+declare const __LIBRARY_MOVES__: [string, string][];
+const movedFiles = new Map(__LIBRARY_MOVES__);
 
 /**
  * URL of a library file. With a known revision it is "…/Cuervo.png?v=80abd5…": the service worker
@@ -47,10 +26,7 @@ const movedFiles = new Map([
  */
 export function libraryUrl(path: string): string {
   const original = path.replace(/^\.\//, '');
-  const moved = movedFiles.get(original);
-  let clean = original;
-  if (legacyBats.has(original)) clean = original.replace('/aves/', '/murcielagos/');
-  else if (moved && revisions.has(moved)) clean = moved;
+  const clean = movedFiles.get(original) ?? original;
   const rev = revisions.get(clean);
   return LIBRARY_ROOT + clean + (rev ? `?v=${rev}` : '');
 }

@@ -1,4 +1,5 @@
 // Critical user flows of the rebuilt app (prompt §41, brief §5 behaviour contract).
+import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { addShape, expect, layers, newDrawing, test } from './fixtures';
@@ -168,23 +169,44 @@ test('saves a .tonga project and opens it again (prompt §16)', async ({ page })
   await expect(layers(page)).toHaveText(['Triángulo 1', 'Texto 1']);
 });
 
-test('reopens a drawing with a bat from the old birds collection', async ({ page }) => {
-  await newDrawing(page);
-  await page.locator('#file-image').setInputFiles('test/fixtures/legacy/export.png');
-  await expect(layers(page)).toHaveText(['export']);
-  const saved = await downloadFrom(page, () => page.getByRole('button', { name: 'Guardar' }).click());
-  const project = JSON.parse(saved.bytes.toString('utf8'));
-  const layer = project.layers[0];
-  layer.name = 'Murciélago rabudo';
-  layer.object.src = 'repositorios/aves/Murcielago_Rabudo.png';
-  delete layer.object.assetSrc;
-  const loaded = page.waitForResponse((response) =>
-    new URL(response.url()).pathname.endsWith('/repositorios/murcielagos/Murcielago_Rabudo.png'));
-  await page.locator('#file-project').setInputFiles({
-    name: saved.name, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)),
-  });
-  expect((await loaded).ok()).toBe(true);
-  await expect(layers(page)).toHaveText(['Murciélago rabudo']);
+test.describe('legacy library paths', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  for (const [name, old, target] of [
+    ['Murciélago rabudo', 'aves/Murcielago_Rabudo.png', 'murcielagos/Murcielago_Rabudo.png'],
+    ['Burgado', 'faunaterrestre/burgado.png', 'faunamarina/burgado.png'],
+    ['Tortuga común', 'faunamarina/tortuga_comun.png', 'faunaterrestre/tortuga_comun.png'],
+  ] as const) {
+    test(`reopens ${name} before the library catalogue loads`, async ({ page }) => {
+      const moved = existsSync(`dist/repositorios/${target}`);
+      if (process.env.TEST_LIBRARY_MOVES || name === 'Murciélago rabudo') {
+        expect(moved).toBe(true);
+        expect(existsSync(`dist/repositorios/${old}`)).toBe(false);
+      }
+      const expected = `/repositorios/${moved ? target : old}`;
+      const requests: string[] = [];
+      page.on('request', (request) => requests.push(new URL(request.url()).pathname));
+      await newDrawing(page);
+      await page.locator('#file-image').setInputFiles('test/fixtures/legacy/export.png');
+      await expect(layers(page)).toHaveText(['export']);
+      const saved = await downloadFrom(page, () => page.getByRole('button', { name: 'Guardar' }).click());
+      const project = JSON.parse(saved.bytes.toString('utf8'));
+      const layer = project.layers[0];
+      layer.name = name;
+      layer.object.src = `repositorios/${old}`;
+      delete layer.object.assetSrc;
+      const loaded = page.waitForResponse((response) => new URL(response.url()).pathname === expected);
+      await page.locator('#file-project').setInputFiles({
+        name: saved.name, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)),
+      });
+      const response = await loaded;
+      expect(response.ok()).toBe(true);
+      expect(response.headers()['content-type']).toContain('image/png');
+      await expect(layers(page)).toHaveText([name]);
+      expect(requests).not.toContain('/catalog.json');
+      if (moved) expect(requests).not.toContain(`/repositorios/${old}`);
+    });
+  }
 });
 
 test('imports a PNG with a real file upload', async ({ page }) => {

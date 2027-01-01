@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
@@ -43,11 +43,44 @@ const version = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: 
 const sha = commit();
 const build = sha ? `${version}+${sha}` : version;
 
+// Only ship aliases whose destination exists in this build. Drawings can be restored
+// before catalog.json is fetched, including during a staged collection migration.
+function libraryMoves(): [string, string][] {
+  const moves: [string, string][] = [];
+  function move(from: string, to: string, name: string) {
+    for (const prefix of ['', 'thumbnails/']) {
+      const old = `repositorios/${from}/${prefix}${name}`;
+      const target = `repositorios/${to}/${prefix}${name}`;
+      if (!existsSync(old) && existsSync(target)) moves.push([old, target]);
+    }
+  }
+
+  for (const name of [
+    'Murcielago_Borde_Claro.png',
+    'Murcielago_ciclo_vida_01.png',
+    'Murcielago_ciclo_vida_02.png',
+    'Murcielago_ciclo_vida_03.png',
+    'Murcielago_de_Bosque_Canario.png',
+    'Murcielago_de_Madeira.png',
+    'Murcielago_ecolocalizacion.png',
+    'Murcielago_Egipcio.png',
+    'Murcielago_Montanero.png',
+    'Murcielago_Noctulo.png',
+    'Murcielago_orejudo_2.png',
+    'Murcielago_Orejudo.png',
+    'Murcielago_Rabudo.png',
+  ]) move('aves', 'murcielagos', name);
+  move('faunaterrestre', 'faunamarina', 'burgado.png');
+  move('faunamarina', 'faunaterrestre', 'tortuga_comun.png');
+  return moves;
+}
+
 // dist/ is fully static; scripts/copy-collections.mjs adds repositorios/ next to the app.
 export default defineConfig({
   base: './',
   plugins: [serviceWorker()],
   define: {
+    __LIBRARY_MOVES__: JSON.stringify(libraryMoves()),
     __APP_VERSION__: JSON.stringify(version),
     __APP_BUILD__: JSON.stringify(build),
   },
