@@ -1,22 +1,22 @@
-﻿abrevadero.png
-acequia.png
-acuiferos.png
-atarjeta.png
-chorros.png
-depuradora.png
-desaladora.png
-el_chaboco.png
-embalse.png
-energia_eolica.png
-energia_geotermica.png
-energia_hidraulica.png
-energia_marina.png
-energia_solar_fotovoltaica.png
-energia_solar_termoelectrica.png
-galerias_agua.png
-hidroeolica_gorona_del_hierro.png
-lavaderos.png
-mecanismo_molino_agua.png
-molino_de_agua.png
-potabilizadora.png
-pozo.png
+﻿abrevadero.png|Abrevadero||Un abrevadero rectangular alargado con agua, al pie de unas rocas con vegetación.
+acequia.png|Acequia||Una acequia de piedra con agua bordea la ladera de un barranco.
+acuiferos.png|Acuífero||Agua de color turquesa entre las paredes rocosas de una cavidad.
+atarjeta.png|Atarjea||El agua corre por un canal estrecho entre una pared de roca y la vegetación.
+chorros.png|Chorros de agua||Varios caños que sobresalen de un muro de piedra vierten agua en una pila alargada.
+depuradora.png|Depuradora||Balsas rectangulares de agua turbia con pasarelas y grandes depósitos verdes al fondo.
+desaladora.png|Desaladora||Una instalación con canales de agua azul, tuberías y depósitos junto a unas montañas.
+el_chaboco.png|Chaboco||Plantas verdes crecen en una hondonada de roca volcánica rodeada de muros de piedra.
+embalse.png|Embalse||Una extensión de agua entre laderas de tierra rojiza con poca vegetación.
+energia_eolica.png|Energía eólica||Cinco aerogeneradores blancos de tres palas se alinean en un terreno rocoso.
+energia_geotermica.png|Energía geotérmica||Una central con tuberías y cuatro torres de las que sale vapor blanco.
+energia_hidraulica.png|Energía hidráulica||El agua cae con fuerza por varias compuertas de una presa curva.
+energia_marina.png|Energía marina||Una estructura sobre pilares en el mar sostiene una fila de brazos con flotadores en la superficie.
+energia_solar_fotovoltaica.png|Energía solar fotovoltaica||Tres paneles solares de color azul oscuro cubren parte del tejado inclinado de una casa de ladrillo.
+energia_solar_termoelectrica.png|Energía solar termoeléctrica||Filas de espejos inclinados se orientan hacia una torre blanca con un punto luminoso en lo alto.
+galerias_agua.png|Galería de agua||Un canal recorre el suelo de un túnel estrecho excavado en la roca y se pierde en la oscuridad.
+hidroeolica_gorona_del_hierro.png|Central hidroeólica de Gorona del Viento||Una balsa de agua verde azulada en una ladera de El Hierro, con el mar al fondo.
+lavaderos.png|Lavaderos||Una mujer lava ropa en una pila alargada de piedra y otra lleva una cesta con ropa bajo una galería de arcos.
+mecanismo_molino_agua.png|Mecanismo de un molino de agua||Esquema en corte de un molino con un canal de agua, una rueda y un eje vertical que llega hasta las piedras de moler.
+molino_de_agua.png|Molino de agua||Interior de un molino con una tolva de madera sobre una piedra de moler circular.
+potabilizadora.png|Potabilizadora||Una balsa circular de agua con pasarelas, edificios blancos, depósitos y tuberías al fondo.
+pozo.png|Pozo||Vista desde arriba de un pozo circular revestido de piedra, con un cubo suspendido de una cuerda.
