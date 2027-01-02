@@ -1,13 +1,13 @@
-﻿arcoiris.png
-atmosfera.png
-granizo.png
-huracan.png
-lluvia.png
-marejada.png
-nieve.png
-nube.png
-panza_de_burro.png
-rayo.png
-sol.png
-tierra.png
-viento.png
+﻿arcoiris.png|Arcoíris||Un arcoíris entre dos grupos de nubes blancas sobre un cielo azul claro.
+atmosfera.png|Atmósfera terrestre||Una franja azul luminosa bordea la curva de la Tierra bajo un cielo estrellado.
+granizo.png|Granizo||Un montón de granizos blancos cubre parte de un suelo de losas y una hoja verde.
+huracan.png|Tornado||Una columna de aire en forma de embudo se extiende desde las nubes oscuras hasta el suelo en un campo.
+lluvia.png|Lluvia||Una nube gris descarga lluvia sobre un paraguas verde abierto que descansa en un charco.
+marejada.png|Marejada||Grandes olas azules y verdes se levantan y rompen en crestas de espuma blanca.
+nieve.png|Nieve||Un camino con huellas atraviesa un paisaje de campos y árboles cubiertos de nieve.
+nube.png|Nube||Una nube blanca alargada, con la parte superior abultada y la base gris.
+panza_de_burro.png|Panza de burro||Un manto de nubes bajas y grises cubre el mar y la costa de una playa de arena oscura.
+rayo.png|Rayo||Un rayo blanco con varias ramificaciones cae desde una nube gris sobre un campo bajo un cielo violeta.
+sol.png|Sol||El Sol, de color amarillo y naranja, con un halo de rayos alrededor del disco.
+tierra.png|Tierra||La Tierra con el continente americano en verde, los océanos en azul y nubes blancas.
+viento.png|Viento||El viento dobla las ramas de un árbol y arrastra una hilera de hojas verdes, amarillas y marrones.
