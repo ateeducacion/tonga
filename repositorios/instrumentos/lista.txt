@@ -1,22 +1,22 @@
-﻿arpa.png
-bajo.png
-bateria.png
-clarinete.png
-contrabajo.png
-fagot.png
-flauta.png
-guitarra_electrica.png
-guitarra.png
-oboe.png
-piano.png
-platillos.png
-saxofon.png
-tambor.png
-timbales.png
-trombon.png
-trompa.png
-trompeta.png
-tuba.png
-viola.png
-violin.png
-violonchelo.png
+﻿arpa.png|Arpa||Arpa de madera con marco triangular, parte superior ondulada y cuerdas verticales.
+bajo.png|Bajo eléctrico||Bajo eléctrico verde claro con mástil largo y golpeador negro.
+bateria.png|Batería||Batería azul con un bombo central, varios tambores y platillos dorados sobre soportes.
+clarinete.png|Clarinete||Clarinete negro con llaves plateadas y campana ensanchada en la base.
+contrabajo.png|Contrabajo||Contrabajo marrón con una pica en la base y un arco a su lado.
+fagot.png|Fagot||Fagot rojizo con llaves plateadas y un tubo fino y curvo que sobresale del cuerpo.
+flauta.png|Flauta travesera||Flauta travesera plateada en posición vertical con llaves redondas y un orificio ovalado cerca de la base.
+guitarra_electrica.png|Guitarra eléctrica||Guitarra eléctrica azul con golpeador blanco y clavijero amarillo.
+guitarra.png|Guitarra clásica||Guitarra de cuerpo anaranjado con boca circular, puente negro y mástil oscuro.
+oboe.png|Oboe||Oboe negro con numerosas llaves plateadas y una lengüeta fina en el extremo superior.
+piano.png|Piano de cola||Piano de cola negro con la tapa levantada, el teclado de frente y tres pedales.
+platillos.png|Platillos||Dos platillos dorados parcialmente superpuestos con asas negras en el centro.
+saxofon.png|Saxofón||Saxofón dorado con boquilla negra y tubo curvado hacia arriba en la base.
+tambor.png|Tambor||Tambor con aros azules, triángulos rojos y amarillos y dos baquetas cruzadas delante.
+timbales.png|Timbales||Dos timbales marrones unidos entre sí con parches claros y aros plateados.
+trombon.png|Trombón||Trombón dorado con una vara larga en forma de U y una campana estrecha.
+trompa.png|Trompa||Trompa dorada con el tubo enrollado en círculos y una campana ancha.
+trompeta.png|Trompeta||Trompeta dorada en posición vertical con tres pistones y la campana hacia arriba.
+tuba.png|Tuba||Tuba dorada con varias vueltas de tubo y una gran campana orientada hacia arriba.
+viola.png|Viola||Viola anaranjada con mentonera negra y un arco de longitud similar a la del instrumento.
+violin.png|Violín||Violín anaranjado con mentonera negra y un arco que sobresale por encima del clavijero.
+violonchelo.png|Violonchelo||Violonchelo anaranjado con mástil negro, una pica en la base y un arco a su lado.
