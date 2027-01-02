@@ -1,12 +1,12 @@
-﻿mandalas_01.png||tongaappfondo
-mandalas_02.png||tongaappfondo
-mandalas_03.png||tongaappfondo
-mandalas_04.png||tongaappfondo
-mandalas_05.png||tongaappfondo
-mandalas_06.png||tongaappfondo
-mandalas_07.png||tongaappfondo
-mandalas_08.png||tongaappfondo
-mandalas_09.png||tongaappfondo
-mandalas_10.png||tongaappfondo
-mandalas_11.png||tongaappfondo
-mandalas_12.png||tongaappfondo
+﻿mandalas_01.png|Mandala de ocho puntas con hojas|tongaappfondo|Una flor central está rodeada de franjas rayadas que alternan con hojas en las ocho puntas.
+mandalas_02.png|Mandala de doce puntas|tongaappfondo|Una corona de rombos rodea el centro y doce puntas con arcos concéntricos forman el borde.
+mandalas_03.png|Mandala de pétalos alargados|tongaappfondo|Doce pétalos en forma de gota se abren alrededor de una flor central dentro de un círculo negro.
+mandalas_04.png|Mandala con orla de flores|tongaappfondo|Varias bandas circulares de trazos finos rodean una roseta central y una hilera de flores bordea el círculo.
+mandalas_05.png|Mandala de octógonos y arcos|tongaappfondo|Octógonos concéntricos ocupan el centro de una estrella de ocho puntas decoradas con arcos.
+mandalas_06.png|Mandala de pétalos puntiagudos|tongaappfondo|Ocho pétalos puntiagudos alternan con abanicos de líneas curvas alrededor de un centro circular.
+mandalas_07.png|Mandala de estrellas superpuestas|tongaappfondo|Estrellas de contornos gruesos y finos se superponen alrededor de una flor de pétalos redondeados.
+mandalas_08.png|Mandala de hojas en espiral|tongaappfondo|Hojas simétricas con extremos en espiral se extienden desde el centro hasta un borde circular festoneado.
+mandalas_09.png|Mandala de círculos y rombos|tongaappfondo|Anillos concéntricos están rodeados de pétalos puntiagudos con pequeños rombos separados en el borde.
+mandalas_10.png|Mandala de seis pétalos exteriores|tongaappfondo|Varias capas de pétalos se abren desde el centro hasta seis grandes pétalos exteriores con rayas finas.
+mandalas_11.png|Mandala de puntas con adornos|tongaappfondo|Una flor de varias capas está rodeada de puntas triangulares rematadas con pequeños círculos.
+mandalas_12.png|Mandala de espirales entrelazadas|tongaappfondo|Una estrella central está rodeada de una banda de hojas pequeñas y una orla de espirales entrelazadas.
