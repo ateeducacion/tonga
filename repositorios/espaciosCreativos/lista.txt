@@ -15,7 +15,7 @@ armario_tv.png|Mueble de televisión||Un mueble bajo blanco con un televisor de 
 Asientos_auditorio_01.png|Butacas de auditorio con público||Varias filas de butacas de auditorio en tono gris azulado, con tres personas sentadas en una de las filas.
 Asientos_auditorio_02.png|Butacas de auditorio||Varias filas de butacas de auditorio vacías, en tono gris azulado, con asientos abatibles y pie metálico.
 atril_01.png|Atril||Un atril de música negro, con la bandeja inclinada y un trípode de patas metálicas.
-atril_02.png|Atril con micrófono||Un atril de música negro con un pequeño micrófono acoplado, sobre un trípode de patas metálicas.
+atril_02.png|Atril visto por detrás||Un atril de música negro visto por detrás, con la bandeja inclinada sobre un trípode.
 auriculares.png|Auriculares||Unos auriculares de diadema, con la banda oscura y las almohadillas azul marino.
 balon.png|Balón||Un balón de fútbol con el clásico patrón de pentágonos, en blanco y gris.
 bateria.png|Batería||Una batería de música con bombo, caja, dos timbales y un platillo dorado, en tonos azules sobre soportes metálicos.
@@ -38,9 +38,9 @@ estanterias_02.png|Estanterías de biblioteca||Una larga fila de estanterías de
 estanteria_salon.png|Estantería del salón||Una estantería alta de tres cubos con libros de colores, sobre un mueble bajo de dos cajones, en tonos claros.
 esterilla.png|Esterilla||Una esterilla rectangular de esquinas redondeadas, en color verde.
 estudiantes_mesa_01.png|Estudiantes en la mesa||Dos estudiantes sentados a una mesa redonda amarilla, uno frente a otro.
-estudiantes_mesa_02.png|Estudiantes en la mesa||Dos estudiantes en unas mesas juntas de colores: uno sentado usando un portátil y otro de pie observando.
-estudiantes_mesa_03.png|Estudiantes en la mesa||Dos estudiantes en unas mesas de colores: uno sentado ante un portátil y otro de pie conversando con la mano levantada.
-estudiantes_mesa_04.png|Estudiantes en la mesa||Dos estudiantes en unas mesas de colores: uno sentado usando una tablet y otro de pie sujetando una funda.
+estudiantes_mesa_02.png|Estudiantes en la mesa||Dos estudiantes sentados en mesas de colores, uno usando un portátil y el otro observando.
+estudiantes_mesa_03.png|Estudiantes en la mesa||Dos estudiantes sentados en mesas de colores, uno ante un portátil y el otro con una mano levantada.
+estudiantes_mesa_04.png|Estudiantes en la mesa||Dos estudiantes sentados en mesas de colores, uno usando una tablet y el otro sosteniendo un objeto oscuro.
 estudiantes_mesa_05.png|Estudiante en la mesa||Un estudiante sentado a una mesa azul usando una tablet, con unos folios al lado.
 estudiantes_puff_01.png|Estudiante en un puf||Una persona sentada en un puf verde, con blusa de rayas y falda oscura.
 estudiantes_puff_02.png|Estudiante en un puf||Una persona sentada en un puf amarillo, con camisa estampada y pantalón corto.
@@ -51,7 +51,7 @@ folios_02.png|Folios con lápiz||Unos folios en blanco con un lápiz amarillo en
 folios_03.png|Folios con bolígrafo||Unos folios en blanco con un bolígrafo negro y su capuchón encima.
 folios_04.png|Folios con lápices||Unos folios en blanco con tres lápices de colores encima.
 impresora_3D.png|Impresora 3D||Una impresora 3D de estructura en marco que imprime una figura sobre la base, con un panel de control de botones.
-lampara.png|Lámpara de techo||Una lámpara de techo de forma ovalada, de color crema muy claro.
+lampara.png|Lámpara||Un óvalo de color crema muy claro sobre fondo transparente.
 lampara_estudio.png|Lámpara de pie||Una lámpara de pie blanca de brazo curvo, base ovalada y pantalla abombada.
 lapices.png|Lápices de colores||Un bote rojo con varios lápices de colores y un sacapuntas azul al lado.
 lapices_02.png|Lápices de colores||Un bote azul cilíndrico con varios lápices de colores y un sacapuntas al lado.
@@ -121,7 +121,7 @@ tablet_04.png|Tablet||Una tablet sobre un soporte, con la pantalla mostrando una
 tablet_05.png|Tablet||Una tablet en un soporte, con la pantalla mostrando paneles de colores sobre fondo verde claro.
 tablet_06.png|Tablet||Una tablet vista por detrás, apoyada en su soporte.
 Tablon_anuncios.png|Tablón de anuncios||Un tablón de corcho con varios papeles sujetos con chinchetas de colores, algunos con códigos QR.
-taza.png|Taza||Una taza blanca con café, vista desde arriba, con el asa a un lado.
+taza.png|Taza||Una taza blanca con asa, vista desde arriba, con un líquido rojizo en su interior.
 teclado.png|Teclado y ratón||Un teclado de ordenador oscuro y, a un lado, un ratón sobre una alfombrilla ovalada.
 torre_ordenador.png|Torre de ordenador||Una torre de ordenador de color negro, vista en perspectiva.
 vinilos.png|Vinilos||Cuatro discos de vinilo con las etiquetas centrales de distintos colores: morado, blanco, azul claro y naranja.
