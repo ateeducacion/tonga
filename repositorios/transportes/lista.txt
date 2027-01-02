@@ -1,18 +1,18 @@
-transportes_01.png
-transportes_02.png
-transportes_03.png
-transportes_04.png
-transportes_05.png
-transportes_06.png
-transportes_07.png
-transportes_08.png
-transportes_09.png
-transportes_infantil_01.png
-transportes_infantil_02.png
-transportes_infantil_03.png
-transportes_infantil_04.png
-transportes_infantil_05.png
-transportes_infantil_06.png
-transportes_infantil_07.png
-transportes_infantil_08.png
-transportes_infantil_09.png
+transportes_01.png|Guagua azul||Guagua azul de perfil con una franja de ventanas oscuras y dos compartimentos bajo las ventanas.
+transportes_02.png|Tranvía de frente||Tranvía sobre raíles con parabrisas azul, frontal amarillo y dos luces rojas.
+transportes_03.png|Bicicleta gris||Bicicleta de cuadro gris con sillín rojo y manillar curvo.
+transportes_04.png|Avión visto desde arriba||Avión blanco visto desde arriba con dos motores amarillos y cola roja.
+transportes_05.png|Coche rojo||Coche rojo de perfil con ventanillas oscuras y faros amarillos.
+transportes_06.png|Barco a motor||Barco blanco sobre las olas con franjas azules y rojas y ventanas oscuras.
+transportes_07.png|Patinete gris||Patinete gris con plataforma baja, dos ruedas y manillar alto.
+transportes_08.png|Dos personas corriendo||Dos personas con camisetas morada y verde y pantalones azules corren juntas.
+transportes_09.png|Taxi blanco||Taxi blanco con un distintivo amarillo en el techo y franjas diagonales amarilla y azul en la puerta.
+transportes_infantil_01.png|Guagua de dos pisos||Guagua azul de dos pisos con la parte superior abierta y una escalera trasera.
+transportes_infantil_02.png|Tranvía amarillo||Tranvía amarillo de perfil con puertas centrales, ventanas azules y una barra sobre el techo en contacto con un cable.
+transportes_infantil_03.png|Avión de perfil||Avión de color lila claro con dos ventanillas cuadradas y una franja naranja en la parte inferior.
+transportes_infantil_04.png|Coche rojo de dos puertas visibles||Coche rojo de contorno negro con dos puertas visibles y ventanillas de color azul claro.
+transportes_infantil_05.png|Patinete amarillo||Patinete amarillo con manillar verde y guardabarros sobre las dos ruedas.
+transportes_infantil_06.png|Taxi con letrero||Coche blanco con ventanillas azules y un letrero en el techo que dice «TAXI».
+transportes_infantil_07.png|Barco de pasajeros||Barco de varios pisos con casco azul y naranja, chimenea amarilla y una pequeña bandera.
+transportes_infantil_08.png|Bicicleta con cesta||Bicicleta azul con cesta delantera, sillín amarillo y guardabarros a juego.
+transportes_infantil_09.png|Tres personas caminando||Tres personas con camisetas amarillas y pantalones azules caminan en grupo.
