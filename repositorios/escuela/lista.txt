@@ -1,20 +1,20 @@
-﻿borrador_pizarra.png
-cartabon.png
-ceras-color.png
-cinta_adhesiva.png
-clips.png
-escuadra.png
-estuche.png
-goma.png
-grapadora.png
-libro.png
-mesa_profesor.png
-pizarra_digital.png
-pizarra.png
-pupitre.png
-regla.png
-rotuladores.png
-sacapuntas.png
-tablon_anuncios.png
-tijeras.png
-tiza.png
+﻿borrador_pizarra.png|Borrador de pizarra||Borrador rectangular con base negra y mango de madera.
+cartabon.png|Cartabón||Cartabón verde con un hueco triangular y un lado mucho más corto que los otros dos.
+ceras-color.png|Ceras de colores||Dos ceras cruzadas, una roja sobre otra azul.
+cinta_adhesiva.png|Cinta adhesiva||Dispensador rojo de cinta adhesiva junto a un rollo de repuesto.
+clips.png|Clips de colores||Cuatro clips de colores verde, rojo, azul y amarillo.
+escuadra.png|Escuadra||Escuadra gris con un hueco triangular y marcas de medida en los bordes.
+estuche.png|Estuche abierto||Estuche abierto con una escuadra, un cartabón y una fila de rotuladores de colores.
+goma.png|Goma de borrar||Goma rectangular de color naranja con un extremo azul y una franja blanca.
+grapadora.png|Grapadora||Grapadora roja entreabierta con base negra y mecanismo metálico.
+libro.png|Libro cerrado||Libro cerrado de tapas azules con el canto de las páginas en blanco.
+mesa_profesor.png|Mesa del profesorado||Mesa de color crema con dos cajones a un lado y patas finas de color oscuro.
+pizarra_digital.png|Pizarra digital||Pizarra digital en blanco con un proyector encima y altavoces a ambos lados.
+pizarra.png|Pizarra de tiza||Pizarra verde sobre dos patas con un borrador y una tiza en la bandeja.
+pupitre.png|Pupitre||Silla de estructura negra con asiento, respaldo y superficie de escritura de color naranja.
+regla.png|Regla||Regla gris alargada con marcas de medida a lo largo de un borde.
+rotuladores.png|Rotuladores||Tres rotuladores de colores amarillo, azul y rojo, con el rojo destapado.
+sacapuntas.png|Sacapuntas||Sacapuntas gris con un orificio lateral y una cuchilla sujeta con un tornillo.
+tablon_anuncios.png|Tablón de anuncios||Tablón con marco de madera y dos notas, una amarilla y otra rosa, sujetas con chinchetas.
+tijeras.png|Tijeras||Tijeras abiertas con hojas grises y mangos de color naranja.
+tiza.png|Caja de tizas||Tres tizas blancas delante de una caja azul con la palabra «TIZAS».
