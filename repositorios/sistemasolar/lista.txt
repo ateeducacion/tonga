@@ -1,6 +1,6 @@
 Jupiter.png|Júpiter||Júpiter, de tonos ocres, con bandas horizontales de color crema y marrón rojizo.
 Marte.png|Marte||Marte, de color rojo anaranjado, con manchas oscuras de contorno irregular.
-Mercurio.png|Mercurio||Mercurio, en tonos azul oscuro y gris, con varios cráteres de los que parten líneas radiales.
+Mercurio.png|Mercurio||Mercurio, de color azul oscuro, con manchas pardas y doradas y varios destellos en forma de estrella.
 Neptuno.png|Neptuno||Neptuno, de color azul intenso, con finas nubes claras y una mancha oscura alargada.
 Pluto.png|Plutón||El planeta enano Plutón, en tonos pardos, con una extensa zona clara en forma de corazón.
 Saturno.png|Saturno||Saturno, de color dorado con bandas finas, rodeado por un ancho anillo inclinado.
