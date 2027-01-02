@@ -1,148 +1,150 @@
-3D_01.png
-3D_02.png
-3D_03.png
-alfombra_01.png
-alfombra_02.png
-alfombra_03.png
-alumnos_maker.png
-alumnos_robotica_01.png
-alumnos_robotica_03.png
-Arbol_01.png
-armario_estudio.png
-armario_musica.png
-armario_salon.png
-armario_tv.png
-Asientos_auditorio_01.png
-Asientos_auditorio_02.png
-atril_01.png
-atril_02.png
-auriculares.png
-balon.png
-bateria.png
-biblioteca_estudio.png
-bibliotecaria_01.png
-camara_video.png
-carpetas_01.png
-cartel.png
-cd.png
-cojin_01.png
-cojin_02.png
-cojin_03.png
-cuadro.png
-ebook_02.png
-entrada_micros.png
-equipo_sonido_01.png
-equipo_sonido_02.png
-estanterias_01.png
-estanterias_02.png
-estanteria_salon.png
-esterilla.png
-estudiantes_mesa_01.png
-estudiantes_mesa_02.png
-estudiantes_mesa_03.png
-estudiantes_mesa_04.png
-estudiantes_mesa_05.png
-estudiantes_puff_01.png
-estudiantes_puff_02.png
-foco_01.png
-foco_02.png
-folios_01.png
-folios_02.png
-folios_03.png
-folios_04.png
-impresora_3D.png
-lampara.png
-lampara_estudio.png
-lapices.png
-lapices_02.png
-lapices_03.png
-libreria_01.png
-libreria_02.png
-libros_01.png
-libros_02.png
-libros_03.png
-libros_04.png
-maker-09.png
-maquina_robotica.png
-maraca.png
-mesa_01.png
-mesa_02.png
-mesa_03.png
-mesa_04.png
-Mesa_05.png
-Mesa_06.png
-mesa_mezclas_01.png
-mesa_mezclas_02.png
-mesa_mezclas_03.png
-micro_01.png
-micro_02.png
-micro_03.png
-monitor_01.png
-ordenador_portatil_01.png
-ordenador_sobremesa.png
-pandereta.png
-Pantalla_01.png
-Papelera.png
-pecera_estudio.png
-pendrive.png
-Personaje_17_1.png
-Personaje_17_2.png
-pizarra_02.png
-planta_01.png
-planta_05.png
-planta_06.png
-planta_07.png
-planta_08.png
-Planta_02.png
-Planta_03.png
-Planta_04.png
-portatil.png
-puff_01.png
-puff_02.png
-puff_03.png
-puff_04.png
-recepcion_estudio.png
-robotica_01.png
-robotica_02.png
-robotica_03.png
-silla_01.png
-silla_02.png
-silla_03.png
-silla_04.png
-silla_05.png
-sillin.png
-sofa_01.png
-sofa_02.png
-stand.png
-tablet_01.png
-tablet_02.png
-tablet_03.png
-tablet_04.png
-Tablon_anuncios.png
-taza.png
-teclado.png
-torre_ordenador.png
-vinilos.png
-espacios2_alumnos_01.png
-espacios2_alumnos_02.png
-espacios2_camara_01.png
-espacios2_foco_01.png
-espacios2_foco_02.png
-espacios2_folios_01.png
-espacios2_libros_01.png
-espacios2_libros_02.png
-espacios2_mesa_01.png
-espacios2_mesa_02.png
-espacios2_mesa_03.png
-espacios2_mesa_04.png
-espacios2_mesa_05.png
-espacios2_mesa_06.png
-espacios2_mesa_07.png
-espacios2_mesa_08.png
-espacios2_mesa_09.png
-espacios2_mesa_10.png
-espacios2_ordenador_01.png
-espacios2_puff_01.png
-espacios2_puff_02.png
-espacios2_robot_01.png
-espacios2_silla_01.png
+3D_01.png|Figura 3D||Una figura impresa en 3D de cabeza y torso, en tono verde azulado, con el rostro y los hombros definidos en facetas planas.
+3D_02.png|Figura 3D||Una figura impresa en 3D de cabeza y torso, en tonos rosados y pardos, con el rostro y los hombros definidos en facetas planas.
+3D_03.png|Filamento 3D||Varias bobinas de filamento para impresión 3D en tonos crema: una cilíndrica de pie, otras en forma de anillo y una caja plana alargada.
+alfombra_01.png|Alfombra||Una alfombra rectangular vista en perspectiva, de color verde azulado claro con franjas diagonales suaves.
+alfombra_02.png|Alfombra||Una alfombra rectangular vista en perspectiva, de color verde claro liso.
+alfombra_03.png|Alfombra||Una alfombra rectangular vista en perspectiva, de color lila claro liso.
+alumnos_maker.png|Alumnado en el aula maker||Dos personas en una mesa redonda junto a una impresora 3D en marcha que crea una figura, un monitor y un teclado; una de ellas usa silla de ruedas.
+alumnos_robotica_01.png|Alumnado de robótica||Dos personas de pie ante una mesa con piezas de robótica y electrónica, cables y discos, manipulando los componentes.
+alumnos_robotica_03.png|Estudiante con tablet||Una persona sentada a una mesa redonda usando una tablet, con unas muletas apoyadas en la silla.
+Arbol_01.png|Árbol||Un árbol de copa redondeada y frondosa verde, con el tronco pardo, sobre una base de hierba ovalada.
+armario_estudio.png|Armario de cajones||Un armario de tres cajones visto en perspectiva, en tonos azul claro, con una hoja de papel encima.
+armario_musica.png|Mueble de música||Un mueble de estanterías con un altavoz grande encima, un equipo de sonido en el hueco central y un altavoz de graves en el inferior.
+armario_salon.png|Mueble del salón||Un mueble bajo de dos cajones con patas, en tonos blancos, con una forma ovalada amarilla encima.
+armario_tv.png|Mueble de televisión||Un mueble bajo blanco con un televisor de pantalla plana encima y una pequeña caja blanca vertical al lado.
+Asientos_auditorio_01.png|Butacas de auditorio con público||Varias filas de butacas de auditorio en tono gris azulado, con tres personas sentadas en una de las filas.
+Asientos_auditorio_02.png|Butacas de auditorio||Varias filas de butacas de auditorio vacías, en tono gris azulado, con asientos abatibles y pie metálico.
+atril_01.png|Atril||Un atril de música negro, con la bandeja inclinada y un trípode de patas metálicas.
+atril_02.png|Atril visto por detrás||Un atril de música negro visto por detrás, con la bandeja inclinada sobre un trípode.
+auriculares.png|Auriculares||Unos auriculares de diadema, con la banda oscura y las almohadillas azul marino.
+balon.png|Balón||Un balón de fútbol con el clásico patrón de pentágonos, en blanco y gris.
+bateria.png|Batería||Una batería de música con bombo, caja, dos timbales y un platillo dorado, en tonos azules sobre soportes metálicos.
+biblioteca_estudio.png|Estantería con libros||Una estantería de cubos llena de libros de colores, sobre un mueble bajo de cajones, en tonos claros.
+bibliotecaria_01.png|Bibliotecaria||Una bibliotecaria sentada a un escritorio frente a un monitor y un teclado, con unos auriculares sobre la mesa.
+camara_video.png|Cámara de vídeo||Una cámara de vídeo montada sobre un trípode, en tonos gris oscuro.
+carpetas_01.png|Carpetas||Tres carpetas apiladas vistas en perspectiva, en amarillo, verde y rojo.
+cartel.png|Cartel de silencio||Un cartel azul con una figura que se lleva un dedo a los labios y el texto «Shhh…», pidiendo silencio.
+cd.png|Caja de CD||Una caja de almacenaje con varios CD apilados en ranuras, uno de ellos asomando.
+cojin_01.png|Cojín||Un cojín cuadrado de esquinas redondeadas, en color verde azulado claro.
+cojin_02.png|Cojín||Un cojín cuadrado de esquinas redondeadas, en color verde claro.
+cojin_03.png|Cojín||Un cojín cuadrado de esquinas redondeadas, en color amarillo mostaza.
+cuadro.png|Cuadro||Un cuadro enmarcado con un velero de vela blanca navegando sobre el mar azul.
+ebook_02.png|Libro electrónico||Un lector de libros electrónicos visto en perspectiva, de marco oscuro y pantalla azul con carpetas de colores.
+entrada_micros.png|Caja de entradas de micrófono||Una caja pequeña oscura con tres entradas para micrófono en el frente, sobre una base ovalada.
+equipo_sonido_01.png|Equipo de sonido||Un equipo de sonido en forma de caja, en tono verde grisáceo oscuro.
+equipo_sonido_02.png|Equipo de sonido con auriculares||Un equipo de sonido en forma de caja verde grisácea, con unos auriculares de diadema encima.
+estanterias_01.png|Estantería con libros||Una estantería de cubos en tono azul claro, repleta de libros de colores ordenados.
+estanterias_02.png|Estanterías de biblioteca||Una larga fila de estanterías de cubos escalonadas, en tono azul claro, repletas de libros de colores.
+estanteria_salon.png|Estantería del salón||Una estantería alta de tres cubos con libros de colores, sobre un mueble bajo de dos cajones, en tonos claros.
+esterilla.png|Esterilla||Una esterilla rectangular de esquinas redondeadas, en color verde.
+estudiantes_mesa_01.png|Estudiantes en la mesa||Dos estudiantes sentados a una mesa redonda amarilla, uno frente a otro.
+estudiantes_mesa_02.png|Estudiantes en la mesa||Dos estudiantes sentados en mesas de colores, uno usando un portátil y el otro observando.
+estudiantes_mesa_03.png|Estudiantes en la mesa||Dos estudiantes sentados en mesas de colores, uno ante un portátil y el otro con una mano levantada.
+estudiantes_mesa_04.png|Estudiantes en la mesa||Dos estudiantes sentados en mesas de colores, uno usando una tablet y el otro sosteniendo un objeto oscuro.
+estudiantes_mesa_05.png|Estudiante en la mesa||Un estudiante sentado a una mesa azul usando una tablet, con unos folios al lado.
+estudiantes_puff_01.png|Estudiante en un puf||Una persona sentada en un puf verde, con blusa de rayas y falda oscura.
+estudiantes_puff_02.png|Estudiante en un puf||Una persona sentada en un puf amarillo, con camisa estampada y pantalón corto.
+foco_01.png|Foco de estudio||Un foco de estudio con difusor rectangular, montado sobre un trípode alto.
+foco_02.png|Foco de estudio||Un foco de estudio con pantalla rectangular, visto por detrás, sobre un trípode alto.
+folios_01.png|Folios||Unos folios en blanco vistos en perspectiva.
+folios_02.png|Folios con lápiz||Unos folios en blanco con un lápiz amarillo encima.
+folios_03.png|Folios con bolígrafo||Unos folios en blanco con un bolígrafo negro y su capuchón encima.
+folios_04.png|Folios con lápices||Unos folios en blanco con tres lápices de colores encima.
+impresora_3D.png|Impresora 3D||Una impresora 3D de estructura en marco que imprime una figura sobre la base, con un panel de control de botones.
+lampara.png|Lámpara||Un óvalo de color crema muy claro sobre fondo transparente.
+lampara_estudio.png|Lámpara de pie||Una lámpara de pie blanca de brazo curvo, base ovalada y pantalla abombada.
+lapices.png|Lápices de colores||Un bote rojo con varios lápices de colores y un sacapuntas azul al lado.
+lapices_02.png|Lápices de colores||Un bote azul cilíndrico con varios lápices de colores y un sacapuntas al lado.
+lapices_03.png|Lápices de colores||Un bote amarillo con varios lápices de colores.
+libreria_01.png|Estantería con libros||Una estantería de un cubo, en tono rosado, con varios libros de colores de pie en su interior.
+libreria_02.png|Estantería con libros||Una estantería de un cubo, en tono rosado claro, con libros de colores alineados.
+libros_01.png|Pila de libros||Una pila de libros de colores —azul, verde y morado— con un libro rojo pequeño encima.
+libros_02.png|Libros||Un libro de tapa marrón con otro naranja encima, con las páginas a la vista.
+libros_03.png|Libros con gafas||Una pila de tres libros de colores —amarillo, rojo y verde— con unas gafas encima.
+libros_04.png|Libros||Un libro grande de tapa morada con un pequeño libro de páginas claras encima.
+maker-09.png|Pizarra con esquema||Una pizarra con un esquema dibujado a mano: notas de colores, flechas y bocetos que conectan ideas.
+maquina_robotica.png|Máquina de robótica||Una máquina con forma de torre, en negro, con dos pequeños pilotos en el frente.
+maraca.png|Maraca||Una maraca de bola roja y mango de madera.
+mesa_01.png|Mesa redonda||Una mesa redonda de tablero amarillo y patas metálicas.
+mesa_02.png|Mesa||Una mesa rectangular de tablero amarillo con un panel frontal verde azulado y patas metálicas.
+mesa_03.png|Mesa ovalada||Una mesa ovalada de tablero amarillo y patas metálicas.
+mesa_04.png|Mesa alta||Una mesa alta redonda de tablero claro, con patas metálicas finas y un aro inferior.
+Mesa_05.png|Mesa con ordenador||Una mesa gris con una torre de ordenador y una tablet en un soporte mostrando una pantalla.
+Mesa_06.png|Mesa ovalada||Una mesa ovalada de tablero lila muy claro, con patas finas.
+mesa_mezclas_01.png|Mesa de mezclas||Una mesa de mezclas de sonido alargada, en tono verde azulado oscuro, con controles deslizantes y una pantalla.
+mesa_mezclas_02.png|Mesa de mezclas||Una mesa de mezclas de sonido en tono marrón oscuro, con un control deslizante azul y varias filas de mandos.
+mesa_mezclas_03.png|Mesa de mezclas||Una mesa de mezclas de sonido alargada, en tonos grises, con botones y una zona táctil verde azulada.
+micro_01.png|Micrófono||Un micrófono de sobremesa con cabeza azul, sobre una peana y con el cable enrollado.
+micro_02.png|Micrófono||Un micrófono de sobremesa con cabeza azul sobre una peana, con el cable suelto.
+micro_03.png|Micrófono de brazo||Un micrófono de estudio montado en un brazo articulado, con base de pie.
+monitor_01.png|Monitor||Un monitor vertical sobre una peana, con la pantalla mostrando bloques de color en tonos verdes y azulados.
+ordenador_portatil_01.png|Ordenador portátil||Un ordenador portátil abierto, con la pantalla azul mostrando iconos de colores y el teclado en azul claro.
+ordenador_sobremesa.png|Ordenador de sobremesa||Un ordenador de sobremesa con un monitor sobre una peana y una torre conectada por un cable.
+pandereta.png|Pandereta||Una pandereta de aro dorado con sonajas metálicas alrededor.
+Pantalla_01.png|Pizarra digital||Una pizarra digital con una ventana de navegador en la pantalla, una barra de proyección encima y una bandeja con rotuladores.
+Papelera.png|Papelera de reciclaje||Una papelera de reciclaje alta, de cuerpo crema y tapa verde azulada con tres aberturas para separar residuos.
+pecera_estudio.png|Pecera de estudio||Un ventanal rodeado de paneles de espuma acústica gris, con el cristal en tono azul claro, típico de un estudio de grabación.
+pendrive.png|Pendrive||Un pendrive o memoria USB, en tonos azul verdoso y blanco, visto en perspectiva.
+Personaje_17_1.png|Personaje de pie||Una persona mayor de pelo canoso, con polo granate y pantalón gris, de pie y sosteniendo una tablet con ambas manos.
+Personaje_17_2.png|Personaje de pie||Una persona mayor de pelo canoso y polo granate, de pie, sujetando una tablet y mirando al frente.
+pizarra_02.png|Pizarra con lluvia de ideas||Una pizarra con una lluvia de ideas: la palabra «IDEA» en el centro, unida por flechas a notas de colores con palabras como «éxito», «trabajo» y «sacrificio».
+planta_01.png|Planta||Una planta de hojas grandes y verdes en una maceta clara.
+planta_05.png|Planta||Una planta de hojas grandes en tonos pardos y rojizos, en una maceta clara.
+planta_06.png|Planta||Una planta alta trepadora de muchas hojas pequeñas en tonos verde oliva, en una maceta clara.
+planta_07.png|Planta colgante||Una planta colgante de hojas verdes que cuelga de un soporte.
+planta_08.png|Planta||Una planta de hojas puntiagudas verdes en una maceta blanca con el borde granate.
+Planta_02.png|Planta||Una planta alta trepadora de hojas verdes acorazonadas, en una maceta clara.
+Planta_03.png|Planta||Una planta de copa redonda y tupida sobre un tronco fino, en una maceta blanca.
+Planta_04.png|Arbustos||Unos arbustos redondeados de color verde sobre una base de hierba ovalada.
+portatil.png|Ordenador portátil||Un ordenador portátil abierto, con la pantalla azul oscuro mostrando iconos rosas y azules y el teclado azul claro.
+puff_01.png|Puf||Un puf redondo y bajo, tapizado en tono morado.
+puff_02.png|Puf||Un puf redondo y bajo, tapizado en color amarillo.
+puff_03.png|Puf||Un puf redondo y bajo, tapizado en color verde.
+puff_04.png|Puf||Un puf redondo y bajo, tapizado en color verde claro.
+recepcion_estudio.png|Recepción del estudio||Una persona sentada en un mostrador con un monitor, un teclado y un micrófono, atendiendo la recepción de un estudio.
+robotica_01.png|Robot||Un pequeño robot con ruedas y antena sobre una peana, junto a algunas piezas.
+robotica_02.png|Robot||Un pequeño robot con dos ruedas grandes, antena y botones naranjas.
+robotica_03.png|Brazo robótico||Un brazo robótico con pinza, montado sobre una estructura de patas rojas, con cables.
+silla_01.png|Silla||Una silla de asiento y respaldo amarillos, con patas metálicas.
+silla_02.png|Silla||Una silla de asiento y respaldo rosa claro, con patas metálicas.
+silla_03.png|Silla de oficina||Una silla de oficina giratoria, tapizada en verde azulado oscuro, con ruedas.
+silla_04.png|Silla de oficina||Una silla de oficina giratoria con respaldo alto, tapizada en verde azulado, y ruedas.
+silla_05.png|Silla||Una silla de asiento y respaldo azul claro, con patas metálicas.
+sillin.png|Sillín||Un sillín de asiento redondo acolchado, de color verde oscuro, sobre un trípode metálico.
+sofa_01.png|Sofá||Un sofá de tres plazas de color blanco, con dos cojines, uno verde y otro mostaza.
+sofa_02.png|Sofá con persona||Un sofá azul grisáceo visto por detrás, con una persona sentada de espaldas.
+stand.png|Pedestal||Un pedestal con forma de prisma, de color azul.
+tablet_01.png|Tablet||Una tablet en un soporte, con la pantalla mostrando una interfaz de colores sobre fondo verde claro.
+tablet_02.png|Tablet||Una tablet vista por detrás, apoyada en un soporte triangular.
+tablet_03.png|Tablet||Una tablet apoyada en su soporte, vista desde atrás.
+tablet_04.png|Tablet||Una tablet sobre un soporte, con la pantalla mostrando una interfaz de colores.
+tablet_05.png|Tablet||Una tablet en un soporte, con la pantalla mostrando paneles de colores sobre fondo verde claro.
+tablet_06.png|Tablet||Una tablet vista por detrás, apoyada en su soporte.
+Tablon_anuncios.png|Tablón de anuncios||Un tablón de corcho con varios papeles sujetos con chinchetas de colores, algunos con códigos QR.
+taza.png|Taza||Una taza blanca con asa, vista desde arriba, con un líquido rojizo en su interior.
+teclado.png|Teclado y ratón||Un teclado de ordenador oscuro y, a un lado, un ratón sobre una alfombrilla ovalada.
+torre_ordenador.png|Torre de ordenador||Una torre de ordenador de color negro, vista en perspectiva.
+vinilos.png|Vinilos||Cuatro discos de vinilo con las etiquetas centrales de distintos colores: morado, blanco, azul claro y naranja.
+espacios2_alumnos_01.png|Alumnado en las gradas||Tres estudiantes sentados en unas gradas grises, vistos por detrás.
+espacios2_alumnos_02.png|Alumno leyendo||Un estudiante con gafas sentado en un puf rojo, leyendo un libro.
+espacios2_camara_01.png|Cámara con trípode||Una cámara de fotos o vídeo montada sobre un trípode.
+espacios2_foco_01.png|Foco de estudio||Un foco de estudio con viseras, montado sobre un trípode, con el cable colgando.
+espacios2_foco_02.png|Foco de estudio||Un foco de estudio de luz blanca con viseras, sobre un trípode.
+espacios2_folios_01.png|Folios con apuntes||Un folio con garabatos y un cubo dibujados en color turquesa, junto a un bolígrafo.
+espacios2_libros_01.png|Libros||Varios libros de colores colocados de pie, uno junto a otro.
+espacios2_libros_02.png|Libro||Un libro cerrado de tapa rosa.
+espacios2_mesa_01.png|Mesa con tablet y apuntes||Una mesa trapezoidal naranja con una tablet, unos folios y un lápiz encima.
+espacios2_mesa_02.png|Mesa trapezoidal||Una mesa trapezoidal de tablero naranja y patas metálicas.
+espacios2_mesa_03.png|Mesa con microscopio||Unas mesas azules unidas con un microscopio y unos folios encima, y sillas alrededor.
+espacios2_mesa_04.png|Mesa con tablet||Una mesa amarilla con una tablet encima y una silla a juego.
+espacios2_mesa_05.png|Mesa con tablet||Una mesa azul con una tablet encima y una silla a juego.
+espacios2_mesa_06.png|Mesa con tablet y apuntes||Una mesa azul con una tablet, unos folios y una silla a juego.
+espacios2_mesa_07.png|Mesa con tablet||Una mesa de tablero amarillo claro con una tablet encima y una silla a juego.
+espacios2_mesa_08.png|Mesa con ordenador portátil||Una mesa azul con un ordenador portátil abierto y una silla a juego.
+espacios2_mesa_09.png|Mesas agrupadas||Varias mesas naranjas unidas formando una mesa grande, con sillas alrededor para trabajar en grupo.
+espacios2_mesa_10.png|Mesa con impresora 3D||Una mesa naranja con una impresora 3D encima.
+espacios2_ordenador_01.png|Ordenador portátil||Un ordenador portátil abierto, visto por detrás, de color gris.
+espacios2_puff_01.png|Puf||Un puf bajo y mullido, de color azul.
+espacios2_puff_02.png|Puf tipo saco||Un puf tipo saco, de color rojo.
+espacios2_robot_01.png|Robot||Un robot de construcción con ruedas, brazos y un panel verde en el cuerpo.
+espacios2_silla_01.png|Silla||Una silla de asiento y respaldo naranjas, con patas metálicas.
