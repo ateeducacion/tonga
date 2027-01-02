@@ -1,54 +1,54 @@
-aforado.png
-aro.png
-balanza_analogica_1.png
-balanza_analogica_2.png
-balanza_digital.png
-bureta.png
-Capsula.png
-carpeta_laboratorio.png
-cepillo.png
-cristalizador.png
-cuentagotas.png
-ebook_01.png
-embudo.png
-embudo_decantacion.png
-espatula.png
-estudiante_sillin_01.png
-estudiante_sillin_02.png
-filtro_1.png
-filtro_2.png
-frasco_lavador.png
-gradillas_1.png
-gradillas_2.png
-libreria_laboratorio_01.png
-libreria_laboratorio_02.png
-lupa.png
-Matraz_Erlenmeyer.png
-Matraz_fondo_redondo.png
-mechero_bunsen.png
-mechero_de_alcohol.png
-mechero_de_bombona.png
-mesas_laboratorio_01.png
-mortero.png
-nuez.png
-pesas_balanzas.png
-pinzas_1.png
-pinzas_2.png
-pinzas_madera_1.png
-pinzas_madera_2.png
-pinzas_metalicas.png
-pipeta.png
-pizarra_01.png
-placas_petri.png
-probeta.png
-probetas.png
-propipeta.png
-rejilla.png
-soporte.png
-termometro.png
-tripode.png
-Tubo_de_ensayo.png
-varillas.png
-Vaso_de_precipitados.png
-vaso_laboratorio.png
-Vidrio_de_reloj.png
+aforado.png|Matraz aforado||Un matraz de base plana y cuerpo redondeado, con una marca en el cuello largo y estrecho y un tapón azul.
+aro.png|Aro de laboratorio||Un aro circular unido a una varilla recta para sujetarlo a un soporte.
+balanza_analogica_1.png|Balanza de un platillo||Una balanza con un platillo suspendido de un brazo horizontal que lleva una escala graduada.
+balanza_analogica_2.png|Balanza de dos platillos||Dos platillos cuelgan de los extremos de una barra horizontal apoyada sobre una columna central.
+balanza_digital.png|Balanza digital||Una balanza con plataforma cuadrada gris, pantalla numérica y botones de colores.
+bureta.png|Bureta||Un tubo graduado largo y vertical sujeto a un soporte, con una llave azul y una punta fina en la parte inferior.
+Capsula.png|Cápsula de evaporación||Un recipiente bajo y redondeado de color crema con un pequeño pico para verter líquidos.
+carpeta_laboratorio.png|Carpeta de laboratorio||Una carpeta con pinza sujeta una hoja con el dibujo de una estructura molecular.
+cepillo.png|Cepillo para tubos de ensayo||Un cepillo cilíndrico de cerdas blancas con un mango fino y largo terminado en una anilla.
+cristalizador.png|Cristalizador||Un recipiente cilíndrico transparente de boca ancha, paredes bajas y fondo plano.
+cuentagotas.png|Cuentagotas||Un tubo transparente de punta estrecha con una pequeña pera azul en el otro extremo.
+ebook_01.png|Lector de libros electrónicos||Un dispositivo de marco oscuro con varias carpetas de colores en la pantalla azul.
+embudo.png|Embudo||Un embudo transparente de boca circular ancha y cuerpo cónico que termina en un tubo estrecho.
+embudo_decantacion.png|Embudo de decantación||Un recipiente en forma de pera con líquido azul, una llave de paso en la parte inferior y un tubo de salida.
+espatula.png|Espátula doble||Una espátula alargada con dos extremos planos y ligeramente curvados.
+estudiante_sillin_01.png|Estudiante con camiseta verde en un taburete||Una persona de espaldas, con camiseta verde y pantalón corto rojo, sentada en un taburete de tres patas.
+estudiante_sillin_02.png|Estudiante con coletas en un taburete||Una persona con dos coletas, camiseta negra y pantalón morado, sentada de espaldas en un taburete.
+filtro_1.png|Filtración con embudo||Un embudo con material verde en la parte superior se apoya en el cuello de un matraz con líquido azul claro.
+filtro_2.png|Plegado del papel de filtro||Una secuencia de flechas muestra cómo doblar un círculo de papel por la mitad y en cuartos y abrirlo para formar un cono.
+frasco_lavador.png|Frasco lavador||Una botella con un tubo fino que sale del tapón y se curva hacia abajo.
+gradillas_1.png|Gradilla con tubo de ensayo||Una gradilla amarilla de dos niveles sostiene un tubo de ensayo con líquido verde azulado.
+gradillas_2.png|Gradilla de rejilla||Una gradilla vacía formada por varias rejillas rectangulares superpuestas.
+libreria_laboratorio_01.png|Estante con libros y matraz||Un estante azul con varios libros de pie y un matraz de forma cónica.
+libreria_laboratorio_02.png|Estante con libros y vaso de precipitados||Un estante azul claro con varios libros y un vaso de precipitados transparente.
+lupa.png|Lupa||Una lente circular con marco oscuro y mango corto.
+Matraz_Erlenmeyer.png|Matraz Erlenmeyer||Un matraz cónico graduado, de cuello estrecho y base plana, con líquido verde.
+Matraz_fondo_redondo.png|Matraz de fondo redondo||Un matraz de cuerpo esférico graduado y cuello largo con líquido anaranjado.
+mechero_bunsen.png|Mechero Bunsen||Una llama azul sale de un tubo metálico vertical con base ancha y toma de gas lateral.
+mechero_de_alcohol.png|Mechero de alcohol||Un recipiente transparente con una mecha curvada en su interior y una llama amarilla y naranja sobre la tapa.
+mechero_de_bombona.png|Mechero de bombona||Una bombona azul con una válvula lateral y una llama amarilla y naranja en el quemador.
+mesas_laboratorio_01.png|Mesas de laboratorio||Dos mesas alargadas de tablero azul claro y patas finas colocadas en una misma fila.
+mortero.png|Mortero con mano||Un mortero con pico para verter y una mano de mortero apoyada en su interior.
+nuez.png|Doble nuez de laboratorio||Una pieza metálica con dos abrazaderas orientadas en distintas direcciones y tornillos de ajuste.
+pesas_balanzas.png|Juego de pesas||Siete pesas metálicas de diferentes tamaños, con una pequeña cabeza para sujetarlas.
+pinzas_1.png|Pinza de laboratorio||Una pinza de varilla larga con tornillo de ajuste y dos mordazas abiertas de puntas rojas.
+pinzas_2.png|Pinza con abrazadera||Una pinza de puntas rojas con tornillo de ajuste y una abrazadera para fijarla al soporte.
+pinzas_madera_1.png|Pinza de madera||Una pinza alargada de dos brazos unidos por un resorte, con una abertura para sujetar un tubo.
+pinzas_madera_2.png|Pinza de madera con tubo de ensayo||Una mano sostiene con una pinza de madera un tubo de ensayo en posición vertical.
+pinzas_metalicas.png|Pinzas metálicas||Unas pinzas metálicas en forma de tijera con dos asas alargadas y puntas curvadas.
+pipeta.png|Pipeta graduada||Una pipeta larga y estrecha con marcas de graduación, una banda amarilla y una punta fina.
+pizarra_01.png|Pizarra de laboratorio||Una pizarra rectangular oscura de marco claro con un borrador en la bandeja inferior.
+placas_petri.png|Placa de Petri||Un recipiente circular transparente, plano y de borde muy bajo.
+probeta.png|Probeta graduada||Un recipiente cilíndrico alto y estrecho con escala graduada, pico vertedor y base ancha.
+probetas.png|Tres tubos de ensayo en una gradilla||Tres tubos transparentes de fondo redondeado se mantienen en vertical en una gradilla.
+propipeta.png|Propipeta||Una propipeta azul de cuerpo alargado con un émbolo y una rueda lateral.
+rejilla.png|Rejilla de laboratorio||Una malla rectangular de varillas finas entrecruzadas que forman pequeños cuadrados.
+soporte.png|Soporte universal con pinza||Una varilla vertical sobre una base rectangular sostiene una pinza horizontal regulable.
+termometro.png|Termómetro||Un termómetro estrecho con una escala graduada y una columna roja que llega aproximadamente a media altura.
+tripode.png|Trípode de laboratorio||Un aro horizontal descansa sobre tres patas largas que se abren en la base.
+Tubo_de_ensayo.png|Tubo de ensayo||Un tubo de ensayo de fondo redondeado lleno hasta la mitad de líquido verde azulado.
+varillas.png|Varilla de vidrio||Una varilla fina, recta y transparente de tono azulado.
+Vaso_de_precipitados.png|Vaso de precipitados graduado||Un vaso cilíndrico con escala graduada y líquido azul cerca del borde superior.
+vaso_laboratorio.png|Vaso de laboratorio||Un vaso cilíndrico transparente y vacío con un pequeño pico en el borde.
+Vidrio_de_reloj.png|Vidrio de reloj||Un disco de vidrio transparente ligeramente cóncavo, visto en perspectiva.
