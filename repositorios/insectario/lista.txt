@@ -1,22 +1,22 @@
-Abeja_negra.png
-Aguja.png
-Avispa.png
-Caracol.png
-Escarabajo_rinoceronte.png
-Esfinge_canaria_de_las_tabaibas.png
-Etiqueta_01.png
-Etiqueta_02.png
-Frasco_01.png
-Frasco_02.png
-Frasco_03.png
-Frasco_04.png
-Frasco_05.png
-Libelula_roja.png
-Libelula.png
-Manto_de_las_canarias.png
-Mariposa_monarca.png
-Mariposa_tigre.png
-Mariposa_vanessa_vulcania.png
-Oruga.png
-Saltamontes.png
-Tapa_insectario.png
+Abeja_negra.png|Abeja negra||Una abeja de perfil, con abdomen oscuro, tórax cubierto de pelo dorado y alas translúcidas.
+Aguja.png|Alfiler de insectario||Un alfiler largo y fino con cabeza redonda de color claro y punta afilada.
+Avispa.png|Avispa||Una avispa vista desde arriba, con franjas negras y amarillas, cintura estrecha y alas transparentes extendidas.
+Caracol.png|Caracol||Un caracol de cuerpo gris con los tentáculos extendidos y una concha en espiral de tonos marrones.
+Escarabajo_rinoceronte.png|Escarabajo rinoceronte||Un escarabajo de perfil, de caparazón oscuro y brillante, con un cuerno curvado hacia arriba.
+Esfinge_canaria_de_las_tabaibas.png|Esfinge canaria de las tabaibas||Una polilla con las alas extendidas, las delanteras alargadas con franjas marrones y las traseras con zonas rosadas.
+Etiqueta_01.png|Etiqueta de pie||Una etiqueta doblada para mantenerse en pie, con dos campos en blanco para el nombre común y el nombre científico.
+Etiqueta_02.png|Etiqueta plana||Una etiqueta rectangular con borde oscuro y espacios para escribir el nombre común y el nombre científico.
+Frasco_01.png|Frasco de lados curvos||Un frasco de vidrio transparente y vacío, de cuerpo ancho y redondeado, con tapa dorada.
+Frasco_02.png|Frasco estrecho||Un frasco de vidrio vacío, alto y muy estrecho, con tapa dorada.
+Frasco_03.png|Frasco alto||Un frasco transparente vacío, de paredes alargadas y base redondeada, con tapa dorada.
+Frasco_04.png|Frasco ancho||Un frasco de vidrio vacío, ancho y de paredes rectas, con una tapa dorada de boca ancha.
+Frasco_05.png|Frasco cilíndrico||Un frasco transparente vacío con cuerpo cilíndrico, hombros redondeados y tapa dorada.
+Libelula_roja.png|Libélula roja||Una libélula de abdomen rojo y negro con cuatro alas transparentes de nervaduras rojizas.
+Libelula.png|Libélula azul||Una libélula de abdomen largo y azul con las cuatro alas extendidas y una fina red de nervaduras oscuras.
+Manto_de_las_canarias.png|Manto de Canarias||Una mariposa de perfil con las alas juntas, de tonos ocres y marrones con líneas claras y bordes ondulados.
+Mariposa_monarca.png|Mariposa monarca||Una mariposa con las alas anaranjadas abiertas, nervaduras negras y puntos blancos en los bordes oscuros.
+Mariposa_tigre.png|Mariposa tigre||Una mariposa de perfil con las alas juntas, anaranjadas y con manchas blancas en los bordes negros.
+Mariposa_vanessa_vulcania.png|Vanessa vulcania||Una mariposa de alas oscuras extendidas, con bandas rojas, manchas blancas en las puntas y puntos negros en los bordes anaranjados.
+Oruga.png|Oruga||Una oruga alargada con franjas amarillas, manchas negras y pequeños pelos a lo largo del cuerpo.
+Saltamontes.png|Saltamontes||Un saltamontes marrón de perfil, con dos antenas largas y las patas traseras plegadas junto al cuerpo.
+Tapa_insectario.png|Tapa de insectario||Una tapa rectangular transparente con marco negro y dos pequeños tiradores en el borde delantero.
