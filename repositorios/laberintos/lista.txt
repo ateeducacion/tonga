@@ -1,5 +1,5 @@
-﻿Laberintos_01.png||tongaappfondo
-Laberintos_02.png||tongaappfondo
-Laberintos_03.png||tongaappfondo
-Laberintos_04.png||tongaappfondo
-Laberintos_05.png||tongaappfondo
+﻿Laberintos_01.png|Laberinto circular|tongaappfondo|Laberinto circular de líneas blancas sobre fondo rosa con tres entradas numeradas y una estrella amarilla en el centro.
+Laberintos_02.png|Laberinto pentagonal|tongaappfondo|Laberinto blanco de cinco lados sobre fondo azul con tres entradas numeradas y una estrella amarilla central.
+Laberintos_03.png|Laberinto hexagonal|tongaappfondo|Laberinto blanco de seis lados sobre fondo amarillo con tres entradas numeradas y una estrella en el centro.
+Laberintos_04.png|Laberinto cuadrado|tongaappfondo|Laberinto cuadrado de líneas blancas sobre fondo salmón con tres entradas numeradas y una estrella amarilla en el centro.
+Laberintos_05.png|Laberinto en forma de rombo|tongaappfondo|Laberinto blanco en forma de rombo sobre fondo verde con tres entradas numeradas y una estrella amarilla central.
